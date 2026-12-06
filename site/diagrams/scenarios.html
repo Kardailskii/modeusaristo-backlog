@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0d">
+  <title>Пользовательские сценарии — MODEUS Blueprint</title>
+  <meta name="description" content="Полная схема сценариев MODEUS: методист, преподаватель, работодатель, студент, администратор.">
+  <link rel="stylesheet" href="../styles.css?v=8">
+</head>
+<body class="is-doc">
+  <header class="topbar topbar--doc">
+    <a class="brand" href="../index.html" aria-label="MODEUS Blueprint — на главную">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M2 12V4l6 5 6-5v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/>
+          <path d="M2 4l6 5 6-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" opacity=".45"/>
+        </svg>
+      </span>
+      <span class="brand__name">MODEUS</span>
+      <span class="brand__sub">Blueprint</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Разделы">
+      <a class="nav-link" href="../index.html">Конструктор</a>
+      <a class="nav-link" href="signals.html">Сигналы</a>
+      <a class="nav-link" href="lifecycle.html">Lifecycle</a>
+      <a class="nav-link" href="architecture.html">Архитектура</a>
+      <a class="nav-link" href="program-map.html">Карта ОП</a>
+      <a class="nav-link" href="zun.html">ЗУН</a>
+      <a class="nav-link is-active" href="scenarios.html" aria-current="page">Сценарии</a>
+      <a class="nav-link" href="stack.html">Стек</a>
+    </nav>
+    <div class="topbar__actions"><span class="build">диаграммы · прототип</span></div>
+  </header>
+
+  <main class="doc">
+    <div class="doc-head">
+      <div class="eyebrow">MODEUS / 05 · USER SCENARIOS</div>
+      <h1>Кто, когда и что делает</h1>
+      <p class="doc-lead">Один и тот же контур с разными ролями: методист запускает обновление, преподаватель проверяет содержание, работодатель подтверждает спрос, студент видит свой паспорт ЗУН, администратор следит за источниками. Ниже — полная схема и сквозной сценарий.</p>
+      <div class="doc-meta">
+        <span class="meta-chip"><i></i> 5 ролей</span>
+        <span class="meta-chip"><i></i> 3 точки согласования</span>
+        <span class="meta-chip is-warn"><i></i> решение у человека</span>
+      </div>
+    </div>
+
+    <div class="diagram-layout">
+      <div class="diagram-frame" aria-label="Карта пользовательских сценариев">
+        <div class="scenario-map">
+          <div class="scenario-lane">
+            <div class="scenario-lane__actor"><b>Методист</b><span>владелец программы</span></div>
+            <div class="scenario-lane__steps">
+              <div class="scenario-card" tabindex="0" data-code="SC-M1" data-title="Выбрать программу" data-desc="Открывает направление и дисциплину: 09.03.02, «Базы данных»." data-why="Нужен контекст: стандарт, курс, текущая РПД." data-role="Старт сценария." data-group="Методист"><b>Выбрать программу</b><span>09.03.02 · БД</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-M2" data-title="Запустить скан" data-desc="Выбирает blueprint «Обновление РПД»: рынок, наука, стандарты, текущая РПД." data-why="Не нужно собирать схему каждый раз вручную." data-role="Шаблон + запуск." data-group="Методист"><b>Запустить скан</b><span>blueprint · 6 блоков</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card is-decision" tabindex="0" data-code="SC-M3" data-title="Разобрать разрывы" data-desc="Смотрит coverage, missing skills и evidence. Решает, что действительно важно." data-why="Не все разрывы одинаковы: часть — шум, часть — критична." data-role="Решение: что менять." data-group="Методист"><b>Разобрать разрывы</b><span>coverage · evidence</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-M4" data-title="What-if" data-desc="Добавляет PostgreSQL и Docker, видит рост coverage и цену в часах." data-why="Проверяет последствия до правки документа." data-role="Сценарий «а что если»." data-group="Методист"><b>What-if</b><span>+PostgreSQL · +Docker</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-M5" data-title="Проверить ЗУН" data-desc="Принимает или исправляет черновики ЗУН, low confidence — на проверку." data-why="Формулировки должны быть проверяемыми." data-role="Human-in-the-loop." data-group="Методист"><b>Проверить ЗУН</b><span>3 единицы · review</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-M6" data-title="Собрать документы" data-desc="Генерирует проект РПД, ФОС и матрицу из подтверждённых ЗУН." data-why="Документы не расходятся между собой." data-role="DOCX / PDF." data-group="Методист"><b>Собрать документы</b><span>РПД · ФОС · матрица</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card is-decision" tabindex="0" data-code="SC-M7" data-title="Согласовать" data-desc="Отправляет пакет на кафедру и учебный отдел." data-why="Финальное решение не за моделью." data-role="Маршрут согласования." data-group="Методист"><b>Согласовать</b><span>кафедра → учебный отдел</span></div>
+            </div>
+          </div>
+
+          <div class="scenario-lane">
+            <div class="scenario-lane__actor"><b>Преподаватель</b><span>автор содержания</span></div>
+            <div class="scenario-lane__steps">
+              <div class="scenario-card" tabindex="0" data-code="SC-T1" data-title="Получить черновик" data-desc="Видит предложенные изменения и evidence по своей дисциплине." data-why="Не нужно начинать с пустого листа." data-role="Вход в сценарий." data-group="Преподаватель"><b>Получить черновик</b><span>изменения + evidence</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-T2" data-title="Уточнить ЗУН" data-desc="Правит формулировки под реальную практику и уровень курса." data-why="Методист видит программу, преподаватель — как она живёт." data-role="Экспертная правка." data-group="Преподаватель"><b>Уточнить ЗУН</b><span>практика · уровень</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-T3" data-title="Собрать ФОС" data-desc="Подбирает задания и критерии под обновлённые результаты." data-why="Изменение содержания без оценки — не изменение." data-role="Фонд оценочных средств." data-group="Преподаватель"><b>Собрать ФОС</b><span>задания · критерии</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-T4" data-title="Провести интервью" data-desc="Отвечает на структурированные вопросы о навыках и практике." data-why="Часть знаний не видна в документах." data-role="Interviewer." data-group="Преподаватель"><b>Провести интервью</b><span>гид · evidence</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-T5" data-title="Подтвердить" data-desc="Фиксирует, какие изменения готовы к внедрению." data-why="Ответственность за содержание остаётся у кафедры." data-role="Согласование." data-group="Преподаватель"><b>Подтвердить</b><span>готово к внедрению</span></div>
+            </div>
+          </div>
+
+          <div class="scenario-lane">
+            <div class="scenario-lane__actor"><b>Работодатель</b><span>внешний эксперт</span></div>
+            <div class="scenario-lane__steps">
+              <div class="scenario-card" tabindex="0" data-code="SC-E1" data-title="Получить запрос" data-desc="Видит список навыков, которые программа хочет подтвердить." data-why="Внешняя валидация, а не только вакансии." data-role="Вход в сценарий." data-group="Работодатель"><b>Получить запрос</b><span>навыки · контекст</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-E2" data-title="Проверить навыки" data-desc="Отмечает, что действительно нужно, что устарело, чего не хватает." data-why="Закрывает разрыв между вакансией и программой." data-role="Экспертная оценка." data-group="Работодатель"><b>Проверить навыки</b><span>нужно · не нужно</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-E3" data-title="Оставить комментарий" data-desc="Поясняет требования и приводит примеры из практики." data-why="Комментарий становится evidence, а не просто мнением." data-role="Evidence Ledger." data-group="Работодатель"><b>Оставить комментарий</b><span>пример · контекст</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card is-decision" tabindex="0" data-code="SC-E4" data-title="Согласовать" data-desc="Подтверждает итоговый профиль навыков." data-why="Финальная внешняя проверка." data-role="Согласование." data-group="Работодатель"><b>Согласовать</b><span>профиль навыков</span></div>
+            </div>
+          </div>
+
+          <div class="scenario-lane">
+            <div class="scenario-lane__actor"><b>Студент</b><span>участник программы</span></div>
+            <div class="scenario-lane__steps">
+              <div class="scenario-card" tabindex="0" data-code="SC-S1" data-title="Открыть паспорт" data-desc="Видит освоенные ЗУН, дисциплины и подтверждения." data-why="Прозрачность результатов обучения." data-role="Student Skill Passport." data-group="Студент"><b>Открыть паспорт</b><span>ЗУН · дисциплины</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-S2" data-title="Выбрать траекторию" data-desc="Смотрит, какие навыки можно добрать и где." data-why="Связь программы с индивидуальным прогрессом." data-role="Траектория." data-group="Студент"><b>Выбрать траекторию</b><span>курсы · проекты</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-S3" data-title="Получить рекомендации" data-desc="Видит рекомендации по дисциплинам и материалам." data-why="Не «что прочитать», а что добрать до профиля." data-role="Рекомендации." data-group="Студент"><b>Получить рекомендации</b><span>профиль · пробелы</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-S4" data-title="Подтвердить освоение" data-desc="Отмечает результаты, которые подтверждены преподавателем." data-why="Паспорт не должен быть самооценкой." data-role="Подтверждение." data-group="Студент"><b>Подтвердить освоение</b><span>преподаватель</span></div>
+            </div>
+          </div>
+
+          <div class="scenario-lane">
+            <div class="scenario-lane__actor"><b>Администратор</b><span>данные и доступ</span></div>
+            <div class="scenario-lane__steps">
+              <div class="scenario-card" tabindex="0" data-code="SC-A1" data-title="Настроить источники" data-desc="Подключает API, ключи, расписание и лимиты." data-why="Без источника нет сигнала." data-role="Source Adapter SDK." data-group="Администратор"><b>Настроить источники</b><span>API · расписание</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-A2" data-title="Проверить очередь" data-desc="Смотрит ошибки, ретраи и зависшие задачи." data-why="Долгий пайплайн не должен ломать интерфейс." data-role="Celery · Redis." data-group="Администратор"><b>Проверить очередь</b><span>retry · errors</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-A3" data-title="Мониторинг" data-desc="Метрики: свежесть, ошибки, время, стоимость." data-why="Качество данных — часть продукта." data-role="Prometheus · Grafana." data-group="Администратор"><b>Мониторинг</b><span>freshness · errors</span></div>
+              <div class="lane-arrow" aria-hidden="true"></div>
+              <div class="scenario-card" tabindex="0" data-code="SC-A4" data-title="Экспорт и доступ" data-desc="Выгружает данные, управляет ролями и аудитом." data-why="Вуз должен контролировать свои данные." data-role="RBAC · audit." data-group="Администратор"><b>Экспорт и доступ</b><span>RBAC · audit</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="flow-caption">Наведите на шаг — появится объяснение. Нажмите, чтобы закрепить справа. Пунктир — точка решения.</div>
+      </div>
+
+      <aside class="diagram-detail" id="detail" aria-live="polite">
+        <div class="diagram-detail__empty">
+          Наведите на шаг сценария. Справа — что происходит, зачем и кто принимает решение.
+        </div>
+      </aside>
+    </div>
+
+    <section class="doc-section">
+      <h2>Сквозной сценарий методиста</h2>
+      <p>Один конкретный проход, чтобы увидеть продукт целиком. Это демонстрационный сценарий, а не обещание, что все цифры уже получены на реальных данных.</p>
+      <div class="flow scenario-steps">
+        <div class="flow-node is-wide" tabindex="0"
+          data-code="09:40" data-title="Открывает программу" data-desc="09.03.02, дисциплина «Базы данных». Видит текущую РПД, компетенции и последнее обновление."
+          data-why="Нужен контекст до запуска анализа." data-role="Старт." data-group="Сценарий">
+          <span class="flow-node__code">09:40 · ШАГ 1</span>
+          <span class="flow-node__title">Открывает программу</span>
+          <span class="flow-node__sub">09.03.02 · «Базы данных» · текущая РПД</span>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node is-wide" tabindex="0"
+          data-code="09:43" data-title="Запускает blueprint" data-desc="Шаблон «Обновление РПД»: стандарты, рынок, наука, текущая РПД → нормализация → матчинг → coverage и разрывы."
+          data-why="Не нужно каждый раз собирать схему вручную." data-role="Анализ." data-group="Сценарий">
+          <span class="flow-node__code">09:43 · ШАГ 2</span>
+          <span class="flow-node__title">Запускает blueprint</span>
+          <span class="flow-node__sub">источники → обработка → coverage → gap</span>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node is-wide" tabindex="0"
+          data-code="09:44" data-title="Видит разрывы" data-desc="Coverage 62%, 15 разрывов. PostgreSQL встречается в 520 вакансиях, подтверждён 12 статьями и 3 РПД."
+          data-why="Разрыв подкреплён evidence, а не ощущением." data-role="Решение." data-group="Сценарий">
+          <span class="flow-node__code">09:44 · ШАГ 3</span>
+          <span class="flow-node__title">Видит разрывы</span>
+          <span class="flow-node__sub">coverage 62% · PostgreSQL · evidence</span>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node is-wide" tabindex="0"
+          data-code="09:46" data-title="Проверяет what-if" data-desc="Добавляет PostgreSQL и Docker: coverage 72%, gaps 10, +24 часа. Видит цену решения."
+          data-why="Изменение программы — это ещё и часы, а не только список навыков." data-role="Проверка последствий." data-group="Сценарий">
+          <span class="flow-node__code">09:46 · ШАГ 4</span>
+          <span class="flow-node__title">Проверяет what-if</span>
+          <span class="flow-node__sub">+PostgreSQL · +Docker → 72% · +24 часа</span>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node is-wide" tabindex="0"
+          data-code="09:50" data-title="Проверяет ЗУН" data-desc="Три черновика ЗУН: два подтверждает, один отправляет на исправление из-за низкой уверенности."
+          data-why="Модель не должна протаскивать сомнительные формулировки в документ." data-role="Review." data-group="Сценарий">
+          <span class="flow-node__code">09:50 · ШАГ 5</span>
+          <span class="flow-node__title">Проверяет ЗУН</span>
+          <span class="flow-node__sub">3 единицы · 2 confirmed · 1 corrected</span>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node is-wide" tabindex="0"
+          data-code="09:55" data-title="Собирает документы" data-desc="Генерирует проект РПД, ФОС и матрицу. Версия 2026.1, лист изменений с evidence."
+          data-why="На выходе — документы, а не список советов." data-role="DOCX / PDF." data-group="Сценарий">
+          <span class="flow-node__code">09:55 · ШАГ 6</span>
+          <span class="flow-node__title">Собирает документы</span>
+          <span class="flow-node__sub">РПД · ФОС · матрица · версия 2026.1</span>
+        </div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node is-wide" tabindex="0"
+          data-code="10:05" data-title="Отправляет на согласование" data-desc="Кафедра и учебный отдел видят, что и почему изменилось. Работодатель подтверждает профиль навыков."
+          data-why="Официальное изменение требует решения людей." data-role="Согласование." data-group="Сценарий">
+          <span class="flow-node__code">10:05 · ШАГ 7</span>
+          <span class="flow-node__title">Отправляет на согласование</span>
+          <span class="flow-node__sub">кафедра → учебный отдел → работодатель</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section">
+      <h2>Сценарии по ролям</h2>
+      <div class="doc-grid">
+        <div class="doc-card">
+          <div class="doc-card__code">ROLE-01 · МЕТОДИСТ</div>
+          <h3>Обновить программу без переписывания</h3>
+          <p>Вход: направление, дисциплина, текущая РПД. Выход: пакет изменений с evidence и версией. Боль: ручной сбор данных и разрозненные документы.</p>
+        </div>
+        <div class="doc-card">
+          <div class="doc-card__code">ROLE-02 · ПРЕПОДАВАТЕЛЬ</div>
+          <h3>Проверить содержание и ФОС</h3>
+          <p>Вход: черновик изменений. Выход: подтверждённые ЗУН и задания. Боль: изменения спускают сверху без учёта реальной практики.</p>
+        </div>
+        <div class="doc-card">
+          <div class="doc-card__code">ROLE-03 · РАБОТОДАТЕЛЬ</div>
+          <h3>Подтвердить профиль навыков</h3>
+          <p>Вход: список навыков и контекст. Выход: подтверждение или комментарий. Боль: вуз не слышит, что реально нужно на рабочем месте.</p>
+        </div>
+        <div class="doc-card">
+          <div class="doc-card__code">ROLE-04 · СТУДЕНТ</div>
+          <h3>Увидеть свой прогресс</h3>
+          <p>Вход: освоенные дисциплины. Выход: паспорт ЗУН и траектория. Боль: непонятно, какие навыки уже есть и чего не хватает.</p>
+        </div>
+        <div class="doc-card">
+          <div class="doc-card__code">ROLE-05 · АДМИНИСТРАТОР</div>
+          <h3>Держать данные в порядке</h3>
+          <p>Вход: источники, очередь, доступы. Выход: свежесть, мониторинг, аудит. Боль: непонятно, откуда взялась цифра и почему источник упал.</p>
+        </div>
+        <div class="doc-card">
+          <div class="doc-card__code">BOUNDARY</div>
+          <h3>Чего продукт не делает</h3>
+          <p>Не утверждает программу автоматически, не оценивает преподавателя и не ставит студенту оценку. Он готовит данные и документы для решения.</p>
+        </div>
+      </div>
+      <div class="doc-note"><b>Главный принцип.</b> Человек принимает решение, модель готовит черновик, система хранит доказательства. Это не «ИИ вместо методиста», а инструмент, который сокращает ручную работу и делает изменения проверяемыми.</div>
+    </section>
+  </main>
+
+  <footer class="doc-footer">
+    <span>MODEUS · визуальный прототип · 2026</span>
+    <nav class="doc-nav">
+      <a href="../index.html">Конструктор</a>
+      <a href="signals.html">Сигналы</a>
+      <a href="lifecycle.html">Lifecycle</a>
+      <a href="architecture.html">Архитектура</a>
+      <a href="program-map.html">Карта ОП</a>
+      <a href="zun.html">ЗУН</a>
+      <a href="stack.html">Стек</a>
+    </nav>
+  </footer>
+
+  <div class="tip" id="tip" role="status" aria-live="polite"></div>
+  <script src="../diagrams.js?v=4"></script>
+</body>
+</html>

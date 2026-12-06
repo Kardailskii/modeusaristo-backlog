@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0d">
+  <title>Сигналы — MODEUS Blueprint</title>
+  <meta name="description" content="Карта источников MODEUS: рынок, наука, патенты, программы и БД, госзакупки, новости, стандарты.">
+  <link rel="stylesheet" href="../styles.css?v=8">
+</head>
+<body class="is-doc">
+  <header class="topbar topbar--doc">
+    <a class="brand" href="../index.html" aria-label="MODEUS Blueprint — на главную">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M2 12V4l6 5 6-5v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/>
+          <path d="M2 4l6 5 6-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" opacity=".45"/>
+        </svg>
+      </span>
+      <span class="brand__name">MODEUS</span>
+      <span class="brand__sub">Blueprint</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Разделы">
+      <a class="nav-link" href="../index.html">Конструктор</a>
+      <a class="nav-link is-active" href="signals.html" aria-current="page">Сигналы</a>
+      <a class="nav-link" href="lifecycle.html">Lifecycle</a>
+      <a class="nav-link" href="architecture.html">Архитектура</a>
+      <a class="nav-link" href="program-map.html">Карта ОП</a>
+      <a class="nav-link" href="zun.html">ЗУН</a>
+      <a class="nav-link" href="scenarios.html">Сценарии</a>
+      <a class="nav-link" href="stack.html">Стек</a>
+    </nav>
+    <div class="topbar__actions"><span class="build">диаграммы · прототип</span></div>
+  </header>
+
+  <main class="doc">
+    <div class="doc-head">
+      <div class="eyebrow">MODEUS / 01 · SIGNAL FABRIC</div>
+      <h1>Откуда берём сигналы</h1>
+      <p class="doc-lead">Семь семейств источников: рынок, наука, патенты, программы и базы данных, госзакупки, новости, стандарты. Задача — не собрать всё подряд, а довести каждый сигнал до проверяемой единицы: источника, даты и цитаты.</p>
+      <div class="doc-meta">
+        <span class="meta-chip"><i></i> 7 семейств</span>
+        <span class="meta-chip"><i></i> API + адаптеры</span>
+        <span class="meta-chip is-warn"><i></i> часть источников — план</span>
+      </div>
+    </div>
+
+    <div class="diagram-layout">
+      <div class="diagram-frame" aria-label="Схема источников">
+        <div class="flow-block">
+          <div class="flow-label">01 · Источники сигнала</div>
+          <div class="flow-grid">
+            <div class="flow-node" tabindex="0"
+              data-code="SRC-MKT" data-title="Рынок" data-sub="hh.ru · Habr · SuperJob"
+              data-desc="Вакансии, требования, теги и частота навыков в описаниях работодателей."
+              data-why="Показывает, что реально спрашивают сейчас: без этого обновление РПД опирается на память кафедры."
+              data-role="Основной сигнал для coverage и разрывов."
+              data-group="Источники" data-status="пилот">
+              <span class="flow-node__code">SRC-MKT</span>
+              <span class="flow-node__title">Рынок</span>
+              <span class="flow-node__sub">hh.ru · Habr · SuperJob</span>
+            </div>
+            <div class="flow-node" tabindex="0"
+              data-code="SRC-SCI" data-title="Наука" data-sub="arXiv · OpenAlex · Crossref"
+              data-desc="Статьи, препринты, темы и цитирования. Не только CS: смотрим междисциплинарные сигналы."
+              data-why="Тема появляется в исследованиях раньше, чем в вакансиях и учебных планах."
+              data-role="Ранний сигнал: frontier-навыки и новые методы."
+              data-group="Источники" data-status="пилот">
+              <span class="flow-node__code">SRC-SCI</span>
+              <span class="flow-node__title">Наука</span>
+              <span class="flow-node__sub">arXiv · OpenAlex · Crossref</span>
+            </div>
+            <div class="flow-node" tabindex="0"
+              data-code="SRC-PAT" data-title="Патенты" data-sub="ФИПС · Google Patents"
+              data-desc="Патенты, заявки и технологические классы. Показывают, что дошло до защищённого решения."
+              data-why="Помогает отличить исследовательский интерес от реальной технологии."
+              data-role="Проверка зрелости темы и поиск уникальных ниш."
+              data-group="Источники" data-status="план">
+              <span class="flow-node__code">SRC-PAT</span>
+              <span class="flow-node__title">Патенты</span>
+              <span class="flow-node__sub">ФИПС · Google Patents</span>
+            </div>
+            <div class="flow-node" tabindex="0"
+              data-code="SRC-SW" data-title="Программы и БД" data-sub="реестр ФИПС"
+              data-desc="Зарегистрированные программы для ЭВМ и базы данных: инструменты, которые уже стали продуктом."
+              data-why="Сигнал про внедрение: если инструмент регистрируют, он выходит за пределы статьи."
+              data-role="Технологический радар и импортозамещение."
+              data-group="Источники" data-status="план">
+              <span class="flow-node__code">SRC-SW</span>
+              <span class="flow-node__title">Программы и БД</span>
+              <span class="flow-node__sub">реестр ФИПС</span>
+            </div>
+            <div class="flow-node" tabindex="0"
+              data-code="SRC-GOV" data-title="Госзакупки" data-sub="ЕИС · zakupki.gov.ru"
+              data-desc="Закупки, технические задания и требования к исполнителям."
+              data-why="Показывает спрос государства и регионов: что заказывают и какие навыки указывают в ТЗ."
+              data-role="Региональный спрос и прикладные требования."
+              data-group="Источники" data-status="план">
+              <span class="flow-node__code">SRC-GOV</span>
+              <span class="flow-node__title">Госзакупки</span>
+              <span class="flow-node__sub">ЕИС · zakupki.gov.ru</span>
+            </div>
+            <div class="flow-node" tabindex="0"
+              data-code="SRC-NEWS" data-title="Новости" data-sub="RSS · Telegram"
+              data-desc="Отраслевые новости, анонсы, релизы и обсуждения."
+              data-why="Ловит резкие изменения и новые темы, которые ещё не попали в вакансии и статьи."
+              data-role="Сигнал раннего оповещения, не основание для решения."
+              data-group="Источники" data-status="пилот">
+              <span class="flow-node__code">SRC-NEWS</span>
+              <span class="flow-node__title">Новости</span>
+              <span class="flow-node__sub">RSS · Telegram</span>
+            </div>
+            <div class="flow-node" tabindex="0"
+              data-code="SRC-STD" data-title="Стандарты" data-sub="ФГОС · профстандарты"
+              data-desc="Требования к образованию, компетенции и трудовые функции."
+              data-why="Задаёт рамку, которую нельзя нарушить при обновлении программы."
+              data-role="Ограничение и обязательная часть будущей РПД."
+              data-group="Источники" data-status="пилот">
+              <span class="flow-node__code">SRC-STD</span>
+              <span class="flow-node__title">Стандарты</span>
+              <span class="flow-node__sub">ФГОС · профстандарты</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-block">
+          <div class="flow-label">02 · Что с ними делаем</div>
+          <div class="flow">
+            <div class="flow-node" tabindex="0"
+              data-code="ADP" data-title="Адаптеры" data-sub="fetch · parse · rate limit"
+              data-desc="Единый интерфейс источника: запрос, пагинация, ретраи, лимиты и сырой ответ."
+              data-why="Новый источник не должен переписывать пайплайн: добавляется адаптер и его схема."
+              data-role="Source Adapter SDK — плановый блок."
+              data-group="Обработка" data-status="пилот">
+              <span class="flow-node__code">ADP</span>
+              <span class="flow-node__title">Адаптеры</span>
+              <span class="flow-node__sub">fetch · parse · rate limit</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="CLN" data-title="Очистка" data-sub="дедуп · валидация"
+              data-desc="Убирает дубли, битые записи и мусор, проверяет обязательные поля."
+              data-why="Один и тот же навык приходит из десяти источников; без дедупа coverage врёт."
+              data-role="Нормализация перед матчингом."
+              data-group="Обработка" data-status="пилот">
+              <span class="flow-node__code">CLN</span>
+              <span class="flow-node__title">Очистка</span>
+              <span class="flow-node__sub">дедуп · валидация</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="NRM" data-title="Нормализация" data-sub="единый словарь"
+              data-desc="Сводит синонимы и разные формулировки к каноническим сущностям."
+              data-why="Postgres, PostgreSQL и «реляционные СУБД» — это один сигнал, а не три."
+              data-role="Основа матчинга и метрик."
+              data-group="Обработка" data-status="пилот">
+              <span class="flow-node__code">NRM</span>
+              <span class="flow-node__title">Нормализация</span>
+              <span class="flow-node__sub">единый словарь</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="EVD" data-title="Evidence" data-sub="цитата · дата · confidence"
+              data-desc="Сохраняет фрагмент источника, дату, модель и оценку уверенности."
+              data-why="Вывод должен проверяться, а не приниматься на веру."
+              data-role="Каждая рекомендация ссылается на evidence."
+              data-group="Обработка" data-status="пилот">
+              <span class="flow-node__code">EVD</span>
+              <span class="flow-node__title">Evidence</span>
+              <span class="flow-node__sub">цитата · дата · confidence</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="BPL" data-title="Blueprint" data-sub="сценарий анализа"
+              data-desc="Собранный граф: какие источники, как обрабатываются и какой документ получается."
+              data-why="Сценарий можно показать, проверить и переиспользовать."
+              data-role="Связка с конструктором на главной."
+              data-group="Обработка" data-status="пилот">
+              <span class="flow-node__code">BPL</span>
+              <span class="flow-node__title">Blueprint</span>
+              <span class="flow-node__sub">сценарий анализа</span>
+            </div>
+          </div>
+          <div class="flow-caption">Наведите на блок — появится объяснение. Нажмите, чтобы закрепить описание справа.</div>
+        </div>
+      </div>
+
+      <aside class="diagram-detail" id="detail" aria-live="polite">
+        <div class="diagram-detail__empty">
+          Наведите на источник или этап обработки. Справа появятся «что это», «зачем» и место в сценарии.
+        </div>
+      </aside>
+    </div>
+
+    <section class="doc-section">
+      <h2>Что забираем и как получаем</h2>
+      <p>У источников разный доступ: где-то есть API, где-то только HTML, выгрузка или ручная загрузка. Поэтому в основе — адаптеры с единым контрактом. Источник без API не блокирует запуск: он подключается как отдельный адаптер и помечается статусом.</p>
+      <div class="table-wrap">
+        <table class="doc-table">
+          <thead><tr><th>Источник</th><th>Что забираем</th><th>Доступ</th><th>Статус</th></tr></thead>
+          <tbody>
+            <tr><td>hh.ru</td><td>вакансии, требования, частота навыков</td><td>API / парсинг</td><td><span class="status is-pilot">пилот</span></td></tr>
+            <tr><td>Habr Career, SuperJob</td><td>вакансии, теги, грейды</td><td>API / HTML</td><td><span class="status is-plan">план</span></td></tr>
+            <tr><td>arXiv, OpenAlex, Crossref</td><td>статьи, темы, цитирования</td><td>открытые API</td><td><span class="status is-pilot">пилот</span></td></tr>
+            <tr><td>ФИПС / Роспатент</td><td>патенты, программы для ЭВМ, БД</td><td>API / выгрузки</td><td><span class="status is-plan">план</span></td></tr>
+            <tr><td>ЕИС</td><td>закупки, ТЗ, требования</td><td>API / выгрузки</td><td><span class="status is-plan">план</span></td></tr>
+            <tr><td>RSS, Telegram</td><td>новости, релизы, обсуждения</td><td>RSS / бот</td><td><span class="status is-pilot">пилот</span></td></tr>
+            <tr><td>ФГОС, профстандарты</td><td>обязательные требования</td><td>ручная загрузка / API</td><td><span class="status is-pilot">пилот</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="doc-note"><b>Честно про API.</b> У части источников есть открытый API, у части — только страницы или выгрузки. Мы не обещаем «подключить всё за неделю»: в прототипе показываем контракт адаптера, очередь и evidence, а не фиктивные цифры.</div>
+      <div class="legend">
+        <span><i class="is-accent"></i> пилот / есть доступ</span>
+        <span><i class="is-warn"></i> план / нужен адаптер</span>
+        <span><i></i> без статуса</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="doc-footer">
+    <span>MODEUS · визуальный прототип · 2026</span>
+    <nav class="doc-nav">
+      <a href="../index.html">Конструктор</a>
+      <a href="lifecycle.html">Lifecycle</a>
+      <a href="architecture.html">Архитектура</a>
+      <a href="program-map.html">Карта ОП</a>
+      <a href="zun.html">ЗУН</a>
+      <a href="scenarios.html">Сценарии</a>
+      <a href="stack.html">Стек</a>
+    </nav>
+  </footer>
+
+  <div class="tip" id="tip" role="status" aria-live="polite"></div>
+  <script src="../diagrams.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0d">
+  <title>ЗУН и документы — MODEUS Blueprint</title>
+  <meta name="description" content="Обработка ЗУН из РПД: разбор, Qwen, нормализация, матчинг, проверка и сборка учебных документов.">
+  <link rel="stylesheet" href="../styles.css?v=8">
+</head>
+<body class="is-doc">
+  <header class="topbar topbar--doc">
+    <a class="brand" href="../index.html" aria-label="MODEUS Blueprint — на главную">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M2 12V4l6 5 6-5v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/>
+          <path d="M2 4l6 5 6-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" opacity=".45"/>
+        </svg>
+      </span>
+      <span class="brand__name">MODEUS</span>
+      <span class="brand__sub">Blueprint</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Разделы">
+      <a class="nav-link" href="../index.html">Конструктор</a>
+      <a class="nav-link" href="signals.html">Сигналы</a>
+      <a class="nav-link" href="lifecycle.html">Lifecycle</a>
+      <a class="nav-link" href="architecture.html">Архитектура</a>
+      <a class="nav-link" href="program-map.html">Карта ОП</a>
+      <a class="nav-link is-active" href="zun.html" aria-current="page">ЗУН</a>
+      <a class="nav-link" href="scenarios.html">Сценарии</a>
+      <a class="nav-link" href="stack.html">Стек</a>
+    </nav>
+    <div class="topbar__actions"><span class="build">диаграммы · прототип</span></div>
+  </header>
+
+  <main class="doc">
+    <div class="doc-head">
+      <div class="eyebrow">MODEUS / 04 · ZUN &amp; DOCUMENTS</div>
+      <h1>Из РПД — в проверяемые ЗУН и документы</h1>
+      <p class="doc-lead">ЗУН — не текст в таблице, а единица с источником, типом, компетенцией, уверенностью и статусом проверки. Из подтверждённых единиц собираются РПД, ФОС, матрица компетенций и остальные документы. Модель готовит черновик, методист принимает решение.</p>
+      <div class="doc-meta">
+        <span class="meta-chip"><i></i> 8 этапов</span>
+        <span class="meta-chip"><i></i> 7 документов · 1 пакет</span>
+        <span class="meta-chip is-warn"><i></i> low confidence → review</span>
+      </div>
+    </div>
+
+    <div class="diagram-layout">
+      <div class="diagram-frame" aria-label="Пайплайн обработки ЗУН">
+        <div class="flow-block">
+          <div class="flow-label">01 · Извлечение</div>
+          <div class="flow">
+            <div class="flow-node" tabindex="0"
+              data-code="ZUN-IN" data-title="РПД" data-sub="PDF · DOCX"
+              data-desc="Исходная рабочая программа: цели, компетенции, знания, умения, навыки, литература, часы."
+              data-why="Это источник истины для текущего состояния программы."
+              data-role="Вход пайплайна документов."
+              data-group="Вход" data-status="пилот">
+              <span class="flow-node__code">ZUN-IN</span>
+              <span class="flow-node__title">РПД</span>
+              <span class="flow-node__sub">PDF · DOCX</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="ZUN-PRS" data-title="Разбор" data-sub="разделы · таблицы"
+              data-desc="PyMuPDF и python-docx достают структуру: заголовки, таблицы, компетенции, ЗУН, литературу."
+              data-why="Модель должна видеть, к какому разделу относится фрагмент, иначе формулировки теряют контекст."
+              data-role="Структурирование до LLM."
+              data-group="Извлечение" data-status="пилот">
+              <span class="flow-node__code">ZUN-PRS</span>
+              <span class="flow-node__title">Разбор</span>
+              <span class="flow-node__sub">разделы · таблицы</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="ZUN-LLM" data-title="Qwen" data-sub="локальная модель"
+              data-desc="Извлекает ЗУН и предлагает формулировки, сохраняя ссылку на фрагмент."
+              data-why="Локальный запуск снижает зависимость от внешних API и защищает чувствительные документы."
+              data-role="Черновик, а не финальный текст."
+              data-group="Извлечение" data-status="пилот">
+              <span class="flow-node__code">ZUN-LLM</span>
+              <span class="flow-node__title">Qwen</span>
+              <span class="flow-node__sub">локальная модель</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="ZUN-NRM" data-title="Нормализация" data-sub="тип · термин"
+              data-desc="Приводит формулировки к модели «знать / уметь / владеть», убирает дубли и синонимы."
+              data-why="Без нормализации невозможно сравнивать ЗУН между дисциплинами и программами."
+              data-role="Единый словарь и типология."
+              data-group="Извлечение" data-status="пилот">
+              <span class="flow-node__code">ZUN-NRM</span>
+              <span class="flow-node__title">Нормализация</span>
+              <span class="flow-node__sub">тип · термин</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-block">
+          <div class="flow-label">02 · Проверка и выпуск</div>
+          <div class="flow">
+            <div class="flow-node" tabindex="0"
+              data-code="ZUN-MTC" data-title="Матчинг" data-sub="ЗУН ↔ компетенция"
+              data-desc="Сопоставляет ЗУН с компетенциями, рынком и содержанием дисциплины."
+              data-why="Показывает, что программа действительно формирует, а что осталось только в тексте."
+              data-role="Связь с coverage и gap."
+              data-group="Проверка" data-status="пилот">
+              <span class="flow-node__code">ZUN-MTC</span>
+              <span class="flow-node__title">Матчинг</span>
+              <span class="flow-node__sub">ЗУН ↔ компетенция</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="ZUN-REV" data-title="Проверка" data-sub="методист"
+              data-desc="Методист подтверждает, исправляет или отклоняет каждую единицу."
+              data-why="Ответственность за программу нельзя передавать модели."
+              data-role="Human-in-the-loop, статусы и версии."
+              data-group="Проверка" data-status="пилот">
+              <span class="flow-node__code">ZUN-REV</span>
+              <span class="flow-node__title">Проверка</span>
+              <span class="flow-node__sub">методист</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="ZUN-DB" data-title="Хранилище" data-sub="версии · связи"
+              data-desc="Подтверждённые ЗУН хранятся с историей, источником и связями."
+              data-why="Одни и те же единицы можно переиспользовать в документах и следующих версиях."
+              data-role="PostgreSQL + audit trail."
+              data-group="Проверка" data-status="пилот">
+              <span class="flow-node__code">ZUN-DB</span>
+              <span class="flow-node__title">Хранилище</span>
+              <span class="flow-node__sub">версии · связи</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="ZUN-DOC" data-title="Документы" data-sub="DOCX · PDF"
+              data-desc="Шаблоны собирают РПД, ФОС, матрицу, аннотацию и лист изменений из одних данных."
+              data-why="Документы не расходятся между собой: источник один."
+              data-role="docxtpl / python-docx / LibreOffice."
+              data-group="Проверка" data-status="пилот">
+              <span class="flow-node__code">ZUN-DOC</span>
+              <span class="flow-node__title">Документы</span>
+              <span class="flow-node__sub">DOCX · PDF</span>
+            </div>
+          </div>
+          <div class="flow-caption">Наведите на этап — появится объяснение. Нажмите, чтобы закрепить справа.</div>
+        </div>
+      </div>
+
+      <aside class="diagram-detail" id="detail" aria-live="polite">
+        <div class="diagram-detail__code">ZUN / PIPELINE</div>
+        <h3>От PDF до документа</h3>
+        <p><b>Что это</b>8 этапов: разбор РПД, извлечение Qwen, нормализация, матчинг, проверка, хранение и сборка документов.</p>
+        <p><b>Зачем</b>Каждый ЗУН остаётся связанным с источником, компетенцией и версией. Поэтому документ можно проверить, а не просто сгенерировать.</p>
+        <div class="note">Наведите на этап. Клик закрепляет описание.</div>
+      </aside>
+    </div>
+
+    <section class="doc-section">
+      <h2>Модель ЗУН</h2>
+      <p>Одна запись — один проверяемый результат. Не «знает базы данных», а «объясняет принципы транзакций и изоляции». Тип, компетенция, источник и уверенность обязательны: без них единица не попадает в документ.</p>
+      <div class="table-wrap">
+        <table class="doc-table">
+          <thead><tr><th>Поле</th><th>Тип</th><th>Зачем</th></tr></thead>
+          <tbody>
+            <tr><td><code>zun_id</code></td><td>uuid</td><td>стабильная ссылка между версиями и документами</td></tr>
+            <tr><td><code>discipline_id</code></td><td>fk</td><td>к какой дисциплине относится</td></tr>
+            <tr><td><code>competence_id</code></td><td>fk</td><td>какую компетенцию формирует</td></tr>
+            <tr><td><code>type</code></td><td>enum</td><td>знать / уметь / владеть</td></tr>
+            <tr><td><code>statement</code></td><td>text</td><td>проверяемая формулировка результата</td></tr>
+            <tr><td><code>source_quote</code></td><td>text</td><td>цитата из РПД или другого источника</td></tr>
+            <tr><td><code>source_ref</code></td><td>text</td><td>файл, раздел, страница</td></tr>
+            <tr><td><code>confidence</code></td><td>float</td><td>уверенность извлечения и матчинга</td></tr>
+            <tr><td><code>status</code></td><td>enum</td><td>auto / confirmed / corrected / rejected</td></tr>
+            <tr><td><code>version</code></td><td>int</td><td>история изменений</td></tr>
+            <tr><td><code>reviewed_by</code></td><td>fk</td><td>кто и когда подтвердил</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="doc-note"><b>Порог.</b> В прототипе high confidence — кандидат на автопринятие, low confidence — обязательная проверка. Порог калибруется на размеченной выборке РПД, а не назначается «на глаз».</div>
+    </section>
+
+    <section class="doc-section" id="dossier">
+      <h2>Дело об изменении</h2>
+      <p>Финальный результат — не отчёт и не JSON, а пакет на утверждение. В нём есть текущая версия, redline «было / стало», evidence к каждой строке, влияние на программу, лист согласования и версия. Методист идёт с этим документом на кафедру, а не пересказывает выводы модели.</p>
+      <div class="dossier">
+        <div class="paper">
+          <div class="paper__eyebrow">MODEUS / CHANGE DOSSIER</div>
+          <h3>Базы данных · версия 2026.1</h3>
+          <div class="paper__meta">
+            <span>Дисциплина <b>09.03.02 / Базы данных</b></span>
+            <span>Основание <b>3 типа сигналов</b></span>
+            <span>Статус <b>на согласовании</b></span>
+          </div>
+          <div class="paper__sub">Redline · что меняется</div>
+          <table class="diff-table">
+            <thead>
+              <tr><th>Было</th><th>Стало</th><th>Причина</th></tr>
+            </thead>
+            <tbody>
+              <tr data-code="CASE-01" data-title="ЗУН 2.1 · транзакции" data-sub="Redline · знать" data-desc="Было: «знать принципы транзакций». Стало: «знать принципы транзакций и уровни изоляции»." data-why="Три статьи и 520 вакансий показывают, что одного определения транзакции недостаточно: на практике спрашивают уровни изоляции и аномалии.">
+                <td class="old">знать принципы транзакций</td>
+                <td class="new">знать принципы транзакций и уровни изоляции</td>
+                <td class="reason">3 статьи · 520 вакансий</td>
+              </tr>
+              <tr data-code="CASE-02" data-title="Тема 4 · PostgreSQL" data-sub="Redline · содержание" data-desc="Было: «PostgreSQL: базовые запросы». Стало: «PostgreSQL: запросы, индексы, EXPLAIN ANALYZE»." data-why="Рынок требует не просто SQL, а умение читать план запроса и объяснять, почему он медленный. Это добавляет 8 часов практики.">
+                <td class="old">PostgreSQL: базовые запросы</td>
+                <td class="new">PostgreSQL: запросы, индексы, EXPLAIN ANALYZE</td>
+                <td class="reason">+8 ч · рынок</td>
+              </tr>
+              <tr data-code="CASE-03" data-title="Литература · Oracle" data-sub="Redline · источник" data-desc="Было: «Oracle 11g». Стало: «PostgreSQL 16, официальная документация»." data-why="Oracle почти не встречается в вакансиях и требует проприетарной инфраструктуры. PostgreSQL даёт тот же контур бесплатно и переносимо.">
+                <td class="old">Oracle 11g</td>
+                <td class="new">PostgreSQL 16 + официальная документация</td>
+                <td class="reason">импортозамещение</td>
+              </tr>
+              <tr data-code="CASE-04" data-title="ФОС · практика" data-sub="Redline · оценка" data-desc="Было: «тест по SQL». Стало: «практика EXPLAIN ANALYZE + разбор плана запроса»." data-why="Тест проверяет знание синтаксиса, а рынок и рабочая программа требуют умения диагностировать запрос. Оценочное средство должно совпадать с результатом.">
+                <td class="old">тест по SQL</td>
+                <td class="new">практика EXPLAIN ANALYZE + разбор плана</td>
+                <td class="reason">ФОС · умение</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="paper__foot"><span>Демо-документ · не заменяет официальную РПД</span><span>SHA 7c3a… · 2026.1</span></div>
+        </div>
+        <aside class="dossier-side">
+          <div class="dossier-check" data-code="CASE-P1" data-title="Текущая РПД" data-sub="Версия 2025.2" data-desc="Исходная программа, от которой считается diff." data-why="Без базовой версии нельзя доказать, что именно изменилось.">
+            <i></i><div><b>Текущая РПД</b><span>2025.2 · загружена и зафиксирована</span></div>
+          </div>
+          <div class="dossier-check" data-code="CASE-P2" data-title="Redline" data-sub="Было / стало" data-desc="Построчное сравнение содержания, ЗУН, литературы и ФОС." data-why="Комиссия видит не «новую программу», а конкретные изменения.">
+            <i></i><div><b>Redline</b><span>4 строки · каждая с evidence</span></div>
+          </div>
+          <div class="dossier-check" data-code="CASE-P3" data-title="Влияние на программу" data-sub="Дубли · часы · prerequisites" data-desc="Карта ОП показывает, что Docker уже есть в ОС, а Kafka отсутствует." data-why="Изменение не должно дублировать соседние дисциплины и ломать последовательность.">
+            <i></i><div><b>Влияние</b><span>0 дублей · +8 ч · prerequisites ок</span></div>
+          </div>
+          <div class="dossier-check" data-code="CASE-P4" data-title="Согласование" data-sub="Кафедра → УМУ" data-desc="Маршрут проверки и подписи: методист, заведующий кафедрой, учебно-методическое управление." data-why="Документ становится официальным после согласования, а не после генерации.">
+            <i></i><div><b>Согласование</b><span>3 подписи · статус «на согласовании»</span></div>
+          </div>
+          <div class="dossier-check" data-code="CASE-P5" data-title="Версия и хэш" data-sub="2026.1 · SHA 7c3a…" data-desc="Версия пакета и хэш содержимого для проверки целостности." data-why="Позволяет доказать, что согласовали именно эту версию.">
+            <i></i><div><b>Версия и хэш</b><span>2026.1 · SHA 7c3a…</span></div>
+          </div>
+        </aside>
+      </div>
+      <div class="doc-note"><b>Почему это дело, а не отчёт.</b> Отчёт можно положить в папку и забыть. Дело об изменении — это рабочий документ с версией, diff и маршрутом согласования. Его можно защитить на кафедре и приложить к аккредитационному пакету.</div>
+    </section>
+
+    <section class="doc-section">
+      <h2>Что собираем на выходе</h2>
+      <p>Документы генерируются из одного набора подтверждённых ЗУН и метаданных дисциплины. Это не «ещё один чат с моделью», а шаблоны с подстановкой и проверкой обязательных полей.</p>
+      <div class="doc-grid">
+        <div class="doc-card">
+          <div class="doc-card__code">DOC-RPD</div>
+          <h3>Рабочая программа</h3>
+          <p>Цели, компетенции, ЗУН, содержание, часы, литература, оценочные средства.</p>
+          <div class="doc-card__foot"><span>DOCX · шаблон</span><span class="status is-pilot">пилот</span></div>
+        </div>
+        <div class="doc-card">
+          <div class="doc-card__code">DOC-FOS</div>
+          <h3>ФОС</h3>
+          <p>Задания, критерии, уровни освоения и привязка к ЗУН.</p>
+          <div class="doc-card__foot"><span>DOCX · шаблон</span><span class="status is-pilot">пилот</span></div>
+        </div>
+        <div class="doc-card">
+          <div class="doc-card__code">DOC-MTX</div>
+          <h3>Матрица компетенций</h3>
+          <p>Какие дисциплины формируют компетенции и где проверяются результаты.</p>
+          <div class="doc-card__foot"><span>XLSX / DOCX</span><span class="status is-pilot">пилот</span></div>
+        </div>
+        <div class="doc-card">
+          <div class="doc-card__code">DOC-ANN</div>
+          <h3>Аннотация</h3>
+          <p>Краткое описание для учебного плана и сайта.</p>
+          <div class="doc-card__foot"><span>DOCX</span><span class="status is-pilot">пилот</span></div>
+        </div>
+        <div class="doc-card">
+          <div class="doc-card__code">DOC-MET</div>
+          <h3>Методические указания</h3>
+          <p>Материалы для преподавателя и студентов по разделам.</p>
+          <div class="doc-card__foot"><span>DOCX</span><span class="status is-plan">план</span></div>
+        </div>
+        <div class="doc-card">
+          <div class="doc-card__code">DOC-CHG</div>
+          <h3>Лист изменений</h3>
+          <p>Что, почему и на основании каких evidence изменилось.</p>
+          <div class="doc-card__foot"><span>DOCX · diff</span><span class="status is-plan">план</span></div>
+        </div>
+        <div class="doc-card">
+          <div class="doc-card__code">DOC-CASE</div>
+          <h3>Дело об изменении</h3>
+          <p>Текущая РПД, redline, evidence, влияние, согласование и версия в одном пакете.</p>
+          <div class="doc-card__foot"><span>DOCX / PDF · пакет</span><span class="status is-pilot">пилот</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section">
+      <h2>Правила качества</h2>
+      <p>Без этих правил генерация документов превращается в красивый, но непроверяемый текст. Поэтому они встроены в пайплайн, а не в инструкцию для пользователя.</p>
+      <div class="doc-grid">
+        <div class="doc-card"><div class="doc-card__code">Q-01</div><h3>Источник обязателен</h3><p>У каждого ЗУН есть цитата и ссылка на файл/раздел. Нет источника — нет единицы.</p></div>
+        <div class="doc-card"><div class="doc-card__code">Q-02</div><h3>Уверенность видна</h3><p>Confidence не скрывается: низкая уверенность требует проверки, а не «дорисовки».</p></div>
+        <div class="doc-card"><div class="doc-card__code">Q-03</div><h3>Нет осиротевших ЗУН</h3><p>Каждая единица привязана к дисциплине и компетенции. Иначе она не попадает в матрицу.</p></div>
+        <div class="doc-card"><div class="doc-card__code">Q-04</div><h3>Версии и diff</h3><p>Изменения сохраняются: кто, когда, что и почему поменял.</p></div>
+        <div class="doc-card"><div class="doc-card__code">Q-05</div><h3>Один источник данных</h3><p>РПД и ФОС собираются из одного набора ЗУН, а не переписываются вручную.</p></div>
+        <div class="doc-card"><div class="doc-card__code">Q-06</div><h3>Согласование</h3><p>Документ становится официальным после маршрута проверки, а не после генерации.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="doc-footer">
+    <span>MODEUS · визуальный прототип · 2026</span>
+    <nav class="doc-nav">
+      <a href="../index.html">Конструктор</a>
+      <a href="signals.html">Сигналы</a>
+      <a href="lifecycle.html">Lifecycle</a>
+      <a href="architecture.html">Архитектура</a>
+      <a href="program-map.html">Карта ОП</a>
+      <a href="scenarios.html">Сценарии</a>
+      <a href="stack.html">Стек</a>
+    </nav>
+  </footer>
+
+  <div class="tip" id="tip" role="status" aria-live="polite"></div>
+  <script src="../diagrams.js?v=4"></script>
+</body>
+</html>

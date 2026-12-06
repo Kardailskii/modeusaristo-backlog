@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0d">
+  <title>Lifecycle навыка — MODEUS Blueprint</title>
+  <meta name="description" content="Путь навыка: наука, патент или ПО, госзакупка, вакансия, РПД. Классы frontier, current, hype, dead.">
+  <link rel="stylesheet" href="../styles.css?v=8">
+</head>
+<body class="is-doc">
+  <header class="topbar topbar--doc">
+    <a class="brand" href="../index.html" aria-label="MODEUS Blueprint — на главную">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M2 12V4l6 5 6-5v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/>
+          <path d="M2 4l6 5 6-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" opacity=".45"/>
+        </svg>
+      </span>
+      <span class="brand__name">MODEUS</span>
+      <span class="brand__sub">Blueprint</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Разделы">
+      <a class="nav-link" href="../index.html">Конструктор</a>
+      <a class="nav-link" href="signals.html">Сигналы</a>
+      <a class="nav-link is-active" href="lifecycle.html" aria-current="page">Lifecycle</a>
+      <a class="nav-link" href="architecture.html">Архитектура</a>
+      <a class="nav-link" href="program-map.html">Карта ОП</a>
+      <a class="nav-link" href="zun.html">ЗУН</a>
+      <a class="nav-link" href="scenarios.html">Сценарии</a>
+      <a class="nav-link" href="stack.html">Стек</a>
+    </nav>
+    <div class="topbar__actions"><span class="build">диаграммы · прототип</span></div>
+  </header>
+
+  <main class="doc">
+    <div class="doc-head">
+      <div class="eyebrow">MODEUS / 02 · SKILL LIFECYCLE</div>
+      <h1>Как навык доходит до РПД</h1>
+      <p class="doc-lead">Один сигнал ничего не решает. Навык считается зрелым, когда его видно в нескольких независимых семействах: наука, патенты или ПО, закупки, вакансии. Тогда его можно обсуждать как изменение программы, а не как «модную тему».</p>
+      <div class="doc-meta">
+        <span class="meta-chip"><i></i> 5 стадий</span>
+        <span class="meta-chip"><i></i> 4 класса</span>
+        <span class="meta-chip is-warn"><i></i> решение — за методистом</span>
+      </div>
+    </div>
+
+    <div class="diagram-layout">
+      <div class="diagram-frame" aria-label="Схема жизненного цикла навыка">
+        <div class="flow-block">
+          <div class="flow-label">01 · Путь сигнала</div>
+          <div class="flow">
+            <div class="flow-node" tabindex="0"
+              data-code="LC-01" data-title="Наука" data-sub="arXiv · OpenAlex"
+              data-desc="Тема появляется в статьях, препринтах и цитированиях."
+              data-why="Самый ранний сигнал, но ещё не доказательство спроса."
+              data-role="Запускает наблюдение за навыком."
+              data-group="Стадия" data-status="frontier">
+              <span class="flow-node__code">LC-01</span>
+              <span class="flow-node__title">Наука</span>
+              <span class="flow-node__sub">arXiv · OpenAlex</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="LC-02" data-title="Патент / ПО" data-sub="ФИПС · реестры"
+              data-desc="Тема доходит до патента, зарегистрированной программы или базы данных."
+              data-why="Показывает, что решение выходит за пределы лаборатории."
+              data-role="Проверка зрелости и продуктовой ценности."
+              data-group="Стадия" data-status="frontier">
+              <span class="flow-node__code">LC-02</span>
+              <span class="flow-node__title">Патент / ПО</span>
+              <span class="flow-node__sub">ФИПС · реестры</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="LC-03" data-title="Госзакупка" data-sub="ЕИС · ТЗ"
+              data-desc="Государство или регион заказывает работу и описывает требования."
+              data-why="Появляется прикладной спрос и бюджет."
+              data-role="Сигнал прикладной востребованности."
+              data-group="Стадия" data-status="current">
+              <span class="flow-node__code">LC-03</span>
+              <span class="flow-node__title">Госзакупка</span>
+              <span class="flow-node__sub">ЕИС · ТЗ</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="LC-04" data-title="Вакансия" data-sub="hh.ru · рынок"
+              data-desc="Навык становится требованием в описаниях работодателей."
+              data-why="Самый прямой сигнал: за навык готовы платить."
+              data-role="Основной вес в coverage и разрывах."
+              data-group="Стадия" data-status="current">
+              <span class="flow-node__code">LC-04</span>
+              <span class="flow-node__title">Вакансия</span>
+              <span class="flow-node__sub">hh.ru · рынок</span>
+            </div>
+            <div class="flow-arrow" aria-hidden="true"></div>
+            <div class="flow-node" tabindex="0"
+              data-code="LC-05" data-title="РПД" data-sub="программа · ЗУН"
+              data-desc="Навык попадает в результаты обучения, содержание и оценочные средства."
+              data-why="Это уже обязательство: программа должна его формировать и проверять."
+              data-role="Конечная точка, но не автоматическая."
+              data-group="Стадия" data-status="current">
+              <span class="flow-node__code">LC-05</span>
+              <span class="flow-node__title">РПД</span>
+              <span class="flow-node__sub">программа · ЗУН</span>
+            </div>
+          </div>
+          <div class="flow-caption">Стадии не обязаны идти строго слева направо: навык может появиться в вакансиях раньше, чем в науке. Важна совокупность сигналов.</div>
+        </div>
+
+        <div class="flow-block">
+          <div class="flow-label">02 · Классы навыка</div>
+          <div class="flow-grid">
+            <div class="flow-node" tabindex="0"
+              data-code="CLS-FR" data-title="Frontier" data-sub="ранний, исследуемый"
+              data-desc="Есть в науке и патентах, но мало вакансий. Может стать базой через 2–4 года."
+              data-why="Даёт задел, но не повод немедленно ставить в обязательную часть."
+              data-role="Наблюдать, добавить в вариативную часть или спецкурс."
+              data-group="Класс" data-status="frontier">
+              <span class="flow-node__code">CLS-FR</span>
+              <span class="flow-node__title">Frontier</span>
+              <span class="flow-node__sub">ранний, исследуемый</span>
+            </div>
+            <div class="flow-node" tabindex="0"
+              data-code="CLS-CU" data-title="Current" data-sub="спрос + продукт"
+              data-desc="Есть в вакансиях, продуктах и закупках. Навык уже нужен рынку."
+              data-why="Главный кандидат на обновление содержания и ФОС."
+              data-role="Добавить или усилить в РПД."
+              data-group="Класс" data-status="current">
+              <span class="flow-node__code">CLS-CU</span>
+              <span class="flow-node__title">Current</span>
+              <span class="flow-node__sub">спрос + продукт</span>
+            </div>
+            <div class="flow-node is-planned" tabindex="0"
+              data-code="CLS-HY" data-title="Hype" data-sub="много шума, мало спроса"
+              data-desc="Много новостей и обсуждений, но мало вакансий, продуктов и закупок."
+              data-why="Риск потратить часы на тему, которая не дойдёт до практики."
+              data-role="Проверить, не включать автоматически."
+              data-group="Класс" data-status="hype">
+              <span class="flow-node__code">CLS-HY</span>
+              <span class="flow-node__title">Hype</span>
+              <span class="flow-node__sub">много шума, мало спроса</span>
+            </div>
+            <div class="flow-node is-planned" tabindex="0"
+              data-code="CLS-DE" data-title="Dead" data-sub="уходит с рынка"
+              data-desc="Навык ещё есть в старых программах, но спрос и продукты падают."
+              data-why="Освобождает часы для актуальных результатов."
+              data-role="Кандидат на сокращение или перенос в исторический контекст."
+              data-group="Класс" data-status="dead">
+              <span class="flow-node__code">CLS-DE</span>
+              <span class="flow-node__title">Dead</span>
+              <span class="flow-node__sub">уходит с рынка</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="diagram-detail" id="detail" aria-live="polite">
+        <div class="diagram-detail__empty">
+          Наведите на стадию или класс. Справа появится объяснение: что это, зачем и что с этим делать в программе.
+        </div>
+      </aside>
+    </div>
+
+    <section class="doc-section">
+      <h2>Пример: векторные базы данных</h2>
+      <p>Не «навык вообще», а конкретная траектория. В 2019–2021 годах тема жила в статьях и ранних продуктах, затем появилась в закупках и вакансиях. К 2024 году это уже current-навык для направлений, связанных с данными и ИИ. В РПД он может быть не отдельной дисциплиной, а разделом в курсе по базам данных.</p>
+      <div class="table-wrap">
+        <table class="doc-table">
+          <thead><tr><th>Стадия</th><th>Что видим</th><th>Что это значит</th><th>Действие</th></tr></thead>
+          <tbody>
+            <tr><td>Наука</td><td>статьи про ANN, HNSW, векторный поиск</td><td>тема исследуется</td><td>наблюдать</td></tr>
+            <tr><td>Патент / ПО</td><td>продукты и регистрации</td><td>появились инструменты</td><td>проверить зрелость</td></tr>
+            <tr><td>Госзакупка</td><td>ТЗ на поиск и аналитику</td><td>есть прикладной спрос</td><td>учесть в примерах</td></tr>
+            <tr><td>Вакансия</td><td>требование «векторные БД»</td><td>рынок платит</td><td>добавить в coverage</td></tr>
+            <tr><td>РПД</td><td>раздел «индексы и поиск»</td><td>пора обновлять содержание</td><td>проект изменения + ФОС</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="doc-note"><b>Правило.</b> Навык не становится обязательным только потому, что о нём много пишут. Нужны минимум два независимых семейства сигналов и проверяемое evidence. Финальное решение принимает методист, а не модель.</div>
+      <div class="legend">
+        <span><i class="is-accent"></i> frontier / наблюдать</span>
+        <span><i class="is-accent"></i> current / обновлять</span>
+        <span><i class="is-warn"></i> hype / проверить</span>
+        <span><i></i> dead / сокращать</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="doc-footer">
+    <span>MODEUS · визуальный прототип · 2026</span>
+    <nav class="doc-nav">
+      <a href="../index.html">Конструктор</a>
+      <a href="signals.html">Сигналы</a>
+      <a href="architecture.html">Архитектура</a>
+      <a href="program-map.html">Карта ОП</a>
+      <a href="zun.html">ЗУН</a>
+      <a href="scenarios.html">Сценарии</a>
+      <a href="stack.html">Стек</a>
+    </nav>
+  </footer>
+
+  <div class="tip" id="tip" role="status" aria-live="polite"></div>
+  <script src="../diagrams.js?v=4"></script>
+</body>
+</html>

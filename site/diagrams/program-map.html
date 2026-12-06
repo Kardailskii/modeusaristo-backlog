@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0d">
+  <title>Карта программы — MODEUS Blueprint</title>
+  <meta name="description" content="Карта всей образовательной программы: дисциплины × ЗУН, дубли, разрывы, prerequisites и влияние изменения.">
+  <link rel="stylesheet" href="../styles.css?v=8">
+</head>
+<body class="is-doc">
+  <header class="topbar topbar--doc">
+    <a class="brand" href="../index.html" aria-label="MODEUS Blueprint — на главную">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M2 12V4l6 5 6-5v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/>
+          <path d="M2 4l6 5 6-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" opacity=".45"/>
+        </svg>
+      </span>
+      <span class="brand__name">MODEUS</span>
+      <span class="brand__sub">Blueprint</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Разделы">
+      <a class="nav-link" href="../index.html">Конструктор</a>
+      <a class="nav-link" href="signals.html">Сигналы</a>
+      <a class="nav-link" href="lifecycle.html">Lifecycle</a>
+      <a class="nav-link" href="architecture.html">Архитектура</a>
+      <a class="nav-link is-active" href="program-map.html" aria-current="page">Карта ОП</a>
+      <a class="nav-link" href="zun.html">ЗУН</a>
+      <a class="nav-link" href="scenarios.html">Сценарии</a>
+      <a class="nav-link" href="stack.html">Стек</a>
+    </nav>
+    <div class="topbar__actions"><span class="build">карта программы · прототип</span></div>
+  </header>
+
+  <main class="doc">
+    <div class="doc-head">
+      <div class="eyebrow">MODEUS / 05 · PROGRAM MAP</div>
+      <h1>Не одна РПД, а вся программа</h1>
+      <p class="doc-lead">Матрица «дисциплины × ЗУН» показывает, где навык уже преподаётся, где дублируется и где есть разрыв. Перед добавлением темы система проверяет prerequisites и бюджет часов. Пример: Docker уже есть в «Операционных системах» — значит, в «Базах данных» нужна перекрёстная ссылка, а не ещё 16 часов.</p>
+      <div class="doc-meta">
+        <span class="meta-chip"><i></i> 6 дисциплин</span>
+        <span class="meta-chip"><i></i> 6 навыков</span>
+        <span class="meta-chip is-warn"><i></i> 2 кейса: Docker и Kafka</span>
+      </div>
+    </div>
+
+    <div class="diagram-layout">
+      <div class="diagram-frame">
+        <div class="diagram-caption">
+          <span>PROGRAM MAP / 2026</span>
+          <span>наведите на ячейку — что это и зачем</span>
+        </div>
+
+        <div class="program-matrix-wrap">
+          <table class="program-matrix" id="pmTable" aria-label="Матрица дисциплин и навыков">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="legend">
+          <span><i class="legend-dot is-covered"></i> есть в дисциплине</span>
+          <span><i class="legend-dot is-gap"></i> разрыв</span>
+          <span><i class="legend-dot is-dup"></i> дубль в другой дисциплине</span>
+          <span><i class="legend-dot is-prereq"></i> prerequisite</span>
+        </div>
+
+        <div class="flow-label" style="margin-top:22px">PREREQUISITES</div>
+        <div class="flow flow--program">
+          <div class="flow-node" data-code="MAP-01" data-title="Основы ИТ" data-sub="1 семестр" data-desc="Базовые понятия вычислений, файлы, сети, командная строка." data-why="Без этой базы «Базы данных» и «Операционные системы» читаются как набор инструментов без модели.">
+            <span class="flow-node__code">01 · BASE</span><span class="flow-node__title">Основы ИТ</span><span class="flow-node__sub">1 семестр</span>
+          </div>
+          <span class="flow-arrow"></span>
+          <div class="flow-node" data-code="MAP-02" data-title="Базы данных" data-sub="2 семестр" data-desc="SQL, PostgreSQL, транзакции, индексы, проектирование." data-why="Сюда добавляем Docker через перекрёстную ссылку, а не новым блоком часов.">
+            <span class="flow-node__code">02 · DB</span><span class="flow-node__title">Базы данных</span><span class="flow-node__sub">2 семестр</span>
+          </div>
+          <span class="flow-arrow"></span>
+          <div class="flow-node" data-code="MAP-03" data-title="Распределённые системы" data-sub="4 семестр" data-desc="Kafka, очереди, репликация, отказоустойчивость." data-why="Kafka логично ставить после баз данных и операционных систем: студент уже понимает транзакции и процессы.">
+            <span class="flow-node__code">03 · DIST</span><span class="flow-node__title">Распределённые системы</span><span class="flow-node__sub">4 семестр</span>
+          </div>
+        </div>
+        <div class="flow-caption">Проверка prerequisites: навык нельзя добавить в семестр, если база ещё не прочитана. Это ограничение, а не пожелание.</div>
+      </div>
+
+      <aside class="diagram-detail" id="detail">
+        <div class="diagram-detail__code">PROGRAM MAP / 2026</div>
+        <h3>Как читать карту</h3>
+        <p><b>Что это</b>Матрица «дисциплины × навыки»: есть, разрыв или дубль. Ниже — prerequisites, которые нельзя нарушать.</p>
+        <p><b>Зачем</b>Сначала проверить всю программу, потом менять одну РПД. Иначе Docker добавляют в три дисциплины, а Kafka не появляется нигде.</p>
+        <div class="note">Наведите на ячейку или узел. Клик закрепляет описание.</div>
+      </aside>
+    </div>
+
+    <section class="doc-section">
+      <h2>Два кейса, которые меняют решение</h2>
+      <p>Одинаковый сигнал «навык нужен» приводит к разным действиям. Всё зависит от того, что уже есть в программе.</p>
+
+      <div class="case-switch" role="tablist" aria-label="Кейсы">
+        <button class="case-tab is-active" type="button" role="tab" aria-selected="true" data-case="docker">Docker · уже есть</button>
+        <button class="case-tab" type="button" role="tab" aria-selected="false" data-case="kafka">Kafka · нет нигде</button>
+      </div>
+
+      <div class="case-panel is-active" data-panel="docker" role="tabpanel">
+        <div class="case-steps">
+          <div class="case-step" data-code="CASE-D1" data-title="Пробел" data-sub="Базы данных" data-desc="В РПД «Базы данных» нет Docker, но рынок требует его в 420 вакансиях." data-why="Сигнал сам по себе ещё не означает, что нужен новый блок часов.">
+            <span class="case-step__num">01</span><b>Пробел</b><span>В «Базах данных» Docker не заявлен.</span>
+          </div>
+          <div class="case-step" data-code="CASE-D2" data-title="Проверка программы" data-sub="Операционные системы" data-desc="Docker уже преподаётся в «Операционных системах»: контейнеры, образы, изоляция процессов." data-why="Если добавить его ещё раз, студент получит дубль, а программа — лишние часы.">
+            <span class="case-step__num">02</span><b>Проверка ОП</b><span>Docker уже есть в «Операционных системах».</span>
+          </div>
+          <div class="case-step" data-code="CASE-D3" data-title="Решение" data-sub="Перекрёстная ссылка" data-desc="В «Базах данных» добавляем ссылку на тему Docker из ОС и практику с PostgreSQL в контейнере. Новые часы не нужны." data-why="Студент видит связь между дисциплинами, а программа не раздувается.">
+            <span class="case-step__num">03</span><b>Решение</b><span>Перекрёстная ссылка, 0 часов.</span>
+          </div>
+          <div class="case-step" data-code="CASE-D4" data-title="Эффект" data-sub="Без дубля" data-desc="Часы не меняются, дубль снимается, ФОС получает практику EXPLAIN ANALYZE в контейнере." data-why="Это дешёвое изменение, которое можно провести через кафедру без пересмотра нагрузки.">
+            <span class="case-step__num">04</span><b>Эффект</b><span>Нет дубля, ФОС обновлён.</span>
+          </div>
+        </div>
+        <div class="case-result">
+          <div><span>Часы</span><b>0</b></div>
+          <div><span>Дубли</span><b>1 → 0</b></div>
+          <div><span>Покрытие программы</span><b>+2 п.п.</b></div>
+          <div><span>Риск</span><b class="is-ok">низкий</b></div>
+        </div>
+      </div>
+
+      <div class="case-panel" data-panel="kafka" role="tabpanel" hidden>
+        <div class="case-steps">
+          <div class="case-step" data-code="CASE-K1" data-title="Пробел" data-sub="Ни одной дисциплины" data-desc="Kafka не встречается ни в одной РПД программы, но есть в 400 вакансиях и в требованиях к распределённым системам." data-why="Это не дубль, а настоящий разрыв на уровне программы.">
+            <span class="case-step__num">01</span><b>Пробел</b><span>Kafka нет ни в одной дисциплине.</span>
+          </div>
+          <div class="case-step" data-code="CASE-K2" data-title="Проверка программы" data-sub="Распределённые системы" data-desc="Ближайший контекст — «Распределённые системы»: очереди, репликация, отказоустойчивость. Там Kafka уместнее всего." data-why="Навык нужно ставить в дисциплину, где уже есть понятийная база, а не в первую попавшуюся.">
+            <span class="case-step__num">02</span><b>Проверка ОП</b><span>Ближайший контекст — «Распределённые системы».</span>
+          </div>
+          <div class="case-step" data-code="CASE-K3" data-title="Решение" data-sub="+16 ч / −8 ч" data-desc="Добавляем 16 часов на Kafka и снимаем 8 часов с устаревшей темы, которая не встречается на рынке и не является prerequisite." data-why="Бюджет часов не бесконечен: изменение должно быть сбалансированным.">
+            <span class="case-step__num">03</span><b>Решение</b><span>+16 ч, −8 ч устаревшей темы.</span>
+          </div>
+          <div class="case-step" data-code="CASE-K4" data-title="Эффект" data-sub="Coverage 62 → 72" data-desc="Покрытие программы растёт с 62% до 72%, нагрузка +2 часа, дополнительное оборудование не нужно." data-why="Это уже не косметика, а изменение с измеримым эффектом и ценой.">
+            <span class="case-step__num">04</span><b>Эффект</b><span>Coverage 62 → 72%, нагрузка +2 ч.</span>
+          </div>
+        </div>
+        <div class="case-result">
+          <div><span>Часы</span><b>+8</b></div>
+          <div><span>Нагрузка</span><b>+2 ч</b></div>
+          <div><span>Покрытие программы</span><b>+10 п.п.</b></div>
+          <div><span>Оборудование</span><b class="is-ok">не нужно</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section">
+      <h2>Три правила карты</h2>
+      <p>Карта нужна не для красоты. Она меняет решение до того, как методист откроет DOCX.</p>
+      <div class="doc-grid">
+        <div class="doc-card" data-code="RULE-01" data-title="Сначала программа" data-sub="Потом дисциплина" data-desc="Перед добавлением навыка проверяем всю матрицу: где он уже есть, где дублируется, где конфликтует с prerequisites." data-why="Иначе каждая кафедра добавляет одно и то же, а студент проходит Docker три раза.">
+          <div class="doc-card__code">RULE-01</div><h3>Сначала программа</h3><p>Проверяем всю матрицу, а не только одну РПД.</p>
+        </div>
+        <div class="doc-card" data-code="RULE-02" data-title="Два сигнала" data-sub="Порог доказательности" data-desc="Навык становится изменением, только если есть два независимых типа источников и подтверждение методиста." data-why="Это защита от хайпа и от «модель сказала».">
+          <div class="doc-card__code">RULE-02</div><h3>Два сигнала</h3><p>Один источник — наблюдать. Два — можно обсуждать изменение.</p>
+        </div>
+        <div class="doc-card" data-code="RULE-03" data-title="Бюджет часов" data-sub="Цена изменения" data-desc="У каждого изменения есть цена: часы, нагрузка, оборудование, prerequisites. Её нужно показать до согласования." data-why="Решение без цены — это пожелание, а не проект изменения.">
+          <div class="doc-card__code">RULE-03</div><h3>Бюджет часов</h3><p>Показываем, что снять или перенести, а не только что добавить.</p>
+        </div>
+      </div>
+      <div class="doc-note"><b>Связь с делом.</b> Результат карты — не таблица, а <a href="zun.html#dossier">дело об изменении</a>: redline, evidence, влияние и лист согласования.</div>
+    </section>
+  </main>
+
+  <footer class="doc-footer">
+    <span>MODEUS · визуальный прототип · 2026</span>
+    <nav class="doc-nav">
+      <a href="../index.html">Конструктор</a>
+      <a href="signals.html">Сигналы</a>
+      <a href="lifecycle.html">Lifecycle</a>
+      <a href="architecture.html">Архитектура</a>
+      <a href="program-map.html">Карта ОП</a>
+      <a href="scenarios.html">Сценарии</a>
+      <a href="stack.html">Стек</a>
+    </nav>
+  </footer>
+
+  <div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var disciplines = [
+        { id: "it", name: "Основы ИТ", note: "1 семестр · базовая грамотность" },
+        { id: "db", name: "Базы данных", note: "2 семестр · SQL и PostgreSQL" },
+        { id: "os", name: "Операционные системы", note: "2 семестр · процессы и контейнеры" },
+        { id: "dist", name: "Распределённые системы", note: "4 семестр · Kafka и отказоустойчивость" },
+        { id: "web", name: "Веб-разработка", note: "3 семестр · Python и API" },
+        { id: "ml", name: "Машинное обучение", note: "4 семестр · Python и данные" }
+      ];
+      var skills = [
+        { id: "sql", name: "SQL", market: "490 вакансий" },
+        { id: "pg", name: "PostgreSQL", market: "520 вакансий" },
+        { id: "docker", name: "Docker", market: "420 вакансий" },
+        { id: "kafka", name: "Kafka", market: "400 вакансий" },
+        { id: "python", name: "Python", market: "610 вакансий" },
+        { id: "linux", name: "Linux", market: "380 вакансий" }
+      ];
+      var cells = {
+        "it:sql": ["covered", "Вводный SQL", "Простое знакомство с запросами: SELECT, WHERE, JOIN на учебной базе.", "База для «Баз данных» и веб-разработки."],
+        "it:pg": ["gap", "PostgreSQL", "В «Основах ИТ» нет PostgreSQL: это нормально для вводного курса.", "Навык появляется позже, в «Базах данных»."],
+        "it:docker": ["gap", "Docker", "В «Основах ИТ» нет контейнеров.", "Контейнеры появляются в «Операционных системах»."],
+        "it:kafka": ["gap", "Kafka", "Kafka не входит в вводный курс.", "Для неё нужны базы и распределённые системы."],
+        "it:python": ["covered", "Python", "Базовый синтаксис, типы, функции, файлы.", "Основа для веб-разработки и ML."],
+        "it:linux": ["covered", "Linux", "Командная строка, файловая система, права.", "Основа для ОС и инфраструктуры."],
+
+        "db:sql": ["dup", "SQL", "SQL уже есть в «Основах ИТ» и в «Веб-разработке».", "В «Базах данных» он углубляется: транзакции, индексы, планы запросов."],
+        "db:pg": ["covered", "PostgreSQL", "Проектирование схем, транзакции, индексы, EXPLAIN ANALYZE.", "Ключевой навык для backend и аналитики данных."],
+        "db:docker": ["gap", "Docker", "В «Базах данных» Docker не заявлен, хотя он уже есть в «Операционных системах».", "Правильное решение — перекрёстная ссылка, а не новые 16 часов."],
+        "db:kafka": ["gap", "Kafka", "В «Базах данных» Kafka не нужна: это следующий уровень.", "Навык уместнее в «Распределённых системах»."],
+        "db:python": ["gap", "Python", "В «Базах данных» Python не заявлен.", "Можно добавить как инструмент миграций и анализа, но это не обязательный разрыв."],
+        "db:linux": ["gap", "Linux", "В «Базах данных» Linux не заявлен.", "Базовый Linux уже есть в «Основах ИТ»; отдельные часы не нужны."],
+
+        "os:sql": ["gap", "SQL", "В «Операционных системах» SQL не нужен.", "Не каждый навык обязан быть в каждой дисциплине."],
+        "os:pg": ["gap", "PostgreSQL", "В «Операционных системах» PostgreSQL не нужен.", "Базы данных идут отдельным курсом."],
+        "os:docker": ["dup", "Docker", "Docker уже преподаётся здесь: образы, контейнеры, изоляция, тома.", "Именно поэтому в «Базах данных» не нужен новый блок часов."],
+        "os:kafka": ["gap", "Kafka", "В «Операционных системах» Kafka не нужна.", "Очереди и распределённые системы — отдельный курс."],
+        "os:python": ["gap", "Python", "В «Операционных системах» Python не заявлен.", "Скрипты автоматизации можно дать как практику, но это не разрыв."],
+        "os:linux": ["covered", "Linux", "Процессы, сигналы, права, systemd, сеть, файловые системы.", "Прямой prerequisite для контейнеров и инфраструктуры."],
+
+        "dist:sql": ["gap", "SQL", "В «Распределённых системах» SQL не нужен.", "Транзакции уже разобраны в «Базах данных»."],
+        "dist:pg": ["dup", "PostgreSQL", "PostgreSQL используется как пример репликации и шардирования.", "Дубль не по содержанию, а по инструменту: нужно указать связь с «Базами данных»."],
+        "dist:docker": ["dup", "Docker", "Docker используется для стендов и локального запуска сервисов.", "Ещё один дубль: студент уже прошёл контейнеры в ОС."],
+        "dist:kafka": ["covered", "Kafka", "Очереди, партиции, consumer groups, гарантии доставки, отказоустойчивость.", "Главный кандидат на добавление: навыка нет ни в одной другой дисциплине."],
+        "dist:python": ["gap", "Python", "В «Распределённых системах» Python не заявлен.", "Можно использовать для клиентов Kafka, но это практика, а не отдельный ЗУН."],
+        "dist:linux": ["covered", "Linux", "Сервисы, сеть, логи, диагностика.", "Опора для распределённых стендов."],
+
+        "web:sql": ["dup", "SQL", "SQL используется для запросов к PostgreSQL в веб-приложении.", "Дубль уместен как применение, а не как новая тема."],
+        "web:pg": ["dup", "PostgreSQL", "PostgreSQL как основная БД веб-приложения.", "Нужна ссылка на «Базы данных», чтобы не повторять теорию."],
+        "web:docker": ["gap", "Docker", "В «Веб-разработке» Docker не заявлен.", "Можно дать как практику развёртывания, если не хватает контекста."],
+        "web:kafka": ["gap", "Kafka", "В «Веб-разработке» Kafka не нужна.", "Это уровень распределённых систем."],
+        "web:python": ["covered", "Python", "Backend на Python: HTTP, API, ORM, тесты.", "Прямое продолжение «Основ ИТ»."],
+        "web:linux": ["gap", "Linux", "В «Веб-разработке» Linux не заявлен.", "Деплой и логи уже есть в ОС; отдельные часы не нужны."],
+
+        "ml:sql": ["gap", "SQL", "В «Машинном обучении» SQL не заявлен.", "Для аналитики данных полезен, но не является ядром курса."],
+        "ml:pg": ["gap", "PostgreSQL", "В «Машинном обучении» PostgreSQL не заявлен.", "Данные можно брать из БД, но это инструмент, а не отдельный ЗУН."],
+        "ml:docker": ["gap", "Docker", "В «Машинном обучении» Docker не заявлен.", "Контейнеры уже есть в ОС; можно дать ссылку для воспроизводимости экспериментов."],
+        "ml:kafka": ["gap", "Kafka", "В «Машинном обучении» Kafka не заявлена.", "Потоковые данные — отдельный уровень."],
+        "ml:python": ["covered", "Python", "NumPy, pandas, sklearn, обучение и оценка моделей.", "Ключевой инструмент курса."],
+        "ml:linux": ["covered", "Linux", "Запуск экспериментов, окружения, GPU-серверы.", "Практическая инфраструктура."]
+      };
+
+      var table = document.getElementById("pmTable");
+      var head = table.querySelector("thead");
+      var body = table.querySelector("tbody");
+      var headRow = document.createElement("tr");
+      headRow.innerHTML = "<th>Дисциплина</th>" + skills.map(function (s) { return "<th>" + s.name + "</th>"; }).join("");
+      head.appendChild(headRow);
+
+      disciplines.forEach(function (d) {
+        var tr = document.createElement("tr");
+        var th = document.createElement("th");
+        th.innerHTML = "<b>" + d.name + "</b><span>" + d.note + "</span>";
+        tr.appendChild(th);
+        skills.forEach(function (s) {
+          var cell = cells[d.id + ":" + s.id] || ["gap", s.name, "Нет данных.", ""];
+          var td = document.createElement("td");
+          var status = cell[0];
+          var label = status === "covered" ? "есть" : status === "dup" ? "есть ×2" : "разрыв";
+          td.className = "pm-cell is-" + status;
+          td.textContent = label;
+          td.setAttribute("data-code", "PM-" + d.id.toUpperCase() + "-" + s.id.toUpperCase());
+          td.setAttribute("data-title", s.name + " · " + d.name);
+          td.setAttribute("data-sub", label + " · " + s.market);
+          td.setAttribute("data-desc", cell[2]);
+          td.setAttribute("data-why", cell[3]);
+          td.setAttribute("data-role", "Карта программы → решение об изменении");
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+
+      var tabs = Array.prototype.slice.call(document.querySelectorAll(".case-tab"));
+      var panels = Array.prototype.slice.call(document.querySelectorAll(".case-panel"));
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          tabs.forEach(function (t) {
+            var on = t === tab;
+            t.classList.toggle("is-active", on);
+            t.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          panels.forEach(function (p) {
+            var on = p.getAttribute("data-panel") === tab.getAttribute("data-case");
+            p.classList.toggle("is-active", on);
+            p.hidden = !on;
+          });
+        });
+      });
+    })();
+  </script>
+  <script src="../diagrams.js?v=4"></script>
+</body>
+</html>
