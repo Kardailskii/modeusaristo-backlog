@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0d">
+  <title>MODEUS Blueprint — конструктор обновления РПД</title>
+  <meta name="description" content="Визуальный прототип конструктора сценариев обновления РПД: блоки, связи, запуск и доказательства.">
+  <link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body class="is-app">
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="MODEUS Blueprint — на главную">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 16 16" fill="none">
+          <path d="M2 12V4l6 5 6-5v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/>
+          <path d="M2 4l6 5 6-5" stroke="currentColor" stroke-width="1.3" stroke-linecap="square" opacity=".45"/>
+        </svg>
+      </span>
+      <span class="brand__name">MODEUS</span>
+      <span class="brand__sub">Blueprint</span>
+    </a>
+
+    <nav class="topbar__nav" aria-label="Разделы">
+      <a class="nav-link is-active" href="index.html" aria-current="page">Конструктор</a>
+      <a class="nav-link" href="diagrams/signals.html">Сигналы</a>
+      <a class="nav-link" href="diagrams/lifecycle.html">Lifecycle</a>
+      <a class="nav-link" href="diagrams/architecture.html">Архитектура</a>
+      <a class="nav-link" href="diagrams/program-map.html">Карта ОП</a>
+      <a class="nav-link" href="diagrams/zun.html">ЗУН</a>
+      <a class="nav-link" href="diagrams/scenarios.html">Сценарии</a>
+      <a class="nav-link" href="diagrams/stack.html">Стек</a>
+    </nav>
+
+    <div class="topbar__actions">
+      <button class="btn btn--ghost btn--small" type="button" id="helpBtn">Как это работает</button>
+      <span class="build">v0.1 · прототип</span>
+    </div>
+  </header>
+
+  <div class="app">
+    <div class="workspace">
+      <aside class="sidebar sidebar--left" aria-label="Шаблоны и блоки">
+        <section class="side-section">
+          <div class="side-title">Шаблоны <span class="hint">готовые схемы</span></div>
+          <div class="template-list" id="templateList"></div>
+        </section>
+
+        <section class="side-section">
+          <div class="side-title">Блоки <span class="hint">тяни на поле</span></div>
+          <div id="palette"></div>
+        </section>
+
+        <section class="side-section side-note">
+          <p>Соберите путь от источника до документа. Связи задают порядок, по которому пойдёт сигнал.</p>
+          <p>Плановые блоки помечены пунктиром: их можно добавить, чтобы увидеть следующий шаг продукта.</p>
+          <div class="save-state" id="saveState">сохранено локально</div>
+        </section>
+      </aside>
+
+      <main class="main-col" aria-label="Поле конструктора">
+        <div class="bp-toolbar">
+          <div class="bp-toolbar__left">
+            <span class="crumb">Конструктор / <strong id="blueprintName">Обновление РПД</strong></span>
+            <span class="bp-state" id="bpState"><i></i> готов</span>
+          </div>
+          <div class="bp-toolbar__actions">
+            <button class="btn btn--ghost btn--small" type="button" id="jsonBtn">JSON</button>
+            <button class="btn btn--ghost btn--small" type="button" id="resetBtn">Сбросить</button>
+            <button class="btn btn--primary btn--small" type="button" id="runBtn">
+              <span class="run-dot" aria-hidden="true"></span>
+              <span id="runLabel">Запустить</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="bp-mobile-hint">Поле прокручивается по горизонтали. Потяните влево, чтобы увидеть «Дело».</div>
+
+        <div class="bp-scroll" id="bpScroll">
+          <div class="bp-board" id="bpBoard" aria-label="Открытый blueprint. Перетаскивайте блоки и соединяйте порты.">
+            <svg class="bp-edges" id="bpEdges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 0L8 4L0 8z" fill="#3b4652"></path>
+                </marker>
+              </defs>
+              <g id="edgeLayer"></g>
+              <g id="pulseLayer"></g>
+            </svg>
+
+            <div class="bp-nodes" id="bpNodes"></div>
+
+            <div class="bp-empty" id="bpEmpty">
+              <div class="bp-empty__box">
+                <strong>Поле пустое</strong>
+                <span>Перетащите блок из палитры или выберите шаблон.</span>
+              </div>
+            </div>
+
+            <div class="bp-titleblock" aria-hidden="true">
+              <span><b>MODEUS</b> / BLUEPRINT</span><span>лист 01</span>
+              <span>схема: <b id="titleBlockName">обновление РПД</b></span><span>v0.1</span>
+              <span>масштаб 1:1</span><span>2026</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bp-logbar">
+          <div class="bp-log" id="bpLog" role="log" aria-live="polite">
+            <div class="log-empty">Журнал запуска появится здесь.</div>
+          </div>
+          <div class="bp-logbar__hint">
+            Потяните за правый порт блока и отпустите на левом порту другого блока. Delete удаляет выбранный блок или связь.
+          </div>
+        </div>
+      </main>
+
+      <aside class="sidebar sidebar--right" aria-label="Инспектор и результат">
+        <section class="side-section">
+          <div class="side-title">Инспектор</div>
+          <div id="inspector">
+            <div class="inspector__empty">Выберите блок на поле. Здесь будет его описание, зачем он нужен и с чем связан.</div>
+          </div>
+        </section>
+
+        <section class="side-section">
+          <div class="side-title">Результат</div>
+          <div id="resultPanel"></div>
+        </section>
+
+        <section class="side-section">
+          <div class="side-title">Сценарий запуска</div>
+          <ol class="scenario-list" id="scenarioList"></ol>
+        </section>
+      </aside>
+    </div>
+
+    <footer class="statusbar">
+      <span>ЛКМ — выбрать · тянуть за порт — соединить · Delete — удалить</span>
+      <span id="statusRight">—</span>
+    </footer>
+  </div>
+
+  <div class="tip" id="tip" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="helpDialog">
+    <div class="dialog__head">
+      <div>
+        <h2>Как работает конструктор</h2>
+        <p>Это визуальный прототип, не production-редактор.</p>
+      </div>
+      <button class="dialog__close" type="button" data-close="helpDialog" aria-label="Закрыть">×</button>
+    </div>
+    <div class="dialog__body">
+      <p><b>1. Соберите схему.</b> Перетащите блок из палитры на поле. Блоки можно двигать мышью.</p>
+      <p><b>2. Соедините.</b> Потяните от правого порта к левому порту другого блока. Связь показывает, откуда и куда идёт сигнал.</p>
+      <p><b>3. Запустите.</b> Нажмите «Запустить»: импульс пройдёт по связям, блоки подсветятся, а справа появится оценка покрытия, разрывов и доказательств.</p>
+      <p><b>4. Проверьте.</b> Выберите блок или связь и посмотрите инспектор. Delete удаляет выбранное. Шаблоны и состояние сохраняются в localStorage.</p>
+      <p><b>5. Пройдите порог.</b> Блок «Порог» требует минимум два независимых типа источников и Evidence. Если условие не выполнено, дело не собирается.</p>
+      <p><b>6. Соберите дело.</b> Блок «Дело» показывает пакет на утверждение: источники, порог, влияние и evidence. Это не JSON, а финальный результат.</p>
+      <p>Блоки с пунктиром — плановые. Их можно использовать в схеме, но в результате они помечаются как «план».</p>
+    </div>
+  </dialog>
+
+  <dialog id="jsonDialog">
+    <div class="dialog__head">
+      <div>
+        <h2>Схема в JSON</h2>
+        <p>Экспорт текущего blueprint: узлы, связи, позиции.</p>
+      </div>
+      <button class="dialog__close" type="button" data-close="jsonDialog" aria-label="Закрыть">×</button>
+    </div>
+    <div class="dialog__body">
+      <pre class="json-out" id="jsonOut"></pre>
+    </div>
+    <div class="dialog__actions">
+      <button class="btn btn--small btn--ghost" type="button" data-close="jsonDialog">Закрыть</button>
+      <button class="btn btn--small btn--primary" type="button" id="copyJsonBtn">Скопировать</button>
+    </div>
+  </dialog>
+
+  <noscript>
+    <div style="padding:24px;color:#e7ecf2">Для интерактивного конструктора нужен JavaScript.</div>
+  </noscript>
+
+  <script src="app.js?v=6"></script>
+</body>
+</html>
