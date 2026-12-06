@@ -2,6 +2,21 @@
 
 `frontend/app.py`, `frontend/api.py`, `frontend/database.py`, существующий Backend. Ориентируйся на [PR #3](https://github.com/ivankhlopunov/modeusaristo/pull/3/files). Владелец пользовательского сценария от открытия готовой карты до сохранённой правки. Серверные операции редактирования входят в эту роль.
 
+## Подробные инструкции к карточкам
+
+- [BLUEPRINT-01 — Согласовать формат карты и начать редактор на примере](tasks/blueprint/BLUEPRINT-01.md)
+- [BLUEPRINT-02 — Реализовать навигацию по карте](tasks/blueprint/BLUEPRINT-02.md)
+- [BLUEPRINT-03 — Реализовать просмотр обоснования](tasks/blueprint/BLUEPRINT-03.md)
+- [BLUEPRINT-04 — Подключить запуск и загрузку реальной карты](tasks/blueprint/BLUEPRINT-04.md)
+- [BLUEPRINT-05 — Изолировать состояния исследований](tasks/blueprint/BLUEPRINT-05.md)
+- [BLUEPRINT-06 — Реализовать перетаскивание задачи между функциями](tasks/blueprint/BLUEPRINT-06.md)
+- [BLUEPRINT-07 — Реализовать API сохранения правок](tasks/blueprint/BLUEPRINT-07.md)
+- [BLUEPRINT-08 — Расширить операции с деревом](tasks/blueprint/BLUEPRINT-08.md)
+- [BLUEPRINT-09 — Добавить редактирование элементов](tasks/blueprint/BLUEPRINT-09.md)
+- [BLUEPRINT-10 — Добавить проверку методологом](tasks/blueprint/BLUEPRINT-10.md)
+- [BLUEPRINT-11 — Добавить очередь спорных элементов](tasks/blueprint/BLUEPRINT-11.md)
+- [BLUEPRINT-12 — Показать версии, список исследований и экспорт](tasks/blueprint/BLUEPRINT-12.md)
+
 ## Ошибки хакатонной реализации
 
 Разбор основан на проверенном снимке `a91a970` и связанных ветках. Сначала сверь каждый симптом с интеграционной веткой и воспроизведи его на небольшом примере. Если дефект уже исправлен, проверь соответствующий сценарий и переходи к следующей задаче.

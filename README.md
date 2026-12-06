@@ -11,6 +11,8 @@
 
 ## Материалы
 
+- [Подробные инструкции к каждой из 45 задач](docs/plans/team-development/tasks/README.md).
+
 - [Светлый макет редактора](docs/plans/team-development/images/modeusaristo-blueprint.png).
 - [Blueprint-шаблон и инструкция по запуску](site/README.md).
 - [Техническое ревью хакатонной версии](MODEUSARISTO_REVIEW_AND_FIX_PLAN.md).
