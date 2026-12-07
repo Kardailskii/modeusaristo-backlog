@@ -9,6 +9,11 @@
 | Blueprint-редактор | [03-editor.md](docs/plans/team-development/03-editor.md) |
 | Интеграция и сквозные проверки | [04-integration.md](docs/plans/team-development/04-integration.md) |
 
+## План поставки
+
+- [Сквозные MVP по карте деятельности и ЗУН](docs/plans/team-development/MVP-ROADMAP.md).
+- [Все 45 задач по этапам](docs/plans/team-development/tasks/README.md).
+
 ## Материалы
 
 - [Подробные инструкции к каждой из 45 задач](docs/plans/team-development/tasks/README.md).
