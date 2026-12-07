@@ -37,7 +37,17 @@
       "evidence_source_ids": [
         "EXAMPLE-S1"
       ],
-      "review_status": "needs_review"
+      "review_status": "needs_review",
+      "evidence_message_ids": [
+        "M2"
+      ]
+    },
+    {
+      "id": "A2",
+      "kind": "action",
+      "parent_id": "T1",
+      "title": "Проверить обязательные поля запроса",
+      "review_status": "needs_evidence"
     }
   ],
   "zun_items": [
@@ -85,5 +95,24 @@
       "origin": "manual",
       "review_status": "needs_review"
     }
-  ]
+  ],
+  "interview": {
+    "mode": "synthetic",
+    "example_only": true,
+    "messages": [
+      {
+        "id": "M1",
+        "speaker": "interviewer",
+        "text": "Как проверяете ответ API перед релизом?"
+      },
+      {
+        "id": "M2",
+        "speaker": "persona",
+        "text": "Сверяю HTTP-статус и обязательные поля ответа со спецификацией. Расхождение фиксирую в результате проверки.",
+        "source_ids": [
+          "EXAMPLE-S1"
+        ]
+      }
+    ]
+  }
 }
