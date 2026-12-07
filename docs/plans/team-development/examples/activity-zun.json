@@ -1,0 +1,89 @@
+{
+  "example_only": true,
+  "research_id": "python-demo",
+  "snapshot_id": "example-snapshot",
+  "sources": [
+    {
+      "id": "EXAMPLE-S1",
+      "type": "synthetic",
+      "quote": "Проверяет соответствие HTTP-ответов согласованному контракту.",
+      "url": null
+    }
+  ],
+  "nodes": [
+    {
+      "id": "P1",
+      "kind": "profession",
+      "title": "Python-разработчик",
+      "parent_id": null
+    },
+    {
+      "id": "F1",
+      "kind": "function",
+      "title": "Разрабатывать серверные сервисы",
+      "parent_id": "P1"
+    },
+    {
+      "id": "T1",
+      "kind": "task",
+      "title": "Добавить операцию создания заказа в API",
+      "parent_id": "F1"
+    },
+    {
+      "id": "A1",
+      "kind": "action",
+      "title": "Сверить фактический ответ API с контрактом",
+      "parent_id": "T1",
+      "evidence_source_ids": [
+        "EXAMPLE-S1"
+      ],
+      "review_status": "needs_review"
+    }
+  ],
+  "zun_items": [
+    {
+      "id": "Z1",
+      "kind": "knowledge",
+      "description": "Объясняет назначение HTTP-статусов, обязательных полей и схемы OpenAPI.",
+      "assessment": "По спецификации объясняет, где задан статус и какие поля обязательны."
+    },
+    {
+      "id": "Z2",
+      "kind": "ability",
+      "description": "Сопоставляет фактический статус и тело ответа со спецификацией и описывает расхождение.",
+      "assessment": "На контрольном ответе находит и объясняет неверный статус либо отсутствующее поле."
+    },
+    {
+      "id": "Z3",
+      "kind": "skill",
+      "description": "Самостоятельно и устойчиво проводит проверку разных запросов по контракту.",
+      "assessment": "Выполняет проверку на нескольких отличающихся ответах, фиксируя расхождения и их основания."
+    }
+  ],
+  "action_zun_links": [
+    {
+      "id": "AZ1",
+      "action_id": "A1",
+      "zun_id": "Z1",
+      "rationale": "Чтобы понять, какие поля и статусы ожидает система, нужно уметь прочитать спецификацию.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    },
+    {
+      "id": "AZ2",
+      "action_id": "A1",
+      "zun_id": "Z2",
+      "rationale": "Сопоставление фактического и ожидаемого ответа — наблюдаемая часть действия.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    },
+    {
+      "id": "AZ3",
+      "action_id": "A1",
+      "zun_id": "Z3",
+      "rationale": "Повторяемость на разных запросах проверяет устойчивое выполнение того же действия.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    }
+  ]
+}
