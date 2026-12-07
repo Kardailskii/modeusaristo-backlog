@@ -9,24 +9,24 @@
 
 ### MVP 1 — Интервью, карта и первые ЗУН
 
-- [SCOUT-04 — Унифицировать запись источника](tasks/scout/SCOUT-04.md) · [№4](https://github.com/Kardailskii/modeusaristo-backlog/issues/4)
-- [SCOUT-12 — Сохранять снимок исходных данных исследования](tasks/scout/SCOUT-12.md) · [№12](https://github.com/Kardailskii/modeusaristo-backlog/issues/12)
-- [SCOUT-07 — Выдать корпус исследования через Backend](tasks/scout/SCOUT-07.md) · [№7](https://github.com/Kardailskii/modeusaristo-backlog/issues/7)
+- [Шаг 01 — Унифицировать запись источника](tasks/scout/SCOUT-04.md) · [№4](https://github.com/Kardailskii/modeusaristo-backlog/issues/4)
+- [Шаг 02 — Сохранять снимок исходных данных исследования](tasks/scout/SCOUT-12.md) · [№12](https://github.com/Kardailskii/modeusaristo-backlog/issues/12)
+- [Шаг 03 — Выдать корпус исследования через Backend](tasks/scout/SCOUT-07.md) · [№7](https://github.com/Kardailskii/modeusaristo-backlog/issues/7)
 
 ### MVP 2 — Автоматические предложения и сохранённая правка
 
-- [SCOUT-01 — Восстановить запуск Smart Update](tasks/scout/SCOUT-01.md) · [№1](https://github.com/Kardailskii/modeusaristo-backlog/issues/1)
-- [SCOUT-02 — Разобрать и унифицировать два парсера вакансий](tasks/scout/SCOUT-02.md) · [№2](https://github.com/Kardailskii/modeusaristo-backlog/issues/2)
-- [SCOUT-03 — Доработать парсер Хабр Q&A](tasks/scout/SCOUT-03.md) · [№3](https://github.com/Kardailskii/modeusaristo-backlog/issues/3)
-- [SCOUT-05 — Доработать импорт и удаление дублей](tasks/scout/SCOUT-05.md) · [№5](https://github.com/Kardailskii/modeusaristo-backlog/issues/5)
-- [SCOUT-08 — Реализовать инкрементальное обновление](tasks/scout/SCOUT-08.md) · [№8](https://github.com/Kardailskii/modeusaristo-backlog/issues/8)
-- [SCOUT-09 — Добавить отчёт о качестве выборки](tasks/scout/SCOUT-09.md) · [№9](https://github.com/Kardailskii/modeusaristo-backlog/issues/9)
-- [SCOUT-06 — Вернуть исходные фрагменты в BoyScout AI](tasks/scout/SCOUT-06.md) · [№6](https://github.com/Kardailskii/modeusaristo-backlog/issues/6)
+- [Шаг 04 — Восстановить запуск Smart Update](tasks/scout/SCOUT-01.md) · [№1](https://github.com/Kardailskii/modeusaristo-backlog/issues/1)
+- [Шаг 05 — Разобрать и унифицировать два парсера вакансий](tasks/scout/SCOUT-02.md) · [№2](https://github.com/Kardailskii/modeusaristo-backlog/issues/2)
+- [Шаг 06 — Доработать парсер Хабр Q&A](tasks/scout/SCOUT-03.md) · [№3](https://github.com/Kardailskii/modeusaristo-backlog/issues/3)
+- [Шаг 07 — Доработать импорт и удаление дублей](tasks/scout/SCOUT-05.md) · [№5](https://github.com/Kardailskii/modeusaristo-backlog/issues/5)
+- [Шаг 08 — Реализовать инкрементальное обновление](tasks/scout/SCOUT-08.md) · [№8](https://github.com/Kardailskii/modeusaristo-backlog/issues/8)
+- [Шаг 09 — Добавить отчёт о качестве выборки](tasks/scout/SCOUT-09.md) · [№9](https://github.com/Kardailskii/modeusaristo-backlog/issues/9)
+- [Шаг 10 — Вернуть исходные фрагменты в BoyScout AI](tasks/scout/SCOUT-06.md) · [№6](https://github.com/Kardailskii/modeusaristo-backlog/issues/6)
 
 ### MVP 3 — Вторая профессия и сравнение
 
-- [SCOUT-11 — Вынести поисковые профили профессий](tasks/scout/SCOUT-11.md) · [№11](https://github.com/Kardailskii/modeusaristo-backlog/issues/11)
-- [SCOUT-10 — Подключить OpenAlex к модели источников](tasks/scout/SCOUT-10.md) · [№10](https://github.com/Kardailskii/modeusaristo-backlog/issues/10)
+- [Шаг 11 — Вынести поисковые профили профессий](tasks/scout/SCOUT-11.md) · [№11](https://github.com/Kardailskii/modeusaristo-backlog/issues/11)
+- [Шаг 12 — Подключить OpenAlex к модели источников](tasks/scout/SCOUT-10.md) · [№10](https://github.com/Kardailskii/modeusaristo-backlog/issues/10)
 
 <!-- mvp-role:end -->
 

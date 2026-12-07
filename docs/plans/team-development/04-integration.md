@@ -9,18 +9,18 @@
 
 ### MVP 1 — Интервью, карта и первые ЗУН
 
-- [INTEGRATION-01 — Сделать единый запуск проекта](tasks/integration/INTEGRATION-01.md) · [№40](https://github.com/Kardailskii/modeusaristo-backlog/issues/40)
-- [INTEGRATION-02 — Подготовить контрольное исследование Python Developer](tasks/integration/INTEGRATION-02.md) · [№41](https://github.com/Kardailskii/modeusaristo-backlog/issues/41)
-- [INTEGRATION-03 — Автоматизировать проверку стыков](tasks/integration/INTEGRATION-03.md) · [№42](https://github.com/Kardailskii/modeusaristo-backlog/issues/42)
+- [Шаг 01 — Сделать единый запуск проекта](tasks/integration/INTEGRATION-01.md) · [№40](https://github.com/Kardailskii/modeusaristo-backlog/issues/40)
+- [Шаг 02 — Подготовить контрольное исследование Python Developer](tasks/integration/INTEGRATION-02.md) · [№41](https://github.com/Kardailskii/modeusaristo-backlog/issues/41)
+- [Шаг 03 — Автоматизировать проверку стыков](tasks/integration/INTEGRATION-03.md) · [№42](https://github.com/Kardailskii/modeusaristo-backlog/issues/42)
 
 ### MVP 2 — Автоматические предложения и сохранённая правка
 
-- [INTEGRATION-04 — Написать сквозную проверку Blueprint](tasks/integration/INTEGRATION-04.md) · [№43](https://github.com/Kardailskii/modeusaristo-backlog/issues/43)
+- [Шаг 04 — Написать сквозную проверку Blueprint](tasks/integration/INTEGRATION-04.md) · [№43](https://github.com/Kardailskii/modeusaristo-backlog/issues/43)
 
 ### MVP 3 — Вторая профессия и сравнение
 
-- [INTEGRATION-05 — Реализовать сравнение качества двух сборок](tasks/integration/INTEGRATION-05.md) · [№44](https://github.com/Kardailskii/modeusaristo-backlog/issues/44)
-- [INTEGRATION-06 — Подключить проверки к GitHub Actions](tasks/integration/INTEGRATION-06.md) · [№45](https://github.com/Kardailskii/modeusaristo-backlog/issues/45)
+- [Шаг 05 — Реализовать сравнение качества двух сборок](tasks/integration/INTEGRATION-05.md) · [№44](https://github.com/Kardailskii/modeusaristo-backlog/issues/44)
+- [Шаг 06 — Подключить проверки к GitHub Actions](tasks/integration/INTEGRATION-06.md) · [№45](https://github.com/Kardailskii/modeusaristo-backlog/issues/45)
 
 <!-- mvp-role:end -->
 

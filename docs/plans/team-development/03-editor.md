@@ -9,24 +9,24 @@
 
 ### MVP 1 — Интервью, карта и первые ЗУН
 
-- [BLUEPRINT-01 — Согласовать формат карты и начать редактор на примере](tasks/blueprint/BLUEPRINT-01.md) · [№28](https://github.com/Kardailskii/modeusaristo-backlog/issues/28)
-- [BLUEPRINT-02 — Реализовать навигацию по карте](tasks/blueprint/BLUEPRINT-02.md) · [№29](https://github.com/Kardailskii/modeusaristo-backlog/issues/29)
-- [BLUEPRINT-03 — Реализовать просмотр обоснования](tasks/blueprint/BLUEPRINT-03.md) · [№30](https://github.com/Kardailskii/modeusaristo-backlog/issues/30)
+- [Шаг 01 — Согласовать формат карты и начать редактор на примере](tasks/blueprint/BLUEPRINT-01.md) · [№28](https://github.com/Kardailskii/modeusaristo-backlog/issues/28)
+- [Шаг 02 — Реализовать навигацию по карте](tasks/blueprint/BLUEPRINT-02.md) · [№29](https://github.com/Kardailskii/modeusaristo-backlog/issues/29)
+- [Шаг 03 — Реализовать просмотр обоснования](tasks/blueprint/BLUEPRINT-03.md) · [№30](https://github.com/Kardailskii/modeusaristo-backlog/issues/30)
 
 ### MVP 2 — Автоматические предложения и сохранённая правка
 
-- [BLUEPRINT-04 — Подключить запуск и загрузку реальной карты](tasks/blueprint/BLUEPRINT-04.md) · [№31](https://github.com/Kardailskii/modeusaristo-backlog/issues/31)
-- [BLUEPRINT-05 — Изолировать состояния исследований](tasks/blueprint/BLUEPRINT-05.md) · [№32](https://github.com/Kardailskii/modeusaristo-backlog/issues/32)
-- [BLUEPRINT-06 — Реализовать перетаскивание задачи между функциями](tasks/blueprint/BLUEPRINT-06.md) · [№33](https://github.com/Kardailskii/modeusaristo-backlog/issues/33)
-- [BLUEPRINT-07 — Реализовать API сохранения правок](tasks/blueprint/BLUEPRINT-07.md) · [№34](https://github.com/Kardailskii/modeusaristo-backlog/issues/34)
-- [BLUEPRINT-09 — Добавить редактирование элементов](tasks/blueprint/BLUEPRINT-09.md) · [№36](https://github.com/Kardailskii/modeusaristo-backlog/issues/36)
-- [BLUEPRINT-10 — Добавить проверку методологом](tasks/blueprint/BLUEPRINT-10.md) · [№37](https://github.com/Kardailskii/modeusaristo-backlog/issues/37)
+- [Шаг 04 — Подключить запуск и загрузку реальной карты](tasks/blueprint/BLUEPRINT-04.md) · [№31](https://github.com/Kardailskii/modeusaristo-backlog/issues/31)
+- [Шаг 05 — Изолировать состояния исследований](tasks/blueprint/BLUEPRINT-05.md) · [№32](https://github.com/Kardailskii/modeusaristo-backlog/issues/32)
+- [Шаг 06 — Реализовать перетаскивание задачи между функциями](tasks/blueprint/BLUEPRINT-06.md) · [№33](https://github.com/Kardailskii/modeusaristo-backlog/issues/33)
+- [Шаг 07 — Реализовать API сохранения правок](tasks/blueprint/BLUEPRINT-07.md) · [№34](https://github.com/Kardailskii/modeusaristo-backlog/issues/34)
+- [Шаг 08 — Добавить редактирование элементов](tasks/blueprint/BLUEPRINT-09.md) · [№36](https://github.com/Kardailskii/modeusaristo-backlog/issues/36)
+- [Шаг 09 — Добавить проверку методологом](tasks/blueprint/BLUEPRINT-10.md) · [№37](https://github.com/Kardailskii/modeusaristo-backlog/issues/37)
 
 ### MVP 3 — Вторая профессия и сравнение
 
-- [BLUEPRINT-08 — Расширить операции с деревом](tasks/blueprint/BLUEPRINT-08.md) · [№35](https://github.com/Kardailskii/modeusaristo-backlog/issues/35)
-- [BLUEPRINT-11 — Добавить очередь спорных элементов](tasks/blueprint/BLUEPRINT-11.md) · [№38](https://github.com/Kardailskii/modeusaristo-backlog/issues/38)
-- [BLUEPRINT-12 — Показать версии, список исследований и экспорт](tasks/blueprint/BLUEPRINT-12.md) · [№39](https://github.com/Kardailskii/modeusaristo-backlog/issues/39)
+- [Шаг 10 — Расширить операции с деревом](tasks/blueprint/BLUEPRINT-08.md) · [№35](https://github.com/Kardailskii/modeusaristo-backlog/issues/35)
+- [Шаг 11 — Добавить очередь спорных элементов](tasks/blueprint/BLUEPRINT-11.md) · [№38](https://github.com/Kardailskii/modeusaristo-backlog/issues/38)
+- [Шаг 12 — Показать версии, список исследований и экспорт](tasks/blueprint/BLUEPRINT-12.md) · [№39](https://github.com/Kardailskii/modeusaristo-backlog/issues/39)
 
 <!-- mvp-role:end -->
 

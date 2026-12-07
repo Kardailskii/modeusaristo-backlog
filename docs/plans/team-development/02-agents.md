@@ -9,27 +9,27 @@
 
 ### MVP 1 — Интервью, карта и первые ЗУН
 
-- [AGENTS-07 — Собрать вход Synthesizer](tasks/agents/AGENTS-07.md) · [№19](https://github.com/Kardailskii/modeusaristo-backlog/issues/19)
-- [AGENTS-03 — Доработать построение фактов](tasks/agents/AGENTS-03.md) · [№15](https://github.com/Kardailskii/modeusaristo-backlog/issues/15)
-- [AGENTS-04 — Доработать Persona Builder](tasks/agents/AGENTS-04.md) · [№16](https://github.com/Kardailskii/modeusaristo-backlog/issues/16)
-- [AGENTS-05 — Доработать Interviewer](tasks/agents/AGENTS-05.md) · [№17](https://github.com/Kardailskii/modeusaristo-backlog/issues/17)
-- [AGENTS-08 — Реализовать сборку карты деятельности](tasks/agents/AGENTS-08.md) · [№20](https://github.com/Kardailskii/modeusaristo-backlog/issues/20)
-- [AGENTS-09 — Реализовать проверку качества и экспорт](tasks/agents/AGENTS-09.md) · [№21](https://github.com/Kardailskii/modeusaristo-backlog/issues/21)
+- [Шаг 01 — Собрать вход Synthesizer](tasks/agents/AGENTS-07.md) · [№19](https://github.com/Kardailskii/modeusaristo-backlog/issues/19)
+- [Шаг 02 — Доработать построение фактов](tasks/agents/AGENTS-03.md) · [№15](https://github.com/Kardailskii/modeusaristo-backlog/issues/15)
+- [Шаг 03 — Доработать Persona Builder](tasks/agents/AGENTS-04.md) · [№16](https://github.com/Kardailskii/modeusaristo-backlog/issues/16)
+- [Шаг 04 — Доработать Interviewer](tasks/agents/AGENTS-05.md) · [№17](https://github.com/Kardailskii/modeusaristo-backlog/issues/17)
+- [Шаг 05 — Реализовать сборку карты деятельности](tasks/agents/AGENTS-08.md) · [№20](https://github.com/Kardailskii/modeusaristo-backlog/issues/20)
+- [Шаг 06 — Реализовать проверку качества и экспорт](tasks/agents/AGENTS-09.md) · [№21](https://github.com/Kardailskii/modeusaristo-backlog/issues/21)
 
 ### MVP 2 — Автоматические предложения и сохранённая правка
 
-- [AGENTS-01 — Восстановить связку FastAPI и n8n](tasks/agents/AGENTS-01.md) · [№13](https://github.com/Kardailskii/modeusaristo-backlog/issues/13)
-- [AGENTS-02 — Добавить воспроизводимые workflow](tasks/agents/AGENTS-02.md) · [№14](https://github.com/Kardailskii/modeusaristo-backlog/issues/14)
-- [AGENTS-11 — Хранить состояние интервью](tasks/agents/AGENTS-11.md) · [№23](https://github.com/Kardailskii/modeusaristo-backlog/issues/23)
-- [AGENTS-06 — Реализовать проверку утверждений в Expert](tasks/agents/AGENTS-06.md) · [№18](https://github.com/Kardailskii/modeusaristo-backlog/issues/18)
-- [AGENTS-13 — Поддержать комментарии методолога](tasks/agents/AGENTS-13.md) · [№25](https://github.com/Kardailskii/modeusaristo-backlog/issues/25)
+- [Шаг 07 — Восстановить связку FastAPI и n8n](tasks/agents/AGENTS-01.md) · [№13](https://github.com/Kardailskii/modeusaristo-backlog/issues/13)
+- [Шаг 08 — Добавить воспроизводимые workflow](tasks/agents/AGENTS-02.md) · [№14](https://github.com/Kardailskii/modeusaristo-backlog/issues/14)
+- [Шаг 09 — Хранить состояние интервью](tasks/agents/AGENTS-11.md) · [№23](https://github.com/Kardailskii/modeusaristo-backlog/issues/23)
+- [Шаг 10 — Реализовать проверку утверждений в Expert](tasks/agents/AGENTS-06.md) · [№18](https://github.com/Kardailskii/modeusaristo-backlog/issues/18)
+- [Шаг 11 — Поддержать комментарии методолога](tasks/agents/AGENTS-13.md) · [№25](https://github.com/Kardailskii/modeusaristo-backlog/issues/25)
 
 ### MVP 3 — Вторая профессия и сравнение
 
-- [AGENTS-15 — Проверить агентов на нескольких профессиях](tasks/agents/AGENTS-15.md) · [№27](https://github.com/Kardailskii/modeusaristo-backlog/issues/27)
-- [AGENTS-12 — Доработать обработку противоречий](tasks/agents/AGENTS-12.md) · [№24](https://github.com/Kardailskii/modeusaristo-backlog/issues/24)
-- [AGENTS-14 — Добавить уровни квалификации](tasks/agents/AGENTS-14.md) · [№26](https://github.com/Kardailskii/modeusaristo-backlog/issues/26)
-- [AGENTS-10 — Сохранять версии автоматически собранных карт](tasks/agents/AGENTS-10.md) · [№22](https://github.com/Kardailskii/modeusaristo-backlog/issues/22)
+- [Шаг 12 — Проверить агентов на нескольких профессиях](tasks/agents/AGENTS-15.md) · [№27](https://github.com/Kardailskii/modeusaristo-backlog/issues/27)
+- [Шаг 13 — Доработать обработку противоречий](tasks/agents/AGENTS-12.md) · [№24](https://github.com/Kardailskii/modeusaristo-backlog/issues/24)
+- [Шаг 14 — Добавить уровни квалификации](tasks/agents/AGENTS-14.md) · [№26](https://github.com/Kardailskii/modeusaristo-backlog/issues/26)
+- [Шаг 15 — Сохранять версии автоматически собранных карт](tasks/agents/AGENTS-10.md) · [№22](https://github.com/Kardailskii/modeusaristo-backlog/issues/22)
 
 <!-- mvp-role:end -->
 
