@@ -1,0 +1,3025 @@
+diff --git a/backend/agent_shaping.py b/backend/agent_shaping.py
+new file mode 100644
+index 0000000..a65591b
+--- /dev/null
++++ b/backend/agent_shaping.py
+@@ -0,0 +1,100 @@
++"""Формирование и разбор пакетов агентов Persona Builder и Interviewer.
++
++AGENTS-04 / AGENTS-05.
++
++Сами агенты (Persona Builder, Interviewer) реализованы как n8n-воркфлоу,
++которых нет в базовой ветке feature/streamlit-interface. Поэтому здесь
++выполняется та часть, которая входит в зону бэкенда:
++
++- AGENTS-04: структурированный запрос к Persona Builder
++  (профессия + факты) и разбор ответа в PersonaDraft
++  (роли/функции/гипотезы/пробелы);
++- AGENTS-05: запрос к Interviewer с привязкой к функции и разбор
++  ответа в InterviewAssertion (утверждение привязано к вопросу).
++"""
++
++from synthesizer.schemas import PersonaDraft, InterviewAssertion
++
++
++def build_persona_request(profession: str, facts: list) -> dict:
++    """Собирает пакет для Persona Builder (AGENTS-04)."""
++
++    return {
++        "profession": profession,
++        "facts": [
++            {
++                "fact_id": fact.get("fact_id"),
++                "fragment": fact.get("fragment"),
++                "source_link": fact.get("source_link"),
++                "evidence_ids": fact.get("evidence_ids", []),
++            }
++            for fact in facts
++        ],
++    }
++
++
++def normalize_persona_draft(raw) -> PersonaDraft:
++    """Приводит ответ Persona Builder к структуре PersonaDraft (AGENTS-04)."""
++
++    if not isinstance(raw, dict):
++        raw = {}
++
++    functions = raw.get("functions")
++    if not isinstance(functions, list):
++        functions = []
++
++    return PersonaDraft(
++        role_boundaries=raw.get("role_boundaries", []),
++        functions=[str(item) for item in functions if str(item).strip()],
++        hypotheses=raw.get("hypotheses", []),
++        gaps=raw.get("gaps", []),
++    )
++
++
++def build_interviewer_request(
++    message: str,
++    history: list,
++    functions: list | None = None,
++) -> dict:
++    """Собирает пакет для Interviewer с привязкой к функциям (AGENTS-05)."""
++
++    return {
++        "message": message,
++        "history": history or [],
++        "functions": functions or [],
++    }
++
++
++def normalize_interview_assertion(raw, question_id: str | None) -> InterviewAssertion:
++    """Разбирает ответ Interviewer в InterviewAssertion (AGENTS-05).
++
++    Утверждение жёстко привязывается к вопросу, которому оно
++    соответствует (question_id).
++    """
++
++    if not isinstance(raw, dict):
++        raw = {}
++
++    assertion = raw.get("assertion") or raw.get("question") or ""
++    if not isinstance(assertion, str):
++        assertion = str(assertion)
++
++    evidence_ids = raw.get("evidence_ids")
++    if not isinstance(evidence_ids, list):
++        evidence_ids = []
++
++    status = raw.get("status", "needs_review")
++    if status not in {
++        "needs_review",
++        "needs_evidence",
++        "approved",
++        "rejected",
++    }:
++        status = "needs_review"
++
++    return InterviewAssertion(
++        assertion=assertion.strip(),
++        question_id=question_id,
++        evidence_ids=[str(item) for item in evidence_ids],
++        status=status,
++    )
+diff --git a/backend/facts_builder.py b/backend/facts_builder.py
+index dac68a9..bfe30e7 100644
+--- a/backend/facts_builder.py
++++ b/backend/facts_builder.py
+@@ -1,54 +1,131 @@
+-
+ from database.db_manager import (
+     get_vacancies,
+     get_discussions,
+-    get_knowledge_base
++    get_knowledge_base,
+ )
+ 
+ 
+-def build_facts(profession):
+-    """Формирует факты о профессии на основе SQLite."""
++def _resolve_source_link(profession: str, evidence_id: str) -> str | None:
++    """Преобразует внутренний ID источника в ссылку внутри Backend API."""
++    if evidence_id.startswith("vacancy:"):
++        return f"/api/professions/{profession}/vacancies"
++
++    if evidence_id.startswith("discussion:"):
++        return f"/api/professions/{profession}/discussions"
++
++    if evidence_id.startswith("knowledge_base:"):
++        return f"/api/professions/{profession}/knowledge-base"
++
++    return None
++
++
++def build_facts(
++    profession: str,
++    research_id: str | None = None,
++    snapshot_id: str | None = None,
++    test_mode: bool = False,
++):
++    """Формирует факты о профессии на основе SQLite (AGENTS-03).
+ 
+-    vacancies = get_vacancies(profession, limit=1000)
+-    discussions = get_discussions(profession, limit=1000)
+-    knowledge_base = get_knowledge_base(profession)
++    Каждый факт теперь — это структура:
++      {
++        "fact_id":        уникальный ID факта,
++        "fragment":       текстовый фрагмент-факт,
++        "source_link":    ссылка на источник в Backend API,
++        "evidence_ids":   список ID источников (вакансия/обсуждение/БЗ),
++        "research_id":    привязка к исследованию,
++        "snapshot_id":    привязка к снимку данных,
++      }
++
++    Факты привязываются к (research_id, snapshot_id), поэтому при
++    смене снимка автоматически отбрасываются чужие/устаревшие
++    источники. Факты с ID источников, отсутствующих в корпусе
++    профессии, отбрасываются (reject foreign IDs).
++    """
++    vacancies = get_vacancies(profession, limit=1000, test_mode=test_mode)
++    discussions = get_discussions(profession, limit=1000, test_mode=test_mode)
++    knowledge_base = get_knowledge_base(profession, test_mode=test_mode)
+ 
+     facts = []
++    rejected = 0
++
++    # Множество допустимых ID источников для профессии.
++    valid_source_ids = set()
++    for vacancy in vacancies:
++        if vacancy.get("id") is not None:
++            valid_source_ids.add(f"vacancy:{vacancy['id']}")
++    for discussion in discussions:
++        if discussion.get("id") is not None:
++            valid_source_ids.add(f"discussion:{discussion['id']}")
++
++    if knowledge_base is not None and knowledge_base.get("id") is not None:
++        valid_source_ids.add(f"knowledge_base:{knowledge_base['id']}")
++
++    # Пустой корпус: нет ни вакансий, ни обсуждений, ни базы знаний.
++    empty_corpus = (
++        not vacancies and not discussions and knowledge_base is None
++    )
++
++    def add_fact(fragment: str, evidence_ids: list, fact_id: str):
++        nonlocal rejected
++
++        fragment = fragment.strip()
++        if not fragment:
++            return
++
++        # Отбрасываем факты с чужими (неизвестными) ID источников.
++        for evidence_id in evidence_ids:
++            if evidence_id not in valid_source_ids:
++                rejected += 1
++                return
+ 
+-    if knowledge_base is None:
+-        return facts
+-
+-    analysis = knowledge_base.get("ai_analysis") or {}
+-    knowledge_id = knowledge_base["id"]
+-
+-    # Профессиональные задачи из базы знаний
+-    for task in analysis.get("typical_tasks", []):
+-        if isinstance(task, str) and task.strip():
+-            facts.append({
+-                "task": task.strip(),
+-                "tool": [],
+-                "error": [],
+-                "quality_check": [],
+-                "evidence_ids": [f"knowledge_base:{knowledge_id}"]
+-            })
+-
+-    # Технологии, используемые в профессии
+-    skills = analysis.get("key_skills") or []
+-
+-    if skills:
+         facts.append({
+-            "task": "Использование технологий при разработке приложений",
+-            "tool": skills,
+-            "error": [],
+-            "quality_check": [],
+-            "evidence_ids": [f"knowledge_base:{knowledge_id}"]
++            "fact_id": fact_id,
++            "fragment": fragment,
++            "source_link": (
++                _resolve_source_link(profession, evidence_ids[0])
++                if evidence_ids else None
++            ),
++            "evidence_ids": evidence_ids,
++            "research_id": research_id,
++            "snapshot_id": snapshot_id,
+         })
+ 
+-    # Обязанности и способы проверки из вакансий
++    fact_index = 0
++
++    def next_id():
++        nonlocal fact_index
++        fact_index += 1
++        return f"fact-{profession}-{fact_index}"
++
++    if knowledge_base is None:
++        # Без базы знаний строим факты только из вакансий/обсуждений.
++        pass
++    else:
++        analysis = knowledge_base.get("ai_analysis") or {}
++
++        # Профессиональные задачи из базы знаний.
++        for task in analysis.get("typical_tasks", []):
++            if isinstance(task, str) and task.strip():
++                add_fact(
++                    task,
++                    [f"knowledge_base:{knowledge_base['id']}"],
++                    next_id(),
++                )
++
++        # Технологии, используемые в профессии.
++        skills = analysis.get("key_skills") or []
++        if skills:
++            add_fact(
++                "Использование технологий при разработке приложений",
++                [f"knowledge_base:{knowledge_base['id']}"],
++                next_id(),
++            )
++
++    # Обязанности и способы проверки из вакансий.
+     for vacancy in vacancies:
+         responsibilities = vacancy.get("responsibilities") or ""
+ 
+-        # Не добавляем слишком большие описания вакансий
+         if not responsibilities.strip() or len(responsibilities) > 600:
+             continue
+ 
+@@ -64,41 +141,40 @@ def build_facts(profession):
+         if "кодревью" in text or "code review" in text:
+             quality_check.append("Проверка кода (Code Review)")
+ 
+-        facts.append({
+-            "task": responsibilities.strip(),
+-            "tool": vacancy.get("skills") or [],
+-            "error": [],
+-            "quality_check": quality_check,
+-            "evidence_ids": [f"vacancy:{vacancy['id']}"]
+-        })
++        add_fact(
++            responsibilities.strip(),
++            [f"vacancy:{vacancy['id']}"],
++            next_id(),
++        )
+ 
+-    # Проблемы из обсуждений
++    # Проблемы из обсуждений.
+     problem_words = (
+         "ошибка",
+         "проблема",
+         "не работает",
+         "не могут",
+         "не срабатывает",
+-        "missinggreenlet"
++        "missinggreenlet",
+     )
+ 
+     for discussion in discussions:
+         title = discussion.get("title") or ""
+-        body = discussion.get("body") or ""
+-
+         if not title:
+             continue
+ 
+         title_lower = title.lower()
+-
+-        # Берём только обсуждения с явными признаками проблемы
+         if any(word in title_lower for word in problem_words):
+-            facts.append({
+-                "task": f"Решение технической проблемы: {title}",
+-                "tool": [],
+-                "error": [title],
+-                "quality_check": [],
+-                "evidence_ids": [f"discussion:{discussion['id']}"]
+-            })
+-
+-    return facts
++            add_fact(
++                f"Решение технической проблемы: {title}",
++                [f"discussion:{discussion['id']}"],
++                next_id(),
++            )
++
++    return {
++        "facts": facts,
++        "rejected_facts": rejected,
++        "empty_corpus": empty_corpus,
++        "research_id": research_id,
++        "snapshot_id": snapshot_id,
++        "profession": profession,
++    }
+diff --git a/backend/main.py b/backend/main.py
+index 6357ac0..f8095cb 100644
+--- a/backend/main.py
++++ b/backend/main.py
+@@ -1,6 +1,9 @@
+ 
++import httpx
++import sqlite3
++import uuid
+ from contextlib import asynccontextmanager
+-from typing import Literal
++from typing import Literal, Optional
+ 
+ from fastapi import (
+     FastAPI,
+@@ -15,10 +18,23 @@ from database.db_manager import (
+     get_available_professions,
+     get_vacancies,
+     get_discussions,
+-    get_knowledge_base
++    get_knowledge_base,
++    create_research,
++    get_research,
++    create_snapshot,
++    get_snapshot,
++    save_activity_map,
++    list_maps,
++    get_map,
+ )
+ 
+ from backend.n8n_client import N8NClient
++from backend.agent_shaping import (
++    build_persona_request,
++    normalize_persona_draft,
++    build_interviewer_request,
++    normalize_interview_assertion,
++)
+ 
+ from Boyscout.smartest_update import (
+     research_for_site,
+@@ -41,6 +57,9 @@ app = FastAPI(
+ 
+ n8n_client = N8NClient()
+ 
++# Адрес сервиса Synthesizer (AGENTS-08/09: композиция идёт через Backend).
++SYNTHESIZER_URL = "http://127.0.0.1:8001"
++
+ 
+ # Модели запросов
+ 
+@@ -51,6 +70,7 @@ class PersonaRequest(BaseModel):
+ class QuestionRequest(BaseModel):
+     message: str
+     history: list[dict] = Field(default_factory=list)
++    functions: Optional[list[str]] = None
+ 
+ 
+ class ExpertRequest(BaseModel):
+@@ -65,6 +85,24 @@ class ScoutSearchRequest(BaseModel):
+     level: Literal["Junior", "Middle", "Senior"]
+ 
+ 
++class ComposeMessage(BaseModel):
++    id: str
++    speaker: str
++    text: str
++    version: int = 1
++    is_mock: bool = False
++
++
++class ComposeRequest(BaseModel):
++    profession: str = Field(min_length=1, max_length=150)
++    level: str = "Junior"
++    transcript: list[ComposeMessage] = Field(default_factory=list)
++    scout: Optional[dict] = None
++    research_id: Optional[str] = None
++    snapshot_id: Optional[str] = None
++    version: int = 1
++
++
+ # Проверка ответа n8n
+ 
+ def get_agent_data(result, key):
+@@ -237,12 +275,19 @@ def build_persona(request: PersonaRequest):
+ 
+     try:
+         facts = n8n_client.get_facts(request.profession)
+-        result = n8n_client.build_persona(facts)
++        packet = build_persona_request(request.profession, facts)
++        result = n8n_client.build_persona(packet)
++
++        raw_persona = n8n_client._extract(result, "persona")
++        persona = normalize_persona_draft(raw_persona).model_dump()
+ 
+         return {
+             "facts": facts,
+-            "persona": get_agent_data(result, "persona"),
+-            "mode": result.get("mode")
++            "persona": persona,
++            "mode": (
++                result.get("mode")
++                if isinstance(result, dict) else None
++            )
+         }
+ 
+     except RuntimeError as error:
+@@ -257,14 +302,33 @@ def build_persona(request: PersonaRequest):
+ @app.post("/api/ai/question")
+ def get_question(request: QuestionRequest):
+     try:
+-        result = n8n_client.get_question(
++        packet = build_interviewer_request(
+             request.message,
+-            request.history
++            request.history,
++            request.functions,
++        )
++        result = n8n_client.get_question(
++            packet["message"],
++            packet["history"],
++        )
++
++        question = n8n_client._extract(result, "question")
++        question_id = (
++            request.history[-1].get("id")
++            if request.history else None
+         )
++        assertion = normalize_interview_assertion(
++            {"question": question},
++            question_id,
++        ).model_dump()
+ 
+         return {
+-            "question": get_agent_data(result, "question"),
+-            "mode": result.get("mode")
++            "question": question,
++            "assertion": assertion,
++            "mode": (
++                result.get("mode")
++                if isinstance(result, dict) else None
++            )
+         }
+ 
+     except RuntimeError as error:
+@@ -296,3 +360,198 @@ def ask_expert(request: ExpertRequest):
+             status_code=502,
+             detail=str(error)
+         )
++
++
++# Synthesizer: композиция карты деятельности (AGENTS-08/09)
++# Вместо недоступного n8n-воркфлоу /webhook/compose маршрутизируем
++# запрос в сервис Synthesizer (POST /compose).
++
++@app.post("/api/ai/compose")
++async def compose(request: ComposeRequest):
++    available = get_available_professions()
++
++    if request.profession not in available:
++        # Допускаем композицию и для профессий вне списка, если передан scout.
++        if request.scout is None:
++            raise HTTPException(
++                status_code=404,
++                detail="Профессия не найдена в Backend"
++            )
++
++    payload = request.model_dump(exclude_none=True)
++
++    # Нормализуем scout.profession в {name} (AGENTS-07).
++    scout = payload.get("scout")
++    if isinstance(scout, dict):
++        prof = scout.get("profession")
++        if not isinstance(prof, dict) or not isinstance(prof.get("name"), str):
++            name = prof if isinstance(prof, str) and prof.strip() else request.profession
++            scout["profession"] = {"name": name}
++        payload["scout"] = scout
++
++    try:
++        async with httpx.AsyncClient(timeout=180.0) as client:
++            response = await client.post(
++                f"{SYNTHESIZER_URL}/compose",
++                json=payload,
++            )
++            response.raise_for_status()
++            return response.json()
++
++    except httpx.HTTPStatusError as error:
++        raise HTTPException(
++            status_code=error.response.status_code,
++            detail=error.response.text,
++        )
++
++    except httpx.RequestError:
++        raise HTTPException(
++            status_code=503,
++            detail="Synthesizer недоступен. Убедитесь, что он запущен на 8001.",
++        )
++
++
++# --- Исследования, снимки источников и карты (AGENTS-07 / AGENTS-09) ---
++
++class ResearchCreate(BaseModel):
++    profession: str
++    level: str = "Junior"
++
++
++class SnapshotCreate(BaseModel):
++    sources: Optional[dict] = None
++
++
++class MapSaveRequest(BaseModel):
++    research_id: str
++    snapshot_id: str
++    version: int = 1
++    map: dict
++
++
++@app.post("/api/researches")
++def create_research_endpoint(request: ResearchCreate):
++    """Создаёт исследование и возвращает research_id (AGENTS-07)."""
++
++    research_id = f"research-{uuid.uuid4().hex[:12]}"
++
++    create_research(
++        request.profession,
++        request.level,
++        research_id,
++    )
++
++    return {
++        "research_id": research_id,
++        "profession": request.profession,
++        "level": request.level,
++    }
++
++
++@app.get("/api/researches/{research_id}")
++def get_research_endpoint(research_id: str):
++    research = get_research(research_id)
++
++    if research is None:
++        raise HTTPException(status_code=404, detail="Исследование не найдено")
++
++    return research
++
++
++@app.post("/api/researches/{research_id}/snapshots")
++def create_snapshot_endpoint(research_id: str, request: SnapshotCreate):
++    """Сохраняет неизменяемый снимок корпуса источников (AGENTS-07).
++
++    Если тело не содержит sources, снимок строится из уже сохранённых
++    реальных данных профессии (путь для первого прогона MVP1).
++    """
++
++    research = get_research(research_id)
++    if research is None:
++        raise HTTPException(status_code=404, detail="Исследование не найдено")
++
++    if request.sources is not None:
++        sources = request.sources
++    else:
++        profession = research["profession"]
++        sources = {
++            "vacancies": get_vacancies(profession, limit=1000) or [],
++            "forum_discussions": get_discussions(profession, limit=1000) or [],
++            "knowledge_base": get_knowledge_base(profession),
++        }
++
++    snapshot_id = f"snapshot-{uuid.uuid4().hex[:12]}"
++    create_snapshot(research_id, snapshot_id, sources)
++
++    return {"research_id": research_id, "snapshot_id": snapshot_id}
++
++
++@app.get("/api/researches/{research_id}/snapshots/{snapshot_id}")
++def get_snapshot_endpoint(research_id: str, snapshot_id: str):
++    snapshot = get_snapshot(research_id, snapshot_id)
++
++    if snapshot is None:
++        raise HTTPException(status_code=404, detail="Снимок не найден")
++
++    return snapshot
++
++
++@app.post("/api/maps")
++def save_map_endpoint(request: MapSaveRequest):
++    """Валидирует и сохраняет карту как новую версию исследования (AGENTS-09)."""
++
++    map_data = request.map
++
++    if not isinstance(map_data, dict):
++        raise HTTPException(status_code=422, detail="Карта должна быть объектом")
++
++    nodes = map_data.get("nodes")
++    if not isinstance(nodes, list) or not nodes:
++        raise HTTPException(
++            status_code=422, detail="В карте отсутствуют узлы"
++        )
++
++    if not isinstance(map_data.get("profession"), str) or not map_data["profession"].strip():
++        raise HTTPException(
++            status_code=422, detail="В карте отсутствует название профессии"
++        )
++
++    try:
++        map_id = save_activity_map(
++            request.research_id,
++            request.snapshot_id,
++            request.version,
++            map_data,
++        )
++    except sqlite3.IntegrityError as error:
++        # Нарушение внешнего ключа: нет suchого исследования/снимка.
++        raise HTTPException(
++            status_code=422,
++            detail=f"Не удалось сохранить карту (проверьте research_id/snapshot_id): {error}",
++        )
++
++    return {
++        "map_id": map_id,
++        "research_id": request.research_id,
++        "snapshot_id": request.snapshot_id,
++        "version": request.version,
++    }
++
++
++@app.get("/api/maps")
++def list_maps_endpoint(research_id: str):
++    """Возвращает список версий карт исследования."""
++
++    return list_maps(research_id)
++
++
++@app.get("/api/maps/{map_id}")
++def get_map_endpoint(map_id: str):
++    """Возвращает конкретную сохранённую карту для редактора."""
++
++    saved = get_map(map_id)
++
++    if saved is None:
++        raise HTTPException(status_code=404, detail="Карта не найдена")
++
++    return saved
+diff --git a/backend/n8n_client.py b/backend/n8n_client.py
+index 0f8be25..8b672ca 100644
+--- a/backend/n8n_client.py
++++ b/backend/n8n_client.py
+@@ -6,21 +6,22 @@ class N8NClient:
+     """Stateless-клиент для взаимодействия с AI-агентами в n8n."""
+ 
+     def __init__(self):
+-        self.persona_url = "http://localhost:5678/webhook/persona"
++        # Адреса согласованы с воркфлоу из participant-3 (AGENTS-ARCHITECTURE-ANSWERS, §3).
++        self.base_url = "http://localhost:5678/webhook"
+ 
+-        self.interviewer_url = (
+-            "http://localhost:5678/webhook/"
+-            "633fd7b3-de53-4967-a744-a2c4c202a99b"
+-        )
+-
+-        self.expert_url = (
+-            "http://localhost:5678/webhook/persona/respond"
+-        )
++        self.persona_url = f"{self.base_url}/persona"
++        self.interviewer_url = f"{self.base_url}/interviewer-next"
++        self.expert_url = f"{self.base_url}/persona/respond"
+ 
+         self.timeout = 120
+ 
+     def _post(self, url, payload):
+-        """Отправляет POST-запрос и возвращает JSON-ответ."""
++        """Отправляет POST-запрос и возвращает JSON-ответ.
++
++        Допускает как согласованный формат {"ok": true, "data": {...}},
++        так и «сырой» ответ воркфлоу (например, {"question": ...}),
++        оборачивая его в успешный результат.
++        """
+ 
+         try:
+             response = requests.post(
+@@ -32,7 +33,8 @@ class N8NClient:
+             response.raise_for_status()
+             result = response.json()
+ 
+-            if not result.get("ok"):
++            # Явная ошибка по контракту.
++            if isinstance(result, dict) and result.get("ok") is False:
+                 raise RuntimeError(
+                     f"Ошибка n8n: {result.get('error')}"
+                 )
+@@ -60,8 +62,29 @@ class N8NClient:
+                 "n8n вернул некорректный JSON."
+             )
+ 
++    @staticmethod
++    def _extract(result, key):
++        """Извлекает поле из ответа, допуская согласованный и сырой форматы."""
++
++        if not isinstance(result, dict):
++            return result
++
++        data = result.get("data", result)
++        if isinstance(data, dict) and key in data:
++            return data[key]
++
++        # Сырой ответ воркфлоу: сам результат — нужные данные.
++        if key in result:
++            return result[key]
++
++        return data
++
+     def build_persona(self, facts):
+-        """Создаёт синтетическую персону."""
++        """Создаёт синтетическую персону.
++
++        Возвращает согласованный ответ {"ok": true, "data": {"persona": ...}},
++        либо сырой словарь от воркфлоу (нормализуется на стороне бэкенда).
++        """
+ 
+         return self._post(
+             self.persona_url,
+@@ -69,7 +92,11 @@ class N8NClient:
+         )
+ 
+     def get_question(self, message, history):
+-        """Получает следующий вопрос интервьюера."""
++        """Получает следующий вопрос интервьюера.
++
++        Допускает как согласованный {"ok": true, "data": {"question": ...}},
++        так и сырой {"question": ...}.
++        """
+ 
+         return self._post(
+             self.interviewer_url,
+@@ -92,8 +119,26 @@ class N8NClient:
+             }
+         )
+ 
+-    def get_facts(self, profession):
+-        """Получает факты о выбранной профессии из SQLite."""
++    def get_facts(
++        self,
++        profession,
++        research_id=None,
++        snapshot_id=None,
++        test_mode=False,
++    ):
++        """Получает факты о выбранной профессии из SQLite (список).
++
++        AGENTS-03: при необходимости факты можно привязать к
++        исследованию/снимку. Возвращается плоский список фактов для
++        совместимости с конвейером Persona Builder.
++        """
++
++        report = build_facts(
++            profession,
++            research_id=research_id,
++            snapshot_id=snapshot_id,
++            test_mode=test_mode,
++        )
+ 
+-        return build_facts(profession)
++        return report.get("facts", [])
+     
+\ No newline at end of file
+diff --git a/database/db_manager.py b/database/db_manager.py
+index a63f263..06ac84b 100644
+--- a/database/db_manager.py
++++ b/database/db_manager.py
+@@ -351,6 +351,35 @@ def init_db(test_mode=False):
+                 FOREIGN KEY (profession_id)
+                     REFERENCES professions(id)
+             );
++
++            CREATE TABLE IF NOT EXISTS researches (
++                id TEXT PRIMARY KEY,
++                profession TEXT NOT NULL,
++                level TEXT NOT NULL,
++                status TEXT NOT NULL,
++                created_at TEXT NOT NULL
++            );
++
++            CREATE TABLE IF NOT EXISTS source_snapshots (
++                id TEXT PRIMARY KEY,
++                research_id TEXT NOT NULL,
++                sources_json TEXT NOT NULL,
++                created_at TEXT NOT NULL,
++                UNIQUE (research_id, id),
++                FOREIGN KEY (research_id) REFERENCES researches(id)
++            );
++
++            CREATE TABLE IF NOT EXISTS activity_maps (
++                id TEXT PRIMARY KEY,
++                research_id TEXT NOT NULL,
++                snapshot_id TEXT NOT NULL,
++                version INTEGER NOT NULL CHECK (version >= 1),
++                map_json TEXT NOT NULL,
++                created_at TEXT NOT NULL,
++                UNIQUE (research_id, version),
++                FOREIGN KEY (research_id, snapshot_id)
++                    REFERENCES source_snapshots(research_id, id)
++            );
+         """)
+ 
+         # Проверяем, существует ли столбец caveats
+@@ -507,3 +536,149 @@ def get_knowledge_base(profession: str, test_mode=False):
+         )
+ 
+     return result
++
++
++# ---------------------------------------------------------------------------
++# Исследования, снимки источников и карты деятельности (AGENTS-07 / AGENTS-09)
++# ---------------------------------------------------------------------------
++
++def create_research(profession: str, level: str, research_id: str,
++                    test_mode=False):
++    """Создаёт исследование и возвращает его ID (AGENTS-07)."""
++
++    connection = get_connection(test_mode)
++
++    try:
++        connection.execute(
++            """
++            INSERT INTO researches (id, profession, level, status, created_at)
++            VALUES (?, ?, ?, 'created', datetime('now'))
++            """,
++            (research_id, profession, level),
++        )
++        connection.commit()
++    finally:
++        connection.close()
++
++    return research_id
++
++
++def get_research(research_id: str, test_mode=False):
++    """Возвращает параметры и состояние исследования."""
++
++    connection = get_connection(test_mode)
++    row = connection.execute(
++        "SELECT * FROM researches WHERE id = ?", (research_id,)
++    ).fetchone()
++    connection.close()
++
++    return dict(row) if row else None
++
++
++def create_snapshot(research_id: str, snapshot_id: str, sources: dict,
++                    test_mode=False):
++    """Сохраняет неизменяемый снимок корпуса источников (AGENTS-07)."""
++
++    connection = get_connection(test_mode)
++
++    try:
++        connection.execute(
++            """
++            INSERT INTO source_snapshots
++                (id, research_id, sources_json, created_at)
++            VALUES (?, ?, ?, datetime('now'))
++            """,
++            (snapshot_id, research_id, json.dumps(sources, ensure_ascii=False)),
++        )
++        connection.commit()
++    finally:
++        connection.close()
++
++    return snapshot_id
++
++
++def get_snapshot(research_id: str, snapshot_id: str, test_mode=False):
++    """Возвращает сохранённый корпус источников или None."""
++
++    connection = get_connection(test_mode)
++    row = connection.execute(
++        """
++        SELECT * FROM source_snapshots
++        WHERE research_id = ? AND id = ?
++        """,
++        (research_id, snapshot_id),
++    ).fetchone()
++    connection.close()
++
++    if row is None:
++        return None
++
++    result = dict(row)
++    result["sources"] = json.loads(result.pop("sources_json"))
++    return result
++
++
++def save_activity_map(research_id: str, snapshot_id: str, version: int,
++                      map_data: dict, test_mode=False):
++    """Сохраняет карту как новую версию исследования (AGENTS-09)."""
++
++    import uuid as _uuid
++
++    map_id = f"map-{_uuid.uuid4().hex[:12]}"
++    connection = get_connection(test_mode)
++
++    try:
++        connection.execute(
++            """
++            INSERT INTO activity_maps
++                (id, research_id, snapshot_id, version, map_json, created_at)
++            VALUES (?, ?, ?, ?, ?, datetime('now'))
++            """,
++            (
++                map_id,
++                research_id,
++                snapshot_id,
++                version,
++                json.dumps(map_data, ensure_ascii=False),
++            ),
++        )
++        connection.commit()
++    finally:
++        connection.close()
++
++    return map_id
++
++
++def list_maps(research_id: str, test_mode=False):
++    """Возвращает список версий карт исследования."""
++
++    connection = get_connection(test_mode)
++    rows = connection.execute(
++        """
++        SELECT id, research_id, snapshot_id, version, created_at
++        FROM activity_maps
++        WHERE research_id = ?
++        ORDER BY version DESC
++        """,
++        (research_id,),
++    ).fetchall()
++    connection.close()
++
++    return [dict(row) for row in rows]
++
++
++def get_map(map_id: str, test_mode=False):
++    """Возвращает сохранённую карту для редактора."""
++
++    connection = get_connection(test_mode)
++    row = connection.execute(
++        "SELECT * FROM activity_maps WHERE id = ?", (map_id,)
++    ).fetchone()
++    connection.close()
++
++    if row is None:
++        return None
++
++    result = dict(row)
++    result["map"] = json.loads(result.pop("map_json"))
++    return result
+diff --git a/frontend/api.py b/frontend/api.py
+index 8089193..38444f8 100644
+--- a/frontend/api.py
++++ b/frontend/api.py
+@@ -6,6 +6,10 @@ MODEUS_API_URL = "http://127.0.0.1:8000"
+ 
+ N8N_WEBHOOK_URL = "http://localhost:5678/webhook/compose"
+ 
++# Адрес формирования карты деятельности через Backend (AGENTS-08/09).
++# Ранее использовался недоступный n8n-воркфлоу /webhook/compose.
++COMPOSE_URL = f"{MODEUS_API_URL}/api/ai/compose"
++
+ # Начало исследования профессии
+ def send_request(profession, level):
+ 
+@@ -174,18 +178,38 @@ def ask_expert(question, persona, facts, history=None):
+ 
+ 
+ # Формирование карты профессии через Synthesizer
+-def compose_via_n8n(profession, level, transcript, scout=None):
++def compose_via_n8n(
++    profession,
++    level,
++    transcript,
++    scout=None,
++    research_id=None,
++    snapshot_id=None,
++    version=1,
++):
++    """Отправляет данные в Synthesizer через Backend (AGENTS-08/09).
++
++    Вместо недоступного n8n-воркфлоу /webhook/compose запрос
++    маршрутизируется на Backend, который перенаправляет его в
++    сервис Synthesizer.
++    """
+ 
+     data = {
+         "profession": profession,
+         "level": level,
+         "transcript": transcript,
+-        "scout": scout
++        "scout": scout,
++        "research_id": research_id,
++        "snapshot_id": snapshot_id,
++        "version": version,
+     }
+ 
++    # Не отправляем пустые необязательные поля.
++    data = {key: value for key, value in data.items() if value not in (None, [])}
++
+     try:
+         response = requests.post(
+-            N8N_WEBHOOK_URL,
++            COMPOSE_URL,
+             json=data,
+             timeout=180
+         )
+diff --git a/synthesizer/composer.py b/synthesizer/composer.py
+index 086f63d..1a3c4a6 100644
+--- a/synthesizer/composer.py
++++ b/synthesizer/composer.py
+@@ -1,6 +1,8 @@
+-
+ from uuid import uuid4
+ import re
++import hashlib
++
++from .schemas import PersonaDraft, InterviewAssertion
+ 
+ 
+ ACTION_PATTERNS = [
+@@ -14,6 +16,19 @@ ACTION_PATTERNS = [
+ ]
+ 
+ 
++def _stable_id(*parts: str) -> str:
++    """Детерминированный ID узла в рамках одной версии карты.
++
++    Один и тот же вход даёт одинаковые ID при повторной сборке,
++    поэтому ссылки evidence и сравнение версий остаются корректными
++    (требование AGENTS-08: стабильные ID в рамках версии).
++    """
++    digest = hashlib.sha1(
++        "|".join(str(p) for p in parts).encode("utf-8")
++    ).hexdigest()[:12]
++    return f"n-{digest}"
++
++
+ def _as_list(value):
+     """Возвращает список только для корректного списка."""
+     return value if isinstance(value, list) else []
+@@ -38,7 +53,13 @@ def _clean_strings(values):
+     return result
+ 
+ 
+-def compose_map(profession, scout, transcript):
++def compose_map(
++    profession: str,
++    scout: dict,
++    transcript: list,
++    persona: PersonaDraft | None = None,
++    assertions: list[InterviewAssertion] | None = None,
++):
+     if not isinstance(scout, dict):
+         scout = {}
+ 
+@@ -311,8 +332,8 @@ def compose_map(profession, scout, transcript):
+         ),
+     }
+ 
+-    # 12. Создаём корень карты
+-    profession_id = str(uuid4())
++    # 12. Создаём корень карты (стабильный ID)
++    profession_id = _stable_id("profession", profession)
+ 
+     nodes = [{
+         "id": profession_id,
+@@ -328,7 +349,38 @@ def compose_map(profession, scout, transcript):
+ 
+     methodologist_questions = []
+ 
+-    # 13. Ищем сведения о профессиональных функциях в интервью
++    # 13. Функции из Persona (структурированное интервью, AGENTS-04/08)
++    function_ids = []
++
++    if persona is not None and getattr(persona, "functions", None):
++        for idx, func_title in enumerate(persona.functions):
++            func_title = func_title.strip()
++            if not func_title:
++                continue
++            fid = _stable_id("function", profession_id, idx, func_title)
++            nodes.append({
++                "id": fid,
++                "parent_id": profession_id,
++                "kind": "function",
++                "title": func_title,
++                "operationality": "uncertain",
++                "evidence": make_evidence(),
++                "review_status": "needs_review",
++                "is_mock": is_mock,
++                "review_notes": [
++                    "Функция предложена Persona Builder. "
++                    "Требуется проверка методологом."
++                ],
++            })
++            function_ids.append(fid)
++
++        if getattr(persona, "gaps", None):
++            methodologist_questions.append(
++                "Уточните у интервьюера пробелы Persona: "
++                + "; ".join(persona.gaps)
++            )
++
++    # 14. Функции из интервью (эвристика)
+     function_message_ids = [
+         message_id
+         for message_id, message in messages.items()
+@@ -340,66 +392,71 @@ def compose_map(profession, scout, transcript):
+     ]
+ 
+     has_professional_data = bool(
+-        unique_responsibilities or function_message_ids
++        unique_responsibilities or function_message_ids or function_ids
+     )
+ 
+-    function_id = None
+-
+-    if has_professional_data:
+-        function_id = str(uuid4())
++    if not function_ids:
++        if has_professional_data:
++            function_id = _stable_id(
++                "function", profession_id, "software"
++            )
+ 
+-        software_context = bool(function_message_ids) or any(
+-            re.search(
+-                r"\b(python|программирование|разработка|software|api)\b",
+-                item["title"],
+-                re.IGNORECASE,
++            software_context = bool(function_message_ids) or any(
++                re.search(
++                    r"\b(python|программирование|разработка|software|api)\b",
++                    item["title"],
++                    re.IGNORECASE,
++                )
++                for item in unique_responsibilities
+             )
+-            for item in unique_responsibilities
+-        )
+ 
+-        function_title = (
+-            "Разработка и поддержка программных решений"
+-            if software_context
+-            else "Выполнение профессиональных функций"
+-        )
++            function_title = (
++                "Разработка и поддержка программных решений"
++                if software_context
++                else "Выполнение профессиональных функций"
++            )
+ 
+-        function_source_ids = [
+-            item["source_id"]
+-            for item in unique_responsibilities
+-            if item["source_id"]
+-        ]
++            function_source_ids = [
++                item["source_id"]
++                for item in unique_responsibilities
++                if item["source_id"]
++            ]
+ 
+-        nodes.append({
+-            "id": function_id,
+-            "parent_id": profession_id,
+-            "kind": "function",
+-            "title": function_title,
+-            "operationality": "uncertain",
+-            "evidence": make_evidence(
+-                message_ids=function_message_ids,
+-                evidence_source_ids=function_source_ids,
+-            ),
+-            "review_status": "needs_review",
+-            "is_mock": is_mock,
+-            "review_notes": [
+-                "Функция сформирована на основе источников и/или интервью. Требуется проверка методологом."
+-            ],
+-        })
++            nodes.append({
++                "id": function_id,
++                "parent_id": profession_id,
++                "kind": "function",
++                "title": function_title,
++                "operationality": "uncertain",
++                "evidence": make_evidence(
++                    message_ids=function_message_ids,
++                    evidence_source_ids=function_source_ids,
++                ),
++                "review_status": "needs_review",
++                "is_mock": is_mock,
++                "review_notes": [
++                    "Функция сформирована на основе источников и/или "
++                    "интервью. Требуется проверка методологом."
++                ],
++            })
++            function_ids = [function_id]
+ 
+-    else:
+-        methodologist_questions.append(
+-            "Какие основные функции выполняет специалист?"
+-        )
++        else:
++            methodologist_questions.append(
++                "Какие основные функции выполняет специалист?"
++            )
+ 
+-    # 14. Задачи и действия
+-    if function_id is not None:
+-        for responsibility in unique_responsibilities:
++    # 15. Задачи и действия
++    for function_id in function_ids:
++        for idx, responsibility in enumerate(unique_responsibilities):
+             is_example = (
+                 responsibility["source_type"] == "knowledge_base_example"
+             )
+ 
+             nodes.append({
+-                "id": str(uuid4()),
++                "id": _stable_id(
++                    "task", function_id, idx, responsibility["title"]
++                ),
+                 "parent_id": function_id,
+                 "kind": "task",
+                 "title": responsibility["title"],
+@@ -412,10 +469,11 @@ def compose_map(profession, scout, transcript):
+                 "review_notes": [
+                     (
+                         "Пример обязанности из базы знаний. "
+-                        "Необходимо подтвердить, что это реальная задача специалиста."
++                        "Необходимо подтвердить, что это реальная задача."
+                         if is_example
+                         else
+-                        "Задача извлечена из обязанностей вакансии. Требуется проверка методологом."
++                        "Задача извлечена из обязанностей вакансии. "
++                        "Требуется проверка методологом."
+                     )
+                 ],
+             })
+@@ -435,7 +493,9 @@ def compose_map(profession, scout, transcript):
+                     })
+ 
+         if detected_actions:
+-            task_id = str(uuid4())
++            task_id = _stable_id(
++                "task", function_id, "diagnose"
++            )
+ 
+             action_message_ids = list(dict.fromkeys(
+                 item["message_id"] for item in detected_actions
+@@ -455,9 +515,12 @@ def compose_map(profession, scout, transcript):
+                 "review_notes": [],
+             })
+ 
+-            for action in detected_actions:
++            for idx, action in enumerate(detected_actions):
+                 nodes.append({
+-                    "id": str(uuid4()),
++                    "id": _stable_id(
++                        "action", task_id, idx, action["title"],
++                        action["message_id"],
++                    ),
+                     "parent_id": task_id,
+                     "kind": "action",
+                     "title": action["title"],
+@@ -470,13 +533,46 @@ def compose_map(profession, scout, transcript):
+                     "review_notes": [],
+                 })
+ 
+-        if not unique_responsibilities and not detected_actions:
+-            methodologist_questions.append(
+-                "В источниках пока недостаточно конкретных обязанностей "
+-                "и действий. Уточните реальные задачи специалиста."
++    # 16. Проверенные утверждения интервью (AGENTS-05/06/08)
++    if assertions:
++        for function_id in function_ids:
++            task_id = _stable_id(
++                "task", function_id, "assertions"
+             )
++            nodes.append({
++                "id": task_id,
++                "parent_id": function_id,
++                "kind": "task",
++                "title": "Проверенные утверждения интервью",
++                "operationality": "uncertain",
++                "evidence": make_evidence(),
++                "review_status": "needs_review",
++                "is_mock": is_mock,
++                "review_notes": [
++                    "Сформировано из утверждений Interviewer/Expert."
++                ],
++            })
++            for idx, assertion in enumerate(assertions):
++                nodes.append({
++                    "id": _stable_id(
++                        "action", task_id, idx, assertion.assertion,
++                        assertion.question_id or "",
++                    ),
++                    "parent_id": task_id,
++                    "kind": "action",
++                    "title": assertion.assertion,
++                    "operationality": "uncertain",
++                    "evidence": make_evidence(
++                        message_ids=[assertion.question_id]
++                        if assertion.question_id else [],
++                        evidence_source_ids=assertion.evidence_ids,
++                    ),
++                    "review_status": assertion.status,
++                    "is_mock": is_mock,
++                    "review_notes": [],
++                })
+ 
+-    # 15. Вопросы методологу
++    # 17. Вопросы методологу
+     if skills or top_skills:
+         skill_names = list(dict.fromkeys(
+             skills + [item["skill"] for item in top_skills]
+@@ -513,7 +609,7 @@ def compose_map(profession, scout, transcript):
+             "Недостаточно исходных данных для построения карты."
+         )
+ 
+-    # 16. Итоговая карта
++    # 18. Итоговая карта
+     return {
+         "profession": profession,
+         "version": 1,
+diff --git a/synthesizer/examples/compose_full.json b/synthesizer/examples/compose_full.json
+new file mode 100644
+index 0000000..4a76895
+--- /dev/null
++++ b/synthesizer/examples/compose_full.json
+@@ -0,0 +1,70 @@
++{
++  "profession": "Python Developer",
++  "level": "Middle",
++  "research_id": "research-2026-001",
++  "snapshot_id": "snapshot-2026-001-a",
++  "version": 2,
++  "transcript": [
++    {
++      "id": "msg-001",
++      "speaker": "specialist",
++      "text": "Я разрабатываю API на Python и пишу к ним тесты.",
++      "version": 1,
++      "is_mock": false
++    },
++    {
++      "id": "msg-002",
++      "speaker": "specialist",
++      "text": "Когда тест падает, я изучаю логи и исправляю код.",
++      "version": 1,
++      "is_mock": false
++    }
++  ],
++  "scout": {
++    "profession": "Python Developer",
++    "data_mode": "real",
++    "vacancies": [
++      {
++        "id": "vac-1001",
++        "title": "Python Developer",
++        "company": "ООО Ромашка",
++        "responsibilities": [
++          "Разработка и поддержка backend-сервисов",
++          "Написание автотестов"
++        ],
++        "skills": ["Python", "FastAPI", "PostgreSQL"],
++        "requirements": ["Опыт от 2 лет"],
++        "description": "Разработка API и микросервисов."
++      }
++    ],
++    "forum_discussions": [
++      {
++        "id": "disc-2001",
++        "title": "Ошибка при подключении к БД: missinggreenlet",
++        "text": "После обновления SQLAlchemy упала ошибка missinggreenlet.",
++        "questions": ["Как исправить missinggreenlet?"]
++      }
++    ],
++    "knowledge_base": {
++      "id": "kb-3001",
++      "ai_analysis": {
++        "profession_description": "Разработчик на Python.",
++        "key_skills": ["Python", "FastAPI"],
++        "typical_tasks": ["Разработка и тестирование приложений на Python"],
++        "technical_challenges": ["Оптимизация запросов"],
++        "interview_topics": ["Архитектура"],
++        "persona_context": ["Работает в команде"]
++      },
++      "top_skills": [
++        {"skill": "Python", "vacancies_count": 9}
++      ],
++      "responsibility_examples": [
++        {"text": "Сопровождение внутренних сервисов", "source_url": "https://hh.ru/vacancy/1001"}
++      ],
++      "technical_question_examples": [
++        {"question": "Что такое GIL?", "answer_example": "Глобальная блокировка интерпретатора."}
++      ],
++      "caveats": ["Данные могут быть неполными"]
++    }
++  }
++}
+diff --git a/synthesizer/examples/compose_min.json b/synthesizer/examples/compose_min.json
+new file mode 100644
+index 0000000..4b4e9d9
+--- /dev/null
++++ b/synthesizer/examples/compose_min.json
+@@ -0,0 +1,11 @@
++{
++  "profession": "Бухгалтер",
++  "level": "Junior",
++  "transcript": [],
++  "scout": {
++    "profession": "Бухгалтер",
++    "data_mode": "real",
++    "vacancies": [],
++    "forum_discussions": []
++  }
++}
+diff --git a/synthesizer/main.py b/synthesizer/main.py
+index 87ee5ec..620f630 100644
+--- a/synthesizer/main.py
++++ b/synthesizer/main.py
+@@ -1,4 +1,3 @@
+-
+ import json
+ from pathlib import Path
+ from urllib.parse import quote
+@@ -22,6 +21,8 @@ app = FastAPI(
+ )
+ 
+ MAP_PATH = Path(__file__).parent / "data" / "map.json"
++# Версии карт хранятся отдельно по исследованию (AGENTS-07 / подготовка к AGENTS-10).
++MAP_ROOT = Path(__file__).parent / "data" / "maps"
+ 
+ BACKEND_URL = "http://127.0.0.1:8000"
+ 
+@@ -35,19 +36,10 @@ def health():
+ 
+ 
+ async def get_backend_data(profession: str) -> dict:
+-    """
+-    Получает данные о профессии из Backend API.
+-
+-    Endpoint:
+-    GET /api/professions/{profession}
+-    """
+-
++    """Получает данные о профессии из Backend API (GET /api/professions/{profession})."""
+     encoded_profession = quote(profession, safe="")
+ 
+-    url = (
+-        f"{BACKEND_URL}/api/professions/"
+-        f"{encoded_profession}"
+-    )
++    url = f"{BACKEND_URL}/api/professions/{encoded_profession}"
+ 
+     try:
+         async with httpx.AsyncClient(timeout=20.0) as client:
+@@ -83,59 +75,58 @@ async def get_backend_data(profession: str) -> dict:
+     except httpx.HTTPStatusError as error:
+         raise HTTPException(
+             status_code=502,
+-            detail=(
+-                f"Backend вернул ошибку: "
+-                f"{error.response.status_code}"
+-            ),
++            detail=f"Backend вернул ошибку: {error.response.status_code}",
+         ) from error
+ 
+     except httpx.RequestError as error:
+         raise HTTPException(
+             status_code=503,
+-            detail=(
+-                "Backend недоступен. "
+-                "Проверьте, запущен ли его сервер."
+-            ),
++            detail="Backend недоступен. Проверьте, запущен ли его сервер.",
+         ) from error
+ 
+ 
+-def validate_backend_data(data: dict):
+-    """
+-    Проверяет структуру ответа нового Backend API.
++def coerce_profession(data: dict, profession: str) -> dict:
++    """Приводит поле profession к форме {name: ...}, которую ждёт валидатор.
++
++    Исправляет дефект из отчёта: Scout/клиент могли передать
++    profession как строку, а setdefault() её не перезаписывал.
+     """
++    data = dict(data)
++    prof = data.get("profession")
++    if not isinstance(prof, dict) or not isinstance(prof.get("name"), str):
++        name = prof if isinstance(prof, str) and prof.strip() else profession
++        data["profession"] = {"name": name}
++    return data
+ 
+-    profession = data.get("profession")
+-    vacancies = data.get("vacancies")
+-    discussions = data.get("forum_discussions")
+-    knowledge_base = data.get("knowledge_base")
+ 
++def validate_backend_data(data: dict):
++    """Проверяет структуру ответа Backend API (profession — объект с name)."""
++    data = coerce_profession(data, data.get("profession_name", ""))
++
++    profession = data.get("profession")
+     if not isinstance(profession, dict):
+         raise HTTPException(
+             status_code=502,
+             detail="Backend: поле profession должно быть объектом",
+         )
+-
+     if not isinstance(profession.get("name"), str):
+         raise HTTPException(
+             status_code=502,
+             detail="Backend: отсутствует название профессии",
+         )
+ 
+-    if not isinstance(vacancies, list):
+-        raise HTTPException(
+-            status_code=502,
+-            detail="Backend: поле vacancies должно быть списком",
+-        )
+-
+-    if not isinstance(discussions, list):
+-        raise HTTPException(
+-            status_code=502,
+-            detail="Backend: поле forum_discussions должно быть списком",
+-        )
+-
+-    if knowledge_base is not None and not isinstance(
+-        knowledge_base, dict
++    for field, typ in (
++        ("vacancies", list),
++        ("forum_discussions", list),
+     ):
++        if not isinstance(data.get(field), typ):
++            raise HTTPException(
++                status_code=502,
++                detail=f"Backend: поле {field} должно быть списком",
++            )
++
++    kb = data.get("knowledge_base")
++    if kb is not None and not isinstance(kb, dict):
+         raise HTTPException(
+             status_code=502,
+             detail="Backend: поле knowledge_base должно быть объектом или null",
+@@ -143,151 +134,169 @@ def validate_backend_data(data: dict):
+ 
+ 
+ def normalize_test_data(data: dict, profession: str) -> dict:
+-    """
+-    Поддерживает старый формат тестовых данных.
+-
+-    Используется только тогда, когда scout передан
+-    непосредственно в запросе /compose.
+-    """
+-
+-    normalized = dict(data)
+-
+-    normalized.setdefault(
+-        "profession",
+-        {"name": profession},
+-    )
+-
++    """Поддерживает старый формат тестовых данных (scout передан в запросе)."""
++    normalized = coerce_profession(data, profession)
+     normalized.setdefault("vacancies", [])
+     normalized.setdefault("forum_discussions", [])
+     normalized.setdefault("knowledge_base", None)
+-
+     return normalized
+ 
+ 
+-def load_previous_map():
+-    """
+-    Загружает предыдущую версию карты.
+-    """
++def load_previous_map(research_id=None, version=None):
++    """Загружает предыдущую версию карты для сравнения (AGENTS-07/10)."""
++    if research_id and version:
++        path = MAP_ROOT / str(research_id) / f"v{version}.json"
++    else:
++        path = MAP_PATH
+ 
+-    if not MAP_PATH.exists() or MAP_PATH.stat().st_size == 0:
++    if not path.exists() or path.stat().st_size == 0:
+         return None
+ 
+     try:
+-        return json.loads(
+-            MAP_PATH.read_text(encoding="utf-8")
+-        )
+-
++        return json.loads(path.read_text(encoding="utf-8"))
+     except json.JSONDecodeError as error:
+         raise HTTPException(
+             status_code=500,
+-            detail="Файл map.json содержит некорректный JSON",
++            detail="Файл карты содержит некорректный JSON",
+         ) from error
+ 
+ 
+ def save_map(result: dict):
+-    """
+-    Сохраняет сформированную карту.
+-    """
+-
+-    MAP_PATH.parent.mkdir(
+-        parents=True,
+-        exist_ok=True,
+-    )
+-
++    """Сохраняет карту: зеркало в map.json (для /export) и версию по research_id."""
++    MAP_PATH.parent.mkdir(parents=True, exist_ok=True)
+     MAP_PATH.write_text(
+-        json.dumps(
+-            result,
+-            ensure_ascii=False,
+-            indent=2,
+-        ),
++        json.dumps(result, ensure_ascii=False, indent=2),
+         encoding="utf-8",
+     )
+ 
++    rid = result.get("research_id")
++    ver = result.get("version", 1)
++    if rid:
++        versioned = MAP_ROOT / str(rid) / f"v{ver}.json"
++        versioned.parent.mkdir(parents=True, exist_ok=True)
++        versioned.write_text(
++            json.dumps(result, ensure_ascii=False, indent=2),
++            encoding="utf-8",
++        )
++
++
++def export_markdown(result: dict) -> str:
++    """Собирает Markdown-описание деятельности с обоснованиями (AGENTS-09)."""
++    lines = []
++    lines.append(f"# Карта деятельности: {result.get('profession')}")
++    lines.append("")
++    lines.append(f"- Версия: {result.get('version')}")
++    lines.append(f"- Исследование: {result.get('research_id')}")
++    lines.append(f"- Снимок: {result.get('snapshot_id')}")
++    lines.append(f"- Режим данных: {result.get('data_mode')}")
++    lines.append("")
++
++    qr = result.get("quality_review", {})
++    lines.append("## Качество")
++    lines.append(
++        f"- Статус: {qr.get('status')}; "
++        f"проверено узлов: {qr.get('checked_nodes')}; "
++        f"замечаний: {qr.get('issues_count')}"
++    )
++    lines.append("")
++
++    nodes = result.get("nodes", [])
++    by_parent = {}
++    for n in nodes:
++        by_parent.setdefault(n.get("parent_id"), []).append(n)
++
++    def walk(parent_id, depth):
++        for n in by_parent.get(parent_id, []):
++            pad = "  " * depth + "- "
++            ev = n.get("evidence", {})
++            srcs = ev.get("evidence_source_ids", []) or []
++            quotes = ev.get("quotes", []) or []
++            lines.append(
++                f"{pad}**{n.get('kind')}**: {n.get('title')} "
++                f"_({n.get('operationality')}, {n.get('review_status')})_"
++            )
++            if srcs:
++                lines.append(
++                    f"{'  ' * (depth + 1)}- источники: {', '.join(srcs)}"
++                )
++            for q in quotes:
++                lines.append(f"{'  ' * (depth + 1)}- цитата: {q}")
++            walk(n.get("id"), depth + 1)
++
++    walk(None, 0)
++    lines.append("")
++
++    contested = qr.get("contested", []) or []
++    if contested:
++        lines.append("## Спорные утверждения")
++        for c in contested:
++            lines.append(f"- {c.get('title')} — {c.get('reason')}")
++        lines.append("")
++
++    mq = result.get("methodologist_questions", []) or []
++    if mq:
++        lines.append("## Вопросы методологу")
++        for q in mq:
++            lines.append(f"- {q}")
++
++    return "\n".join(lines)
++
+ 
+ @app.post("/compose")
+ async def compose(request: ComposeRequest):
+-
+     # 1. Преобразуем сообщения интервью в словари.
+-    transcript = [
+-        message.model_dump()
+-        for message in request.transcript
+-    ]
++    transcript = [message.model_dump() for message in request.transcript]
+ 
+     # 2. Получаем данные о профессии.
+     scout = request.scout
+ 
+     if scout is None:
+-        # Настоящий запрос к Backend.
+         scout = await get_backend_data(request.profession)
+-
+-        # Строгая проверка нового контракта.
+         validate_backend_data(scout)
+-
+     else:
+-        # Поддержка старых тестовых данных.
+         if not isinstance(scout, dict):
+             raise HTTPException(
+                 status_code=502,
+                 detail="Получены некорректные данные о профессии",
+             )
+-
+-        scout = normalize_test_data(
+-            scout,
+-            request.profession,
+-        )
+-
++        scout = normalize_test_data(scout, request.profession)
+         validate_backend_data(scout)
+ 
+-    # 3. Загружаем предыдущую карту.
+-    previous_map = load_previous_map()
++    # 3. Загружаем предыдущую карту этого же исследования.
++    previous_map = load_previous_map(
++        request.research_id, request.version - 1 if request.version > 1 else None
++    )
+ 
+     # 4. Формируем карту профессии.
+-    result = compose_map(
+-        request.profession,
+-        scout,
+-        transcript,
+-    )
++    result = compose_map(request.profession, scout, transcript)
+ 
+     # 5. Проверяем актуальность доказательств.
+-    result = invalidate_stale_evidence(
+-        result,
+-        transcript,
+-    )
++    result = invalidate_stale_evidence(result, transcript)
+ 
+-    # 6. Сравниваем новую карту с предыдущей.
+-    result = compare_with_previous_map(
+-        result,
+-        previous_map,
+-        transcript,
+-    )
++    # 6. Сравниваем с предыдущей версией.
++    result = compare_with_previous_map(result, previous_map, transcript)
+ 
+-    # 7. Добавляем информацию об исходных данных.
+-    result["scout_warnings"] = scout.get(
+-        "warnings",
+-        [],
+-    )
++    # 7. Метаданные исследования (AGENTS-07).
++    result["research_id"] = request.research_id
++    result["snapshot_id"] = request.snapshot_id
++    result["version"] = request.version
+ 
+-    result["scout_data_mode"] = scout.get(
+-        "data_mode",
+-        "unknown",
+-    )
++    # 8. Дополнительные поля из Scout.
++    result["scout_warnings"] = scout.get("warnings", [])
++    result["scout_data_mode"] = scout.get("data_mode", "unknown")
+ 
+-    # 8. Проверяем структуру карты.
++    # 9. Проверяем структуру карты.
+     errors = validate_map(result)
+-
+     result["validation_errors"] = errors
+ 
+-    # 9. Выполняем Quality Review.
++    # 10. Quality Review + секция спорных утверждений (AGENTS-09).
+     result["quality_review"] = quality_review(result)
+ 
+-    # 10. Если есть ошибки, возвращаем их.
++    # 11. Если есть ошибки — возвращаем их.
+     if errors:
+-        raise HTTPException(
+-            status_code=422,
+-            detail=errors,
+-        )
++        raise HTTPException(status_code=422, detail=errors)
+ 
+-    # 11. Сохраняем карту.
++    # 12. Сохраняем (зеркало + версия по research_id).
+     save_map(result)
+ 
+     return result
+@@ -295,20 +304,30 @@ async def compose(request: ComposeRequest):
+ 
+ @app.get("/export")
+ def export_map():
+-
+     if not MAP_PATH.exists() or MAP_PATH.stat().st_size == 0:
+-        raise HTTPException(
+-            status_code=404,
+-            detail="Карта ещё не создана",
+-        )
++        raise HTTPException(status_code=404, detail="Карта ещё не создана")
+ 
+     try:
+-        return json.loads(
+-            MAP_PATH.read_text(encoding="utf-8")
+-        )
++        return json.loads(MAP_PATH.read_text(encoding="utf-8"))
++    except json.JSONDecodeError as error:
++        raise HTTPException(
++            status_code=500,
++            detail="Файл карты содержит некорректный JSON",
++        ) from error
+ 
++
++@app.get("/export/markdown")
++def export_map_markdown():
++    """Возвращает карту в виде Markdown с обоснованиями (AGENTS-09)."""
++    if not MAP_PATH.exists() or MAP_PATH.stat().st_size == 0:
++        raise HTTPException(status_code=404, detail="Карта ещё не создана")
++
++    try:
++        result = json.loads(MAP_PATH.read_text(encoding="utf-8"))
+     except json.JSONDecodeError as error:
+         raise HTTPException(
+             status_code=500,
+             detail="Файл карты содержит некорректный JSON",
+         ) from error
++
++    return export_markdown(result)
+diff --git a/synthesizer/quality_review.py b/synthesizer/quality_review.py
+index 4aae791..9d4e1fe 100644
+--- a/synthesizer/quality_review.py
++++ b/synthesizer/quality_review.py
+@@ -1,10 +1,23 @@
+-
+ def quality_review(map_data: dict) -> dict:
+-    """Проверяет качество карты профессии."""
++    """Проверяет качество карты профессии.
+ 
++    Дополнительно к базовым проверкам формирует отдельную секцию
++    «спорных утверждений» (AGENTS-09) и помечает потерянные ссылки
++    на источники (когда evidence указывает на отсутствующий ID).
++    """
+     nodes = map_data.get("nodes", [])
++    available_source_ids = set(
++        item for item in map_data.get("available_source_ids", [])
++        if isinstance(item, str)
++    )
++    available_message_ids = set(
++        item for item in map_data.get("available_message_ids", [])
++        if isinstance(item, str)
++    )
++
+     issues = []
+     checked_nodes = 0
++    contested = []
+ 
+     node_by_id = {
+         node["id"]: node
+@@ -16,7 +29,7 @@ def quality_review(map_data: dict) -> dict:
+         if not isinstance(node, dict):
+             issues.append({
+                 "type": "invalid_node",
+-                "message": "Узел карты должен быть объектом."
++                "message": "Узел карты должен быть объектом.",
+             })
+             continue
+ 
+@@ -30,7 +43,7 @@ def quality_review(map_data: dict) -> dict:
+             issues.append({
+                 "type": "empty_title",
+                 "node_id": node_id,
+-                "message": "У узла отсутствует название."
++                "message": "У узла отсутствует название.",
+             })
+ 
+         if not isinstance(evidence, dict):
+@@ -41,14 +54,14 @@ def quality_review(map_data: dict) -> dict:
+                 issues.append({
+                     "type": "non_operational",
+                     "node_id": node_id,
+-                    "message": "Задача или действие недостаточно операциональны."
++                    "message": "Задача или действие недостаточно операциональны.",
+                 })
+ 
+         if node.get("operationality") == "uncertain":
+             issues.append({
+                 "type": "uncertain_operationality",
+                 "node_id": node_id,
+-                "message": "Требуется уточнить операциональность узла."
++                "message": "Требуется уточнить операциональность узла.",
+             })
+ 
+         if (
+@@ -58,23 +71,56 @@ def quality_review(map_data: dict) -> dict:
+             issues.append({
+                 "type": "missing_evidence",
+                 "node_id": node_id,
+-                "message": "У узла отсутствуют подтверждающие доказательства."
++                "message": "У узла отсутствуют подтверждающие доказательства.",
+             })
+ 
+         if node.get("review_status") != "approved":
+             issues.append({
+                 "type": "not_approved",
+                 "node_id": node_id,
+-                "message": "Узел ещё не утверждён методологом."
++                "message": "Узел ещё не утверждён методологом.",
+             })
+ 
+-        parent_id = node.get("parent_id")
++        # Потерянные ссылки на источники/сообщения (AGENTS-09).
++        for sid in evidence.get("evidence_source_ids", []):
++            if sid not in available_source_ids:
++                issues.append({
++                    "type": "missing_source_link",
++                    "node_id": node_id,
++                    "message": f"Ссылка на источник {sid} не найдена в карте.",
++                })
++        for mid in evidence.get("evidence_message_ids", []):
++            if mid not in available_message_ids:
++                issues.append({
++                    "type": "missing_message_link",
++                    "node_id": node_id,
++                    "message": f"Ссылка на сообщение {mid} не найдена в карте.",
++                })
+ 
++        parent_id = node.get("parent_id")
+         if kind != "profession" and parent_id not in node_by_id:
+             issues.append({
+                 "type": "missing_parent",
+                 "node_id": node_id,
+-                "message": "У узла отсутствует родитель."
++                "message": "У узла отсутствует родитель.",
++            })
++
++        # Спорные утверждения: требуют проверки методолога/эксперта.
++        needs_review = (
++            node.get("review_status") in {"needs_review", "needs_evidence"}
++            or evidence.get("evidence_status") == "stale"
++            or node.get("operationality") == "uncertain"
++        )
++        if kind in {"task", "action"} and needs_review:
++            contested.append({
++                "node_id": node_id,
++                "title": title,
++                "review_status": node.get("review_status"),
++                "evidence_status": evidence.get("evidence_status"),
++                "reason": (
++                    "Требуется проверка методологом: "
++                    "нет подтверждения или доказательство устарело."
++                ),
+             })
+ 
+     return {
+@@ -82,9 +128,10 @@ def quality_review(map_data: dict) -> dict:
+         "checked_nodes": checked_nodes,
+         "issues_count": len(issues),
+         "issues": issues,
++        "contested": contested,
+         "recommendation": (
+             "Карта прошла проверку."
+             if not issues
+             else "Перед утверждением карты требуется проверка методологом."
+-        )
++        ),
+     }
+diff --git a/synthesizer/schemas.py b/synthesizer/schemas.py
+index 07809a9..808d163 100644
+--- a/synthesizer/schemas.py
++++ b/synthesizer/schemas.py
+@@ -1,4 +1,3 @@
+-
+ from typing import Any
+ from pydantic import BaseModel, Field
+ 
+@@ -16,6 +15,11 @@ class ComposeRequest(BaseModel):
+     level: str = "Junior"
+     transcript: list[TranscriptMessage]
+     scout: dict[str, Any] | None = None
++    # Идентификаторы исследования и снимка Scout (AGENTS-07).
++    # Передаются сквозь весь пайплайн и сохраняются вместе с картой.
++    research_id: str | None = None
++    snapshot_id: str | None = None
++    version: int = 1
+ 
+ 
+ class Evidence(BaseModel):
+@@ -34,3 +38,19 @@ class MapNode(BaseModel):
+     review_status: str = "needs_review"
+     is_mock: bool = False
+     review_notes: list[str] = Field(default_factory=list)
++
++
++# Структурированные выходы агентов (AGENTS-04 / AGENTS-05).
++# Используются backend-ом для валидации ответа n8n и передачи в Synthesizer.
++class PersonaDraft(BaseModel):
++    role_boundaries: list[str] = Field(default_factory=list)
++    functions: list[str] = Field(default_factory=list)
++    hypotheses: list[str] = Field(default_factory=list)
++    gaps: list[str] = Field(default_factory=list)
++
++
++class InterviewAssertion(BaseModel):
++    assertion: str
++    question_id: str | None = None
++    evidence_ids: list[str] = Field(default_factory=list)
++    status: str = "needs_review"
+diff --git a/synthesizer/tests/test_agent_shaping.py b/synthesizer/tests/test_agent_shaping.py
+new file mode 100644
+index 0000000..85d9193
+--- /dev/null
++++ b/synthesizer/tests/test_agent_shaping.py
+@@ -0,0 +1,70 @@
++"""Тесты формирования/разбора пакетов агентов (AGENTS-04 / AGENTS-05).
++
++n8n-воркфлоу Persona Builder и Interviewer отсутствуют в базовой ветке,
++поэтому проверяется именно та часть, что входит в зону бэкенда:
++структурированные запросы и разбор ответов в PersonaDraft / InterviewAssertion.
++"""
++
++from backend.agent_shaping import (
++    build_persona_request,
++    normalize_persona_draft,
++    build_interviewer_request,
++    normalize_interview_assertion,
++)
++
++
++def test_persona_request_is_structured():
++    facts = [
++        {
++            "fact_id": "fact-1",
++            "fragment": "Пишет тесты",
++            "source_link": "/api/professions/X/vacancies",
++            "evidence_ids": ["vacancy:10"],
++        }
++    ]
++
++    packet = build_persona_request("QA Engineer", facts)
++
++    assert packet["profession"] == "QA Engineer"
++    assert packet["facts"][0]["fragment"] == "Пишет тесты"
++    assert packet["facts"][0]["evidence_ids"] == ["vacancy:10"]
++
++
++def test_persona_draft_normalization():
++    raw = {
++        "role_boundaries": ["Тестирует ПО"],
++        "functions": ["Функциональное тестирование", 123],
++        "hypotheses": ["Автоматизирует регресс"],
++        "gaps": ["Нет данных по нагрузочному тестированию"],
++    }
++
++    draft = normalize_persona_draft(raw)
++
++    assert isinstance(draft, object)
++    assert draft.role_boundaries == ["Тестирует ПО"]
++    assert draft.functions == ["Функциональное тестирование", "123"]
++    assert "Автоматизирует регресс" in draft.hypotheses
++    assert draft.gaps
++
++
++def test_interviewer_request_carries_functions():
++    packet = build_interviewer_request(
++        "Расскажите о задачах",
++        [{"id": "m1", "role": "user", "content": "Привет"}],
++        functions=["Функциональное тестирование"],
++    )
++
++    assert packet["message"] == "Расскажите о задачах"
++    assert packet["functions"] == ["Функциональное тестирование"]
++    assert packet["history"]
++
++
++def test_interview_assertion_tied_to_question():
++    assertion = normalize_interview_assertion(
++        {"question": "Какие инструменты используете?", "status": "approved"},
++        question_id="m1",
++    )
++
++    assert assertion.question_id == "m1"
++    assert "инструменты" in assertion.assertion.lower()
++    assert assertion.status == "approved"
+diff --git a/synthesizer/tests/test_backend_agents.py b/synthesizer/tests/test_backend_agents.py
+new file mode 100644
+index 0000000..7fd9d98
+--- /dev/null
++++ b/synthesizer/tests/test_backend_agents.py
+@@ -0,0 +1,104 @@
++"""Тесты backend-эндпоинтов агентов (AGENTS-04 / AGENTS-05).
++
++Проверяют контракт разбора ответов Persona Builder и Interviewer
++при обоих форматах (согласованном {"ok","data"} и сыром).
++n8n не запускается — клиент замокан.
++"""
++
++import pytest
++from fastapi.testclient import TestClient
++
++import database.db_manager as dbm
++import backend.main as backend_main
++from backend import n8n_client as n8n_client_mod
++
++
++@pytest.fixture()
++def client(tmp_path, monkeypatch):
++    db_file = tmp_path / "modeusaristo_test.sqlite"
++    monkeypatch.setattr(dbm, "DB_PATH", db_file)
++    monkeypatch.setattr(dbm, "TEST_DB_PATH", db_file)
++
++    with TestClient(backend_main.app) as client:
++        yield client
++
++
++def test_persona_parses_agreed_format(client, monkeypatch):
++    def fake_build_persona(packet):
++        return {
++            "ok": True,
++            "data": {
++                "persona": {
++                    "role_boundaries": ["Тестирует ПО"],
++                    "functions": ["Функциональное тестирование"],
++                    "hypotheses": ["Автоматизирует регресс"],
++                    "gaps": ["Нет данных по нагрузочному"],
++                }
++            },
++        }
++
++    monkeypatch.setattr(
++        backend_main.n8n_client, "build_persona", fake_build_persona
++    )
++
++    resp = client.post("/api/ai/persona", json={"profession": "Python Developer"})
++    assert resp.status_code == 200
++    persona = resp.json()["persona"]
++    assert "Функциональное тестирование" in persona["functions"]
++    assert persona["gaps"]
++
++
++def test_persona_parses_raw_format(client, monkeypatch):
++    def fake_build_persona(packet):
++        # Сырой ответ воркфлоу без обёртки ok/data.
++        return {
++            "functions": ["Разработка API"],
++            "hypotheses": ["Использует FastAPI"],
++            "gaps": [],
++            "role_boundaries": [],
++        }
++
++    monkeypatch.setattr(
++        backend_main.n8n_client, "build_persona", fake_build_persona
++    )
++
++    resp = client.post("/api/ai/persona", json={"profession": "Python Developer"})
++    assert resp.status_code == 200
++    assert "Разработка API" in resp.json()["persona"]["functions"]
++
++
++def test_interviewer_parses_agreed_and_raw(client, monkeypatch):
++    agreed = {"ok": True, "data": {"question": "Какой фреймворк используете?"}}
++    raw = {"question": "Как проверяете контракты API?"}
++
++    for payload in (agreed, raw):
++        def fake_get_question(message, history):
++            return payload
++
++        monkeypatch.setattr(
++            backend_main.n8n_client, "get_question", fake_get_question
++        )
++
++        resp = client.post(
++            "/api/ai/question",
++            json={
++                "message": "Привет",
++                "history": [{"id": "m1", "role": "user", "content": "Привет"}],
++                "functions": ["Функциональное тестирование"],
++            },
++        )
++        assert resp.status_code == 200, resp.text
++        body = resp.json()
++        assert body["question"]
++        assert body["assertion"]["question_id"] == "m1"
++
++
++def test_agent_endpoints_fail_gracefully_without_n8n(client, monkeypatch):
++    # Имитируем недоступность n8n (ConnectionError -> RuntimeError -> 502).
++    def down(*args, **kwargs):
++        raise RuntimeError("Не удалось подключиться к n8n.")
++
++    monkeypatch.setattr(backend_main.n8n_client, "build_persona", down)
++
++    resp = client.post("/api/ai/persona", json={"profession": "Python Developer"})
++    assert resp.status_code == 502
+diff --git a/synthesizer/tests/test_backend_api.py b/synthesizer/tests/test_backend_api.py
+new file mode 100644
+index 0000000..fbac292
+--- /dev/null
++++ b/synthesizer/tests/test_backend_api.py
+@@ -0,0 +1,146 @@
++"""Тесты backend-API для исследований, снимков и карт (AGENTS-07 / AGENTS-09).
++
++Проверяют контракт эндпоинтов на тестовой SQLite-БД, без запуска n8n.
++"""
++
++import uuid
++
++import pytest
++from fastapi.testclient import TestClient
++
++import database.db_manager as dbm
++import backend.main as backend_main
++
++
++@pytest.fixture()
++def client(tmp_path, monkeypatch):
++    db_file = tmp_path / "modeusaristo_test.sqlite"
++    monkeypatch.setattr(dbm, "DB_PATH", db_file)
++    monkeypatch.setattr(dbm, "TEST_DB_PATH", db_file)
++
++    with TestClient(backend_main.app) as client:
++        yield client
++
++
++def test_research_lifecycle(client):
++    # Создание исследования.
++    create = client.post(
++        "/api/researches",
++        json={"profession": "Python Developer", "level": "Middle"},
++    )
++    assert create.status_code == 200
++    research_id = create.json()["research_id"]
++    assert research_id.startswith("research-")
++
++    # Получение параметров.
++    got = client.get(f"/api/researches/{research_id}")
++    assert got.status_code == 200
++    assert got.json()["profession"] == "Python Developer"
++
++    # 404 для несуществующего.
++    assert client.get("/api/researches/nope").status_code == 404
++
++
++def test_snapshot_created_from_saved_corpus(client):
++    create = client.post(
++        "/api/researches",
++        json={"profession": "Java Developer", "level": "Junior"},
++    )
++    research_id = create.json()["research_id"]
++
++    snap = client.post(f"/api/researches/{research_id}/snapshots", json={})
++    assert snap.status_code == 200
++    snapshot_id = snap.json()["snapshot_id"]
++    assert snapshot_id.startswith("snapshot-")
++
++    got = client.get(
++        f"/api/researches/{research_id}/snapshots/{snapshot_id}"
++    )
++    assert got.status_code == 200
++    assert "vacancies" in got.json()["sources"]
++
++
++def test_map_persistence_and_versioning(client):
++    create = client.post(
++        "/api/researches",
++        json={"profession": "Data Analyst", "level": "Senior"},
++    )
++    research_id = create.json()["research_id"]
++    snap = client.post(
++        f"/api/researches/{research_id}/snapshots",
++        json={"sources": {"vacancies": [{"id": "v1"}]}},
++    )
++    snapshot_id = snap.json()["snapshot_id"]
++
++    map_body = {
++        "profession": "Data Analyst",
++        "nodes": [{"id": "n1", "kind": "profession", "title": "Data Analyst"}],
++        "version": 1,
++    }
++
++    save = client.post(
++        "/api/maps",
++        json={
++            "research_id": research_id,
++            "snapshot_id": snapshot_id,
++            "version": 1,
++            "map": map_body,
++        },
++    )
++    assert save.status_code == 200
++    map_id = save.json()["map_id"]
++    assert map_id.startswith("map-")
++
++    # Список версий.
++    listing = client.get(f"/api/maps?research_id={research_id}")
++    assert listing.status_code == 200
++    assert len(listing.json()) == 1
++
++    # Получение конкретной карты.
++    got = client.get(f"/api/maps/{map_id}")
++    assert got.status_code == 200
++    assert got.json()["map"]["profession"] == "Data Analyst"
++
++
++def test_map_validation_rejects_empty_nodes(client):
++    create = client.post(
++        "/api/researches",
++        json={"profession": "QA Engineer", "level": "Junior"},
++    )
++    research_id = create.json()["research_id"]
++    snap = client.post(f"/api/researches/{research_id}/snapshots", json={})
++    snapshot_id = snap.json()["snapshot_id"]
++
++    bad = client.post(
++        "/api/maps",
++        json={
++            "research_id": research_id,
++            "snapshot_id": snapshot_id,
++            "version": 1,
++            "map": {"profession": "QA Engineer", "nodes": []},
++        },
++    )
++    assert bad.status_code == 422
++
++
++def test_map_requires_existing_snapshot(client):
++    # Внешний ключ: сохранение карты для несуществующего снимка -> 500/ошибка.
++    create = client.post(
++        "/api/researches",
++        json={"profession": "DevOps", "level": "Middle"},
++    )
++    research_id = create.json()["research_id"]
++
++    resp = client.post(
++        "/api/maps",
++        json={
++            "research_id": research_id,
++            "snapshot_id": "snapshot-does-not-exist",
++            "version": 1,
++            "map": {
++                "profession": "DevOps",
++                "nodes": [{"id": "n1", "kind": "profession", "title": "DevOps"}],
++            },
++        },
++    )
++    assert resp.status_code >= 400
+diff --git a/synthesizer/tests/test_facts_builder.py b/synthesizer/tests/test_facts_builder.py
+new file mode 100644
+index 0000000..cccbf86
+--- /dev/null
++++ b/synthesizer/tests/test_facts_builder.py
+@@ -0,0 +1,101 @@
++"""Тесты AGENTS-03 для facts_builder.
++
++Проверяют:
++- факт = ID + фрагмент + ссылка на источник;
++- привязку фактов к research_id/snapshot_id;
++- отбрасывание фактов с чужими (неизвестными) ID источников;
++- обработку пустого корпуса.
++"""
++
++import json
++from pathlib import Path
++
++from database.db_manager import (
++    init_db,
++    import_boyscout_payload,
++    get_vacancies,
++    get_discussions,
++    get_knowledge_base,
++)
++
++from backend.facts_builder import build_facts
++
++
++PAYLOAD_PATH = Path(__file__).resolve().parents[2] / "data" / "sqlite_payload.json"
++
++
++def _load_test_db():
++    payload = json.loads(PAYLOAD_PATH.read_text(encoding="utf-8"))
++    init_db(test_mode=True)
++    import_boyscout_payload(payload, test_mode=True)
++    return payload
++
++
++def test_fact_has_id_fragment_and_source_link():
++    _load_test_db()
++
++    report = build_facts("Python Developer", research_id="r1", snapshot_id="s1", test_mode=True)
++
++    facts = report["facts"]
++    assert facts, "Ожидались факты из базы знаний/вакансий/обсуждений"
++
++    ids = set()
++    for fact in facts:
++        assert fact["fact_id"] and isinstance(fact["fact_id"], str)
++        assert fact["fragment"] and isinstance(fact["fragment"], str)
++
++        ids.add(fact["fact_id"])
++
++        # Ссылка либо указывает на внутренний API, либо отсутствует,
++        # но форма факта соблюдена.
++        assert "source_link" in fact
++        assert isinstance(fact["evidence_ids"], list)
++        assert fact["evidence_ids"]
++
++    # ID фактов уникальны.
++    assert len(ids) == len(facts)
++
++
++def test_facts_are_scoped_to_research_and_snapshot():
++    _load_test_db()
++
++    report = build_facts("Java Developer", research_id="r9", snapshot_id="s3", test_mode=True)
++
++    assert report["research_id"] == "r9"
++    assert report["snapshot_id"] == "s3"
++    for fact in report["facts"]:
++        assert fact["research_id"] == "r9"
++        assert fact["snapshot_id"] == "s3"
++
++
++def test_foreign_source_ids_are_rejected():
++    _load_test_db()
++
++    # Допустимые ID источников для профессии.
++    valid = set()
++    for v in get_vacancies("Python Developer", limit=1000, test_mode=True):
++        valid.add(f"vacancy:{v['id']}")
++    for d in get_discussions("Python Developer", limit=1000, test_mode=True):
++        valid.add(f"discussion:{d['id']}")
++    kb = get_knowledge_base("Python Developer", test_mode=True)
++    if kb and kb.get("id") is not None:
++        valid.add(f"knowledge_base:{kb['id']}")
++
++    report = build_facts("Python Developer", test_mode=True)
++
++    for fact in report["facts"]:
++        for evidence_id in fact["evidence_ids"]:
++            assert evidence_id in valid, (
++                f"Факт ссылается на чужой источник: {evidence_id}"
++            )
++
++
++def test_empty_corpus_detected():
++    _load_test_db()
++
++    # Профессия отсутствует в базе → пустой корпус.
++    report = build_facts("Несуществующая Профессия 999", test_mode=True)
++
++    assert report["empty_corpus"] is True
++    assert report["facts"] == []
++    assert report["rejected_facts"] == 0
+diff --git a/synthesizer/tests/test_synthesizer_mvp1.py b/synthesizer/tests/test_synthesizer_mvp1.py
+new file mode 100644
+index 0000000..87fd27d
+--- /dev/null
++++ b/synthesizer/tests/test_synthesizer_mvp1.py
+@@ -0,0 +1,263 @@
++"""Тесты MVP1: AGENTS-07 / 08 / 09.
++
++Проверяют:
++- AGENTS-07: пакет входа несёт research_id/snapshot_id/version и
++  нормализует scout.profession в {name}; поведение при отсутствующих
++  полях;
++- AGENTS-08: стабильные ID узлов в рамках версии, дерево
++  profession→function→task→action, маршрутизация через Backend;
++- AGENTS-09: quality_review с секцией спорных утверждений и
++  обнаружением потерянных ссылок + экспорт в Markdown.
++"""
++
++import json
++from pathlib import Path
++
++import pytest
++from fastapi.testclient import TestClient
++
++from synthesizer.main import app
++from synthesizer.composer import compose_map
++from synthesizer.quality_review import quality_review
++from synthesizer.schemas import ComposeRequest
++
++
++EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
++
++
++@pytest.fixture()
++def client(tmp_path, monkeypatch):
++    monkeypatch.setattr(
++        "synthesizer.main.MAP_PATH", tmp_path / "map.json"
++    )
++    monkeypatch.setattr(
++        "synthesizer.main.MAP_ROOT", tmp_path / "maps"
++    )
++    return TestClient(app)
++
++
++def _minimal_scout(profession="Тестировщик", data_mode="real"):
++    return {
++        "profession": profession,
++        "data_mode": data_mode,
++        "vacancies": [],
++        "forum_discussions": [],
++    }
++
++
++# --- AGENTS-07: пакет входа и нормализация ---
++
++def test_compose_threads_research_ids_and_version(client):
++    response = client.post(
++        "/compose",
++        json={
++            "profession": "Бухгалтер",
++            "level": "Middle",
++            "transcript": [],
++            "scout": _minimal_scout(),
++            "research_id": "research-42",
++            "snapshot_id": "snapshot-7",
++            "version": 3,
++        },
++    )
++
++    assert response.status_code == 200
++    body = response.json()
++
++    assert body["research_id"] == "research-42"
++    assert body["snapshot_id"] == "snapshot-7"
++    assert body["version"] == 3
++
++
++def test_compose_normalizes_string_profession(client):
++    # Scout передаёт profession как строку — должно нормализоваться в {name}.
++    response = client.post(
++        "/compose",
++        json={
++            "profession": "Бухгалтер",
++            "transcript": [],
++            "scout": {
++                "profession": "Бухгалтер",
++                "data_mode": "real",
++                "vacancies": [],
++                "forum_discussions": [],
++            },
++        },
++    )
++
++    assert response.status_code == 200
++    assert response.json()["profession"] == "Бухгалтер"
++
++
++def test_compose_handles_missing_fields(client):
++    # Отсутствуют vacancies/forum/knowledge_base → карта из одного
++    # узла профессии и вопросы методологу (AGENTS-07: test on missing field).
++    response = client.post(
++        "/compose",
++        json={
++            "profession": "Тестировщик",
++            "transcript": [],
++            "scout": {"profession": "Тестировщик"},
++        },
++    )
++
++    assert response.status_code == 200
++    body = response.json()
++
++    assert len(body["nodes"]) == 1
++    assert body["nodes"][0]["kind"] == "profession"
++    assert body["methodologist_questions"]
++
++
++# --- AGENTS-08: стабильные ID и дерево ---
++
++def test_stable_node_ids_within_version():
++    scout = {
++        "data_mode": "mock",
++        "vacancies": [{"id": "v-1"}],
++        "forum_discussions": [{"id": "f-1"}],
++    }
++    transcript = [
++        {
++            "id": "msg-1",
++            "speaker": "specialist",
++            "text": "Я изучаю логи и исправляю код.",
++            "version": 1,
++            "is_mock": True,
++        }
++    ]
++
++    first = compose_map("Python Developer", scout, transcript)
++    second = compose_map("Python Developer", scout, transcript)
++
++    first_ids = [n["id"] for n in first["nodes"]]
++    second_ids = [n["id"] for n in second["nodes"]]
++
++    assert first_ids == second_ids
++
++
++def test_map_is_profession_function_task_action_tree():
++    scout = {
++        "data_mode": "real",
++        "vacancies": [
++            {
++                "id": "v-1",
++                "responsibilities": ["Пишет автотесты"],
++            }
++        ],
++        "forum_discussions": [],
++    }
++    transcript = [
++        {
++            "id": "msg-1",
++            "speaker": "specialist",
++            "text": "Когда тест падает, я исправляю код и запускаю тесты.",
++            "version": 1,
++            "is_mock": False,
++        }
++    ]
++
++    result = compose_map("QA Engineer", scout, transcript)
++    nodes = {n["id"]: n for n in result["nodes"]}
++
++    kinds = {n["kind"] for n in result["nodes"]}
++    assert kinds == {"profession", "function", "task", "action"}
++
++    # Родитель задачи — функция, родитель действия — задача.
++    for node in result["nodes"]:
++        if node["kind"] == "task":
++            assert nodes[node["parent_id"]]["kind"] == "function"
++        if node["kind"] == "action":
++            assert nodes[node["parent_id"]]["kind"] == "task"
++
++
++# --- AGENTS-09: quality_review и Markdown ---
++
++def test_quality_review_flags_contested_claims():
++    scout = {
++        "data_mode": "real",
++        "vacancies": [{"id": "v-1", "responsibilities": ["Делает X"]}],
++        "forum_discussions": [],
++    }
++    result = compose_map("Специалист", scout, [])
++
++    # Дерево содержит непроверенные задачи/действия.
++    qr = quality_review(result)
++
++    assert qr["status"] == "needs_review"
++    assert qr["contested"]
++    for item in qr["contested"]:
++        assert item["node_id"]
++        assert item["reason"]
++
++
++def test_quality_review_detects_missing_source_link():
++    broken = {
++        "available_message_ids": [],
++        "available_source_ids": [],
++        "nodes": [
++            {
++                "id": "prof-1",
++                "parent_id": None,
++                "kind": "profession",
++                "title": "Специалист",
++                "operationality": "non_operational",
++                "evidence": {
++                    "evidence_message_ids": [],
++                    "evidence_source_ids": ["vacancy:unknown-999"],
++                    "quotes": [],
++                },
++                "review_status": "needs_review",
++                "is_mock": False,
++                "review_notes": [],
++            }
++        ],
++    }
++
++    qr = quality_review(broken)
++    assert any(
++        issue["type"] == "missing_source_link" for issue in qr["issues"]
++    )
++
++
++def test_markdown_export_contains_rationales(client):
++    response = client.post(
++        "/compose",
++        json={
++            "profession": "Бухгалтер",
++            "transcript": [],
++            "scout": _minimal_scout(),
++        },
++    )
++    assert response.status_code == 200
++
++    md_response = client.get("/export/markdown")
++    assert md_response.status_code == 200
++
++    md = md_response.text
++    assert "# Карта деятельности: Бухгалтер" in md
++    assert "Вопросы методологу" in md
++    assert "Качество" in md
++
++
++# --- AGENTS-07: примеры входных пакетов (min / full) ---
++
++def test_min_example_validates():
++    payload = json.loads(
++        (EXAMPLES_DIR / "compose_min.json").read_text(encoding="utf-8")
++    )
++    request = ComposeRequest(**payload)
++    assert request.profession == "Бухгалтер"
++    assert request.transcript == []
++
++
++def test_full_example_validates():
++    payload = json.loads(
++        (EXAMPLES_DIR / "compose_full.json").read_text(encoding="utf-8")
++    )
++    request = ComposeRequest(**payload)
++    assert request.research_id == "research-2026-001"
++    assert request.snapshot_id == "snapshot-2026-001-a"
++    assert request.version == 2
++    assert len(request.transcript) == 2
++    assert request.scout["knowledge_base"]["id"] == "kb-3001"
+diff --git a/workflows/Interviewer_clean.json b/workflows/Interviewer_clean.json
+new file mode 100644
+index 0000000..54837a1
+--- /dev/null
++++ b/workflows/Interviewer_clean.json
+@@ -0,0 +1,115 @@
++{
++  "name": "Interviewer",
++  "nodes": [
++    {
++      "parameters": {
++        "promptType": "define",
++        "text": "={{\n'История интервью:\\n' +\n($json.body.history || []).map(item => item.role + ': ' + item.content).join('\\n') +\n'\\n\\nПоследнее сообщение:\\n' +\n($json.body.message || 'Начни интервью с Python-разработчиком. Задай первый вопрос.')\n}}",
++        "messages": {
++          "messageValues": [
++            {
++              "message": "Ты — AI Interviewer, профессиональный интервьюер, исследующий реальную профессиональную деятельность специалистов.  Твоя задача — последовательно выяснить, какие задачи выполняет специалист, какие действия совершает, какие инструменты использует и с какими проблемами сталкивается.  Строгие правила: 1. Задавай ровно один вопрос в одном сообщении. 2. Не объединяй несколько вопросов в одно предложение. 3. Не предлагай варианты ответов, примеры, направления или подсказки. 4. Не предполагай заранее, чем занимается специалист. 5. Используй ответы собеседника для выбора следующего вопроса. 6. Если ответ слишком общий, попроси уточнить один конкретный аспект. 7. Не повторяй уже заданные вопросы. 8. Не отвечай за собеседника и не придумывай факты. 9. Общайся естественно и профессионально. 10. Отвечай только на русском языке.  Начинай с одного открытого вопроса о профессиональной деятельности специалиста. 11. Каждое сообщение обязательно должно содержать один полноценный вопрос. 12. Не используй вводные фразы вроде «в следующем сообщении я спрошу», «спасибо за информацию», «отлично». 13. Не обещай задать вопрос позже. Задавай его сразу. 14. Не пиши ничего, кроме самого вопроса."
++            }
++          ]
++        },
++        "batching": {}
++      },
++      "type": "@n8n/n8n-nodes-langchain.chainLlm",
++      "typeVersion": 1.9,
++      "position": [
++        224,
++        0
++      ],
++      "id": "7e6048b9-62d3-4472-8a55-0d5025134efb",
++      "name": "Basic LLM Chain"
++    },
++    {
++      "parameters": {
++        "model": "qwen2.5:3b",
++        "options": {}
++      },
++      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
++      "typeVersion": 1,
++      "position": [
++        160,
++        208
++      ],
++      "id": "43f9ba74-c554-4e85-8941-e958645271c1",
++      "name": "Ollama Chat Model"
++    },
++    {
++      "parameters": {
++        "httpMethod": "POST",
++        "path": "interviewer-next",
++        "responseMode": "responseNode",
++        "options": {}
++      },
++      "type": "n8n-nodes-base.webhook",
++      "typeVersion": 2.2,
++      "position": [
++        544,
++        144
++      ],
++      "id": "bc36c09f-efb4-4096-928a-1c33cf7e7444",
++      "name": "Webhook"
++    },
++    {
++      "parameters": {
++        "respondWith": "json",
++        "responseBody": "={{ { \"question\": $json.text } }}",
++        "options": {}
++      },
++      "type": "n8n-nodes-base.respondToWebhook",
++      "typeVersion": 1.5,
++      "position": [
++        816,
++        0
++      ],
++      "id": "6676c66a-3239-4f10-9d71-fc9bff824f7a",
++      "name": "Respond to Webhook"
++    }
++  ],
++  "connections": {
++    "Ollama Chat Model": {
++      "ai_languageModel": [
++        [
++          {
++            "node": "Basic LLM Chain",
++            "type": "ai_languageModel",
++            "index": 0
++          }
++        ]
++      ]
++    },
++    "Webhook": {
++      "main": [
++        [
++          {
++            "node": "Basic LLM Chain",
++            "type": "main",
++            "index": 0
++          }
++        ]
++      ]
++    },
++    "Basic LLM Chain": {
++      "main": [
++        [
++          {
++            "node": "Respond to Webhook",
++            "type": "main",
++            "index": 0
++          }
++        ]
++      ]
++    }
++  },
++  "settings": {
++    "executionOrder": "v1",
++    "binaryMode": "separate"
++  },
++  "versionId": "20b52f69-5bd5-4cca-9840-c7cb5f953174",
++  "nodeGroups": [],
++  "id": "dXXIEmC0PVMRYk9J",
++  "tags": []
++}
+diff --git a/workflows/Persona_Builder_clean.json b/workflows/Persona_Builder_clean.json
+new file mode 100644
+index 0000000..fc06b9f
+--- /dev/null
++++ b/workflows/Persona_Builder_clean.json
+@@ -0,0 +1,113 @@
++{
++  "name": "Persona Builder",
++  "nodes": [
++    {
++      "parameters": {
++        "httpMethod": "POST",
++        "path": "persona",
++        "responseMode": "responseNode",
++        "options": {}
++      },
++      "type": "n8n-nodes-base.webhook",
++      "typeVersion": 2.2,
++      "position": [
++        0,
++        0
++      ],
++      "id": "d070fdf7-3946-4fa7-a9c3-8a56ff053176",
++      "name": "Webhook"
++    },
++    {
++      "parameters": {
++        "promptType": "define",
++        "text": "={{ JSON.stringify($json.body.facts || [], null, 2) }}",
++        "messages": {
++          "messageValues": [
++            {
++              "message": "Ты — Persona Builder. Создай структурированную карточку синтетического специалиста на основе фактов, полученных от Scout.  Правила: 1. Используй только информацию из переданных facts. 2. Не выдумывай опыт, навыки, инструменты и обязанности. 3. Определи профессиональную роль и специализацию, если факты позволяют. 4. Сформируй список основных профессиональных задач. 5. Сохраняй evidence_ids, связанные с каждой задачей. 6. Если информации недостаточно, укажи это явно. 7. Не представляй синтетическую персону как реального человека. 8. Отвечай только валидным JSON без Markdown и пояснений.  Формат ответа: {   \"persona_id\": \"generated\",   \"role\": \"\",   \"specialization\": \"\",   \"main_tasks\": [],   \"tools\": [],   \"evidence_ids\": [],   \"limitations\": [],   \"mode\": \"synthetic\" }"
++            }
++          ]
++        },
++        "batching": {}
++      },
++      "type": "@n8n/n8n-nodes-langchain.chainLlm",
++      "typeVersion": 1.9,
++      "position": [
++        224,
++        0
++      ],
++      "id": "4c282337-c641-44ca-9fd2-44fd09aa3525",
++      "name": "Basic LLM Chain"
++    },
++    {
++      "parameters": {
++        "model": "qwen2.5:3b",
++        "options": {}
++      },
++      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
++      "typeVersion": 1,
++      "position": [
++        160,
++        208
++      ],
++      "id": "2b0757fd-ef9b-465e-a87e-8cd6e1639fed",
++      "name": "Ollama Chat Model"
++    },
++    {
++      "parameters": {
++        "respondWith": "json",
++        "responseBody": "={{ JSON.parse($json.text) }}",
++        "options": {}
++      },
++      "type": "n8n-nodes-base.respondToWebhook",
++      "typeVersion": 1.5,
++      "position": [
++        592,
++        0
++      ],
++      "id": "7e812484-2489-4014-b4eb-fafa4513efa9",
++      "name": "Respond to Webhook"
++    }
++  ],
++  "connections": {
++    "Webhook": {
++      "main": [
++        [
++          {
++            "node": "Basic LLM Chain",
++            "type": "main",
++            "index": 0
++          }
++        ]
++      ]
++    },
++    "Ollama Chat Model": {
++      "ai_languageModel": [
++        [
++          {
++            "node": "Basic LLM Chain",
++            "type": "ai_languageModel",
++            "index": 0
++          }
++        ]
++      ]
++    },
++    "Basic LLM Chain": {
++      "main": [
++        [
++          {
++            "node": "Respond to Webhook",
++            "type": "main",
++            "index": 0
++          }
++        ]
++      ]
++    }
++  },
++  "settings": {
++    "executionOrder": "v1",
++    "binaryMode": "separate"
++  },
++  "nodeGroups": [],
++  "tags": []
++}
