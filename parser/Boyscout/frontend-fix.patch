@@ -1,0 +1,219 @@
+diff --git a/frontend/app.py b/frontend/app.py
+index 6bdc8b9..8fb2d9c 100644
+--- a/frontend/app.py
++++ b/frontend/app.py
+@@ -1,5 +1,12 @@
++import uuid
++
++import requests
+ import streamlit as st
+
++from frontend.api import MODEUS_API_URL
++from frontend.database import create_interview, create_tables, get_latest_interview, load_messages
++
++
+ # Настройки страницы
+ st.set_page_config(
+     page_title="Исследование профессий",
+@@ -53,7 +60,7 @@ st.write(
+ # Поле для ввода профессии
+ profession = st.text_input(
+     "Введите название профессии",
+-    placeholder="Например: Разработчик ПО"
++    placeholder="Например, Python Developer"
+ )
+
+ # Дополнительное описание
+@@ -61,111 +68,57 @@ description = st.text_area(
+     "Дополнительное описание (необязательно)"
+ )
+
+-# Кнопка запуска исследования
++level = st.selectbox("Уровень", ("Junior", "Middle", "Senior"))
+ if st.button("Начать исследование"):
+-
+-    if st.button("Начать исследование"):
+-
+-        if not profession.strip():
+-            st.warning("Введите название профессии.")
+-
+-        else:
+-            st.success(
+-                f"Начинаем исследование профессии «{profession}»."
+-            )
+-
+-        with st.spinner("Scout собирает информацию..."):
+-
+-            try:
+-
+-                # Отправляем запрос Scout
+-                response = requests.post(
+-                    SCOUT_URL,
+-                    json={
+-                        "profession": profession.strip(),
+-                    },
+-                    timeout=30
+-                )
+-
+-                # Проверяем HTTP-ошибки
+-                response.raise_for_status()
+-
+-                # Получаем JSON
+-                scout_data = response.json()
+-
+-                st.success(
+-                    f"Scout завершил исследование профессии «{profession}»."
+-                )
+-
+-                # Предупреждение о тестовых данных
+-                if scout_data.get("data_mode") == "mock":
+-
+-                    st.info(
+-                        "Сейчас используются демонстрационные данные Scout."
+-                    )
+-
+-                # Показываем вакансии
+-                st.subheader("Найденные вакансии")
+-
+-                vacancies = scout_data.get("vacancies", [])
+-
+-                for vacancy in vacancies:
+-
+-                    with st.expander(
+-                        vacancy.get("name", "Без названия")
+-                    ):
+-
+-                        st.write(
+-                            "Компания:",
+-                            vacancy.get("company")
+-                        )
+-
+-                        st.write(
+-                            "Навыки:",
+-                            vacancy.get("skills", [])
+-                        )
+-
+-                        st.write(
+-                            "Требования:",
+-                            vacancy.get("requirements", [])
+-                        )
+-
+-                        st.write(
+-                            "Обязанности:",
+-                            vacancy.get("responsibilities", [])
+-                        )
+-
+-                # Показываем обсуждения
+-                st.subheader("Профессиональные обсуждения")
+-
+-                discussions = scout_data.get(
+-                    "forum_discussions", []
+-                )
+-
+-                for discussion in discussions:
+-
+-                    with st.expander(
+-                        discussion.get("title", "Обсуждение")
+-                    ):
+-
+-                        st.write(
+-                            discussion.get("text", "")
+-                        )
+-
+-                        st.write(
+-                            "Вопросы:",
+-                            discussion.get("questions", [])
+-                        )
+-
+-                # Полный JSON для разработчиков
+-                with st.expander("Посмотреть полный JSON Scout"):
+-
+-                    st.json(scout_data)
+-
+-            except requests.RequestException as error:
+-
+-                st.error(
+-                    "Не удалось подключиться к Scout."
+-                )
+-
+-                st.code(str(error))
+\ No newline at end of file
++    if not profession.strip():
++        st.warning("Введите название профессии.")
++        st.stop()
++    st.session_state.pop("last_query", None)
++    st.session_state["scout_query"] = {"profession": profession.strip(), "level": level}
++
++if "scout_query" in st.session_state:
++    query = st.session_state["scout_query"]
++    try:
++        if st.button("Проверить результат") or st.session_state.get("last_query") != query:
++            response = requests.post(f"{MODEUS_API_URL}/scout/search", json=query, timeout=30)
++            response.raise_for_status()
++            st.session_state["scout_data"] = response.json()
++            st.session_state["last_query"] = query
++        data = st.session_state["scout_data"]
++        st.subheader(f"{data['profession']} · {data['level']}")
++        if data.get("error"):
++            st.warning(data["error"])
++        if data.get("refresh_status") == "running":
++            st.info("Идёт обновление. Нажмите «Проверить результат» через некоторое время.")
++        if data.get("data_mode") == "cached":
++            st.caption("Показаны данные последнего успешного сбора.")
++        st.subheader("Найденные вакансии")
++        for vacancy in data.get("vacancies", []):
++            with st.expander(vacancy.get("name") or "Без названия"):
++                st.text("Компания — " + (vacancy.get("company") or "не указана"))
++                st.text("Навыки — " + (", ".join(vacancy.get("skills") or []) or "не указаны"))
++                if vacancy.get("requirements"):
++                    st.caption("Требования")
++                    st.json(vacancy["requirements"])
++                st.text("Обязанности — " + (vacancy.get("responsibilities") or "не указаны"))
++                if vacancy.get("url"):
++                    st.write(vacancy["url"])
++        st.subheader("Профессиональные обсуждения")
++        for discussion in data.get("forum_discussions", []):
++            with st.expander(discussion.get("title") or "Обсуждение"):
++                st.text(discussion.get("text") or "")
++                if discussion.get("url"):
++                    st.write(discussion["url"])
++                if discussion.get("partial"):
++                    st.caption("Данные об ответах неполные.")
++                elif discussion.get("answers_status") == "no_answers":
++                    st.caption("Нет опубликованных ответов.")
++                for answer in discussion.get("answers") or []:
++                    st.caption("Ранее сохранённый ответ" if answer.get("cached") else "Ответ")
++                    st.text(answer.get("text", ""))
++                    if answer.get("url"):
++                        st.write(answer["url"])
++        with st.expander("Посмотреть полный JSON Scout"):
++            st.json(data)
++    except requests.RequestException as exc:
++        st.error(f"Запрос к Scout завершился ошибкой. {exc}")
+diff --git a/frontend/http_test.py b/frontend/http_test.py
+index ef6e0bc..260f17f 100644
+--- a/frontend/http_test.py
++++ b/frontend/http_test.py
+@@ -1,12 +1,10 @@
+-from api import send_request
+-
+-result = send_request(
+-    "Python-разработчик",
+-    "Разработка серверных приложений"
+-)
+-
+-if result:
+-    print("Ответ сервера:")
+-    print(result["json"])
++if __package__:
++    from .api import send_request
+ else:
+-    print("Не удалось получить ответ")
+\ No newline at end of file
++    from api import send_request
++
++if __name__ == "__main__":
++    result = send_request("Python-разработчик", "Junior")
++    if result is None:
++        raise SystemExit("Не удалось получить ответ")
++    print("Ответ сервера", result)

@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+data/raw/
+data/snapshots/
+data/smart_update_status.json
+data/partial_trudvsem_*.json
+data/hh*.json
+data/checkpoints/collection_state.json
+data/checkpoints/vacancies_progress.jsonl
+data/trudvsem_*.json
+data/forums_habr_*.json
+ModeusAristo_SCOUT.zip
+hh*.json
+hh*.csv
+data/hh*.csv
