@@ -1,0 +1,2730 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>ModeusAristo · Карта деятельности</title><style>:root {
+  --ink: #243154;
+  --muted: #617299;
+  --primary: #535ccc;
+  --tint: #eff1ff;
+  --line: #dce2f4;
+  --shadow: 0 3px 12px #24377109, 0 1px 3px #24377108;
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  font:
+    14px/1.48 'Segoe UI',
+    Arial,
+    sans-serif;
+  overflow: hidden;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 9px;
+  font-weight: 550;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 13px;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+button:hover,
+button.active,
+.secondary {
+  color: var(--primary);
+  background: var(--tint);
+}
+button:disabled {
+  opacity: 0.52;
+  cursor: wait;
+}
+.primary {
+  color: white;
+  background: var(--primary);
+}
+.primary:hover {
+  color: white;
+  background: #424bba;
+}
+:focus-visible {
+  outline: 3px solid #939afb;
+  outline-offset: 2px;
+}
+svg {
+  display: block;
+  flex: none;
+}
+a {
+  color: var(--primary);
+}
+header,
+.brand,
+nav,
+.tools,
+.top,
+.bar,
+.zoom,
+.legend,
+.line,
+.row,
+#trail,
+#subtitle,
+.find,
+.type {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  height: 74px;
+  padding: 0 26px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  background: white;
+  z-index: 3;
+}
+.brand {
+  font-size: 21px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+}
+.brand b {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  background: var(--tint);
+  border: 1px solid #d5dbff;
+  color: var(--primary);
+  border-radius: 11px;
+  font-size: 20px;
+}
+nav {
+  margin-left: 24px;
+  padding-left: 23px;
+  border-left: 1px solid var(--line);
+  gap: 4px;
+  color: #516183;
+}
+.tools {
+  margin-left: auto;
+  gap: 5px;
+}
+.tools .primary {
+  margin-left: 6px;
+}
+main {
+  display: flex;
+  height: calc(100dvh - 74px);
+}
+#canvas {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  background:
+    radial-gradient(#d5dff7 0.95px, transparent 1.1px) 5px 7px/19px 19px,
+    #f6f8ff;
+  overflow: hidden;
+}
+.top,
+.bottom {
+  position: absolute;
+  z-index: 2;
+  left: 3%;
+  right: 3%;
+  pointer-events: none;
+}
+.top > *,
+.bottom > * {
+  pointer-events: auto;
+}
+.top {
+  top: 26px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.top > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: clamp(22px, 2vw, 30px);
+  letter-spacing: -0.75px;
+  line-height: 1.28;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.35px;
+  line-height: 1.32;
+}
+h3 {
+  font-size: 15px;
+  line-height: 1.4;
+}
+#subtitle {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.chip,
+.tag {
+  font-size: 12px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--tint);
+  color: var(--primary);
+  font-weight: 550;
+}
+#subtitle button {
+  background: #e8ebfe;
+}
+@media (max-width: 1000px) {
+  #scope .chip {
+    font-size: 11px;
+    padding: 3px 4px;
+  }
+}
+.find,
+.zoom,
+#trail,
+.help,
+#panel {
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: 11px;
+}
+.find {
+  position: relative;
+  color: var(--muted);
+  padding: 0 12px;
+  gap: 8px;
+  height: 40px;
+  margin-top: 4px;
+}
+.find input {
+  width: 128px;
+  border: 0;
+  padding: 0;
+  outline: none;
+}
+.find:focus-within {
+  border-color: var(--primary);
+}
+kbd {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 0 6px;
+}
+#matches {
+  position: absolute;
+  right: 0;
+  top: 44px;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  width: min(360px, 85vw);
+  max-height: 47vh;
+  overflow: auto;
+  padding: 6px;
+  box-shadow: 0 12px 30px #23315915;
+}
+#matches button,
+.item {
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  overflow-wrap: anywhere;
+}
+#matches button {
+  display: block;
+}
+#matches small,
+.item small {
+  display: block;
+}
+#viewport {
+  clip-path: inset(104px 0 124px);
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+#scene {
+  position: absolute;
+  transform-origin: 0 0;
+}
+#edges {
+  position: absolute;
+  overflow: visible;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+#edges path {
+  stroke: #aab8df;
+  stroke-width: 1.9;
+  fill: none;
+}
+#edges .lit {
+  stroke: var(--primary);
+  stroke-width: 3;
+}
+.column {
+  position: absolute;
+  font-size: 12px;
+  font-weight: 650;
+  color: #677ca7;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.node {
+  position: absolute;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  text-align: left;
+  width: 100%;
+  height: 100%;
+  border: 1.35px solid #cdd8f4;
+  border-radius: 12px;
+  background: white;
+  box-shadow: var(--shadow);
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.card:hover {
+  background: #fafbff;
+  border-color: #9099eb;
+  color: var(--ink);
+}
+.root .card {
+  background: #f1f3ff;
+  border-color: #b9c3f5;
+}
+.selected .card {
+  background: #eef0ff;
+  border: 2px solid #737df0;
+  box-shadow:
+    0 0 0 4px #747bff12,
+    0 5px 16px #535ccc10;
+  padding: 9px 13px;
+}
+.type {
+  font-size: 13px;
+  color: #62749b;
+  gap: 6px;
+  line-height: 1.2;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.selected .type,
+.root .type {
+  color: var(--primary);
+}
+.type small {
+  max-width: 48%;
+  font-size: inherit;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.name {
+  font-size: 16px;
+  line-height: 1.23;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  letter-spacing: -0.16px;
+}
+.port {
+  position: absolute;
+  background: white;
+  border: 2px solid #9faedd;
+  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  left: -5px;
+}
+.selected .port,
+.path .port {
+  border-color: var(--primary);
+}
+.out {
+  left: auto;
+  right: -5px;
+}
+.fold {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  color: #7181ad;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  line-height: 1;
+}
+.fold:hover,
+.fold.closed {
+  background: #e4e9ff;
+  color: var(--primary);
+}
+.dot,
+.legend span:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  background: #8993ee;
+  display: inline-block;
+  margin-left: auto;
+  flex: none;
+}
+.dot.warn,
+.legend span:nth-child(2):before {
+  background: #e3a442;
+}
+.dot.ok {
+  background: #389b80;
+}
+.bottom {
+  bottom: 20px;
+}
+#trail {
+  width: fit-content;
+  max-width: 100%;
+  padding: 7px 10px;
+  margin-bottom: 16px;
+  gap: 2px;
+  white-space: nowrap;
+  color: #8998bb;
+}
+#trail button {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+  color: #51648d;
+  font-size: 13px;
+  padding: 5px 8px;
+}
+#trail button:last-child {
+  color: var(--primary);
+  background: var(--tint);
+  flex-shrink: 0;
+  max-width: 32%;
+}
+.bar {
+  gap: 18px;
+  pointer-events: none;
+}
+.bar > * {
+  pointer-events: auto;
+}
+.zoom {
+  padding: 3px;
+  gap: 0;
+}
+.zoom button,
+.help,
+#panel {
+  padding: 0;
+  width: 36px;
+  height: 34px;
+  color: #53658c;
+  font-size: 19px;
+}
+#percent {
+  font-size: 13px;
+  width: 50px;
+}
+.zoom [data-do='overview'] {
+  border-left: 1px solid var(--line);
+  border-radius: 0 7px 7px 0;
+}
+.help {
+  margin-left: auto;
+  font-size: 16px;
+}
+.legend {
+  color: #607299;
+  font-size: 12px;
+  gap: 15px;
+}
+.legend span:before {
+  margin-right: 6px;
+}
+#panel,
+body.hide aside {
+  display: none;
+}
+body.hide #panel {
+  display: flex;
+}
+aside {
+  width: clamp(350px, 29vw, 454px);
+  border-left: 1px solid var(--line);
+  background: white;
+  display: flex;
+  flex-direction: column;
+  z-index: 4;
+}
+.line {
+  justify-content: space-between;
+  padding: 18px 23px;
+  color: #57698f;
+}
+.snippet {
+  max-height: 200px;
+  overflow: auto;
+  white-space: pre-wrap;
+  user-select: text;
+}
+.line button {
+  font-size: 23px;
+  padding: 0;
+  line-height: 1;
+  width: 30px;
+  height: 30px;
+  color: var(--muted);
+}
+#info,
+#body {
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 0 24px 24px;
+  overflow-wrap: anywhere;
+}
+.row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.between {
+  justify-content: space-between;
+}
+#info h2 {
+  margin: 9px 0 12px;
+  font-size: 22px;
+}
+#info p,
+#body p {
+  margin: 6px 0 10px;
+  white-space: pre-line;
+}
+#info section {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid #e6eaf7;
+}
+#info h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#info h3 svg {
+  color: var(--primary);
+}
+small,
+.muted,
+label {
+  font-size: 13px;
+  color: var(--muted);
+}
+.sub {
+  font-size: 12px;
+  font-weight: 600;
+  color: #68789d;
+  display: block;
+  margin: 11px 0 4px;
+}
+.box,
+details,
+.item {
+  display: block;
+  background: #f7f9ff;
+  border: 1px solid #e1e6f8;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-top: 10px;
+}
+.box .sub:first-child {
+  margin-top: 0;
+}
+.box p:last-child,
+details p:last-child {
+  margin-bottom: 0;
+}
+.box p,
+details p {
+  font-size: 13px;
+}
+details {
+  background: white;
+  padding: 11px 13px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 550;
+}
+summary::marker {
+  color: #929fcc;
+}
+details[open] summary {
+  margin-bottom: 9px;
+}
+blockquote {
+  border-left: 3px solid #b5bcfa;
+  margin: 9px 0 6px;
+  padding: 1px 0 1px 12px;
+  white-space: pre-line;
+}
+.warn {
+  color: #995d0c;
+  background: #fff3dc;
+}
+.ok {
+  color: #19735e;
+  background: #e4f7ef;
+}
+.minor {
+  padding: 5px 8px;
+  color: var(--primary);
+  font-size: 13px;
+}
+.zun {
+  border-color: #dbe2f9;
+}
+.zun summary span {
+  margin-right: 7px;
+}
+.zun summary {
+  font-size: 13px;
+  line-height: 1.65;
+}
+.zun summary .tag {
+  display: inline-block;
+}
+.zun summary b {
+  display: block;
+  font-weight: 500;
+  line-height: 1.45;
+  margin-top: 7px;
+}
+.ability {
+  background: #e4f6f2;
+  color: #227967;
+}
+.skill {
+  background: #f6eeff;
+  color: #8655b4;
+}
+dialog {
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 22px 110px #1d285d30;
+  width: min(620px, 96vw);
+  padding: 0;
+  max-height: 90dvh;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog::backdrop {
+  background: #26345b46;
+  backdrop-filter: blur(3px);
+}
+dialog h2 {
+  color: var(--ink);
+}
+#body label {
+  display: block;
+  font-weight: 550;
+  margin-bottom: 12px;
+  flex: 1;
+}
+#body input,
+#body select,
+#body textarea {
+  display: block;
+  width: 100%;
+  border: 1px solid #ced8f0;
+  border-radius: 8px;
+  padding: 10px;
+  background: white;
+  color: var(--ink);
+  margin-top: 5px;
+  font-weight: 400;
+  font-size: 14px;
+}
+#body textarea {
+  min-height: 77px;
+  resize: vertical;
+}
+#body .row {
+  margin-top: 12px;
+}
+#body h3 {
+  margin: 14px 0 7px;
+}
+#body .item {
+  padding: 13px;
+}
+#body .item:hover {
+  background: var(--tint);
+}
+#toast {
+  pointer-events: none;
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 92vw;
+  font-size: 14px;
+  background: #26365b;
+  color: white;
+  box-shadow: var(--shadow);
+  padding: 13px 22px;
+  border-radius: 10px;
+  z-index: 10;
+  overflow-wrap: anywhere;
+}
+body.drop #canvas:after {
+  content: 'Открыть файл карты';
+  position: absolute;
+  inset: 15px;
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+  font-size: 22px;
+  font-weight: 600;
+  background: #eff2ffed;
+  border: 2px dashed;
+  border-radius: 12px;
+  z-index: 6;
+}
+@media (max-height: 760px) {
+  #viewport {
+    clip-path: inset(81px 0 98px);
+  }
+  .top {
+    top: 14px;
+  }
+  .bottom {
+    bottom: 10px;
+  }
+  #trail {
+    margin-bottom: 8px;
+    padding: 4px;
+  }
+  .line {
+    padding: 11px 19px;
+  }
+  #info {
+    padding: 0 19px 16px;
+  }
+  #info section {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+}
+@media (max-width: 1130px) {
+  .tools span,
+  .legend {
+    display: none;
+  }
+  nav {
+    margin-left: 8px;
+    padding-left: 12px;
+  }
+  header {
+    padding: 0 15px;
+  }
+  .find input {
+    width: 92px;
+  }
+  kbd {
+    display: none;
+  }
+}
+@media (max-width: 920px) {
+  aside {
+    position: absolute;
+    right: 0;
+    top: 74px;
+    bottom: 0;
+    box-shadow: -10px 0 50px #26345b1a;
+    width: min(410px, 95vw);
+  }
+  body.hide #panel {
+    display: flex;
+  }
+  .find {
+    height: 35px;
+    margin: 0;
+  }
+  nav {
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+  .tools button,
+  nav button {
+    padding: 9px;
+  }
+}
+@media (max-width: 710px) {
+  #viewport {
+    clip-path: inset(127px 0 116px);
+  }
+  .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  nav .active {
+    display: none;
+  }
+  header {
+    gap: 4px;
+    height: 60px;
+    padding: 0 10px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .tools .primary {
+    margin-left: 0;
+  }
+  main {
+    height: calc(100dvh - 60px);
+  }
+  aside {
+    top: 60px;
+  }
+  .top {
+    top: 18px;
+    gap: 6px;
+  }
+  h1 {
+    font-size: 20px;
+  }
+  .find {
+    position: absolute;
+    right: 0;
+    top: 68px;
+  }
+  .find input {
+    width: 90px;
+  }
+  #matches {
+    max-height: 42vh;
+  }
+  #subtitle {
+    font-size: 12px;
+  }
+  .bottom {
+    bottom: 12px;
+  }
+  #trail {
+    margin-bottom: 10px;
+  }
+  #trail button {
+    padding: 5px;
+  }
+  .legend {
+    display: none;
+  }
+  .brand b {
+    width: 32px;
+    height: 32px;
+  }
+  #info h2 {
+    font-size: 20px;
+  }
+  .line {
+    padding: 12px 16px;
+  }
+  #info,
+  #body {
+    padding: 0 16px 16px;
+  }
+  .top > div:first-child {
+    max-width: 85%;
+  }
+}
+
+
+#workspace{height:calc(100dvh - 74px);overflow:auto;background:#f6f8ff}
+.page{max-width:1280px;margin:auto;padding:32px 4% 80px}
+.pageHead,.filters,.metrics,.split{display:flex;align-items:center;gap:18px;margin-bottom:20px;justify-content:space-between}
+.pageHead small{font-weight:600;letter-spacing:1px;color:var(--primary)}
+.pageHead h1{margin-top:5px}
+.surface{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);overflow-wrap:anywhere;min-width:0}
+.filters{align-items:flex-end;flex-wrap:wrap}
+.filters label,.metrics .surface{flex:1}
+#workspace select,#workspace input,#workspace textarea{font:inherit;background:white;border:1px solid #d6ddf3;border-radius:9px;padding:10px 12px;color:var(--ink);max-width:100%}
+#workspace label{display:block;font-weight:550;margin-top:8px}
+#workspace label>* ,#filter{width:100%;margin-top:6px;display:block;font-size:14px;font-weight:400}
+#workspace textarea{min-height:84px;resize:vertical}
+#workspace p{margin:10px 0;color:#526486;white-space:pre-line}
+#workspace .row{margin:12px 0}
+#workspace pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+#records,#detail{max-height:56vh;overflow:auto;scrollbar-width:thin}
+#records .active{border-color:var(--primary);background:var(--tint)}
+#records small{display:block;margin-bottom:5px}
+#problem{position:sticky;top:8px;z-index:5;margin-bottom:12px}
+#progress:not(:empty){padding:12px;margin-bottom:15px;background:#e9edff;border-radius:10px}
+.metrics b{font-size:26px;margin-left:auto}
+.metrics .surface{display:flex;align-items:center;gap:8px;padding:15px 20px}
+.metrics span{color:var(--muted)}
+.split{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,3fr);align-items:start}
+.plusNode{margin-top:4px;background:white;border:1px solid var(--line)}
+@media(max-width:930px){.split{display:block}.surface{margin-bottom:10px}.metrics,.pageHead{flex-wrap:wrap;gap:6px}.metrics .surface{min-width:130px;padding:8px}.metrics b{font-size:18px}.metrics span{font-size:12px}nav button.active{display:flex}.page{padding:18px 12px 65px}}
+@media(max-width:710px){nav button svg,header .brand{display:none}header{flex-wrap:wrap;height:auto;min-height:60px}nav button{font-size:12px;padding:8px 5px}nav{gap:0}#workspace{height:calc(100dvh - 60px)}.tools button{padding:7px}.plusNode{font-size:12px;padding:7px}.filters label{flex-basis:100%}}
+
+
+button[aria-busy=true]{background:var(--tint);opacity:.7}
+</style>
+</head><body>
+<header>
+ <div class="brand"><b>M</b>ModeusAristo</div>
+ <nav>
+ <button data-do="research"><i data-icon="layers"></i>Парсер</button>
+ <button data-do="agents"><i data-icon="chat"></i>Агенты</button>
+ <button data-do="map"><i data-icon="branch"></i>Карта</button>
+ </nav>
+ <div class="tools">
+ <button data-do="open" title="Открыть карту"><i data-icon="folder"></i><span>Открыть</span></button>
+ <button data-do="export" title="Экспорт"><i data-icon="down"></i><span>Экспорт</span></button>
+ <button data-do="save" class="primary" title="Сохранить карту"><i data-icon="save"></i><span>Сохранить</span></button>
+ </div>
+</header>
+<div id="workspace" hidden><div class="page"><div id="problem" role="alert" hidden class="box warn"></div><div id="content"></div></div></div>
+<main>
+ <section id="canvas" aria-label="Редактор карты">
+  <div class="top">
+   <div><h1 id="title"></h1><div id="subtitle"></div></div>
+   <button class="secondary plusNode" data-do="addNode" title="Добавить узел">＋ Узел</button><div class="find"><i data-icon="search"></i><input id="search" aria-label="Поиск по карте" placeholder="Найти узел" autocomplete="off"><kbd>/</kbd><div id="matches" hidden></div></div>
+   <button id="panel" title="Открыть инспектор" data-do="panel"><i data-icon="panel"></i></button>
+  </div>
+  <div id="viewport" tabindex="0" aria-label="Холст. Стрелки перемещают карту, плюс и минус меняют масштаб.">
+    <div id="scene"><svg id="edges" aria-hidden="true"></svg><div id="nodes"></div></div>
+  </div>
+  <div class="bottom">
+   <div id="trail"></div>
+   <div class="bar">
+    <div class="zoom">
+     <button data-do="minus" title="Уменьшить">−</button><button data-do="reset" id="percent" title="Масштаб 100%"></button>
+     <button data-do="plus" title="Увеличить">+</button><button data-do="overview" title="Вся карта"><i data-icon="fit"></i></button>
+     <button data-do="center" title="К выбранному"><i data-icon="target"></i></button>
+    </div>
+    <div class="legend"><span>На проверке</span><span>Нужны источники</span></div>
+    <button class="help" data-do="help" title="Как пользоваться картой">?</button>
+   </div>
+  </div>
+ </section>
+ <aside><div class="line"><strong>Инспектор узла</strong><button data-do="panel" title="Закрыть инспектор">×</button></div><div id="info"></div></aside>
+</main>
+<dialog id="dialog"><div class="line"><h2 id="heading"></h2><button data-do="close" title="Закрыть">×</button></div><div id="body"></div></dialog>
+<input hidden id="file" type="file" accept=".json,application/json">
+<div id="toast" role="status" hidden></div>
+<script id="demo" type="application/json">{
+  "example_only": true,
+  "research_id": "python-lab",
+  "snapshot_id": "example-snapshot",
+  "sources": [
+    {
+      "id": "EXAMPLE-S1",
+      "type": "synthetic",
+      "quote": "Проверяет соответствие HTTP-ответов согласованному контракту.",
+      "url": null,
+      "title": "Описание работы разработчика"
+    },
+    {
+      "id": "EXAMPLE-S2",
+      "title": "Требования к тестированию",
+      "type": "synthetic",
+      "quote": "Тестирование API"
+    },
+    {
+      "id": "EXAMPLE-S3",
+      "title": "Регламент диагностики",
+      "type": "synthetic",
+      "quote": "Найти по идентификатору запроса ошибку в логах.",
+      "status": "unavailable"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "P1",
+      "kind": "profession",
+      "title": "Python-разработчик",
+      "parent_id": null
+    },
+    {
+      "id": "F1",
+      "kind": "function",
+      "title": "Разрабатывать сервисы",
+      "parent_id": "P1"
+    },
+    {
+      "id": "T1",
+      "kind": "task",
+      "title": "Реализовать создание заказа в API",
+      "parent_id": "F1",
+      "context": "Клиент отправляет POST /orders с составом корзины.",
+      "expected_result": "Создан заказ. Код ответа и состав полей соответствуют спецификации OpenAPI."
+    },
+    {
+      "id": "A1",
+      "kind": "action",
+      "title": "Сверить фактический ответ API с контрактом",
+      "parent_id": "T1",
+      "evidence_source_ids": [
+        "EXAMPLE-S1"
+      ],
+      "review_status": "needs_review",
+      "evidence_message_ids": [
+        "M2"
+      ],
+      "expert": {
+        "verdict": "Подтверждено в примере",
+        "reason": "В ответе специалиста указаны те же критерии, что и в описании работы."
+      },
+      "tool": "OpenAPI"
+    },
+    {
+      "id": "A2",
+      "kind": "action",
+      "parent_id": "T1",
+      "title": "Проверить обязательные поля запроса",
+      "review_status": "needs_evidence"
+    },
+    {
+      "id": "F2",
+      "kind": "function",
+      "parent_id": "P1",
+      "title": "Контролировать качество"
+    },
+    {
+      "id": "T2",
+      "kind": "task",
+      "parent_id": "F2",
+      "title": "Проверить работу сервиса",
+      "context": "Перед выпуском новой версии.",
+      "result": "Выявлены отклонения от ожидаемого поведения."
+    },
+    {
+      "id": "A3",
+      "kind": "action",
+      "parent_id": "T2",
+      "title": "Проверять API с pytest",
+      "evidence_source_ids": [
+        "EXAMPLE-S2"
+      ],
+      "expert": {
+        "verdict": "Частично подтверждено",
+        "reason": "Указано тестирование API. Выбор pytest источник не подтверждает."
+      },
+      "review_status": "needs_review"
+    },
+    {
+      "id": "T3",
+      "kind": "task",
+      "parent_id": "F2",
+      "title": "Разобрать сбой при заказе"
+    },
+    {
+      "id": "A4",
+      "kind": "action",
+      "parent_id": "T3",
+      "title": "Найти ошибку в логах",
+      "evidence_source_ids": [
+        "EXAMPLE-S3"
+      ]
+    },
+    {
+      "id": "A5",
+      "kind": "action",
+      "parent_id": "T3",
+      "title": "Воспроизвести сбой на стенде"
+    }
+  ],
+  "zun_items": [
+    {
+      "id": "Z1",
+      "kind": "knowledge",
+      "description": "Объясняет назначение HTTP-статусов, обязательных полей и схемы OpenAPI.",
+      "assessment": "По спецификации объясняет, где задан статус и какие поля обязательны."
+    },
+    {
+      "id": "Z2",
+      "kind": "ability",
+      "description": "Сопоставляет фактический статус и тело ответа со спецификацией и описывает расхождение.",
+      "assessment": "На контрольном ответе находит и объясняет неверный статус либо отсутствующее поле."
+    },
+    {
+      "id": "Z3",
+      "kind": "skill",
+      "description": "Самостоятельно и устойчиво проводит проверку разных запросов по контракту.",
+      "assessment": "Выполняет проверку на нескольких отличающихся ответах, фиксируя расхождения и их основания."
+    }
+  ],
+  "action_zun_links": [
+    {
+      "id": "AZ1",
+      "action_id": "A1",
+      "zun_id": "Z1",
+      "rationale": "Чтобы понять, какие поля и статусы ожидает система, нужно уметь прочитать спецификацию.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    },
+    {
+      "id": "AZ2",
+      "action_id": "A1",
+      "zun_id": "Z2",
+      "rationale": "Сопоставление фактического и ожидаемого ответа — наблюдаемая часть действия.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    },
+    {
+      "id": "AZ3",
+      "action_id": "A1",
+      "zun_id": "Z3",
+      "rationale": "Повторяемость на разных запросах проверяет устойчивое выполнение того же действия.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    },
+    {
+      "id": "AZ4",
+      "action_id": "A3",
+      "zun_id": "Z1",
+      "rationale": "Для теста нужны ожидаемые статусы и поля ответа.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    },
+    {
+      "id": "AZ5",
+      "action_id": "A3",
+      "zun_id": "Z2",
+      "rationale": "Проверки в тесте сравнивают ответ с контрактом.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    },
+    {
+      "id": "AZ6",
+      "action_id": "A3",
+      "zun_id": "Z3",
+      "rationale": "Сценарии нужно повторять на разных входных данных.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    }
+  ],
+  "interview": {
+    "mode": "synthetic",
+    "example_only": true,
+    "messages": [
+      {
+        "id": "M1",
+        "speaker": "interviewer",
+        "text": "Как проверяете ответ API перед релизом?"
+      },
+      {
+        "id": "M2",
+        "speaker": "persona",
+        "text": "Сверяю HTTP-статус и обязательные поля ответа со спецификацией. Расхождение фиксирую в результате проверки.",
+        "source_ids": [
+          "EXAMPLE-S1"
+        ]
+      }
+    ]
+  },
+  "version": 1
+}
+</script>
+<script>"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (value) =>
+  String(value ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
+const arr = (x) => (Array.isArray(x) ? x : []);
+const paths = {
+  branch: 'M4 5h6v5H4z M14 14h6v5h-6z M7 10v6h7 M10 7h8v4',
+  layers: 'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',
+  folder: 'M3 19V5h7l2 3h9v3 M3 19l3-8h16l-3 8z',
+  down: 'M12 3v12m-5-5 5 5 5-5 M4 15v5h16v-5',
+  save: 'M4 3h12l4 4v14H4z M8 3v6h8V3 M8 21v-8h8v8',
+  search: 'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0 M16 16l5 5',
+  panel: 'M3 4h18v16H3z M14 4v16',
+  fit: 'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6',
+  target: 'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M12 1v5m0 12v5M1 12h5m12 0h5 M11 12h2',
+  book: 'M12 6q-4-3-10-2v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15',
+  source: 'M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7 M9 16h5',
+  chat: 'M3 4h18v13H9l-6 4z M7 9h10 M7 13h6',
+};
+const icon = (k) =>
+  `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[k]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach((i) => (i.outerHTML = icon(i.dataset.icon)));
+const kinds = ['profession', 'function', 'task', 'action'],
+  labels = ['Профессия', 'Функция', 'Задача', 'Действие'];
+const columns = ['Профессия', 'Функции', 'Задачи', 'Действия'];
+const small = matchMedia('(max-width:920px)');
+const demo = () => JSON.parse($('demo').textContent);
+const offline = location.protocol === 'file:';
+const stage = $('viewport'),
+  scene = $('scene');
+let dirty = false;
+let data, nodes, root, chosen, view, key, visible, activeMapId, toastTimer, drag;
+const btn = (action, text, id = '', cls = 'secondary') =>
+  `<button type="button" class="${cls}" data-do="${action}" data-id="${esc(id)}">${esc(text)}</button>`;
+function toast(message) {
+  clearTimeout(toastTimer);
+  $('toast').hidden = false;
+  $('toast').textContent = message;
+  toastTimer = setTimeout(() => ($('toast').hidden = true), 5000);
+}
+function modal(title, html) {
+  $('heading').textContent = title;
+  $('body').innerHTML = html + '<div role="alert" id="error" hidden class="box warn"></div>';
+  if (!$('dialog').open) $('dialog').showModal();
+  $('body').scrollTop = 0;
+}
+function fail(error) {
+  const el = $('error');
+  if ($('dialog').open && el) {
+    el.hidden = false;
+    el.textContent = error.message;
+    el.scrollIntoView({ block: 'nearest' });
+  } else if(!$("workspace").hidden){
+    $("problem").textContent=error.message;
+    $("problem").hidden=false;
+  } else toast(error.message);
+}
+function readLocal(k) {
+  try {
+    return JSON.parse(localStorage.getItem(k));
+  } catch {
+    return null;
+  }
+}
+function remember() {
+  if (!view) return;
+  view.selected = chosen.id;
+  try {
+    localStorage.setItem(key, JSON.stringify(view));
+  } catch {}
+}
+function normalize(input) {
+  const m = input?.map ?? input;
+  if (!Array.isArray(m?.nodes) || !m.nodes.length)
+    throw Error('Карта пуста. Нужен JSON с непустым массивом nodes.');
+  if (m.nodes.length > 5000) throw Error('Карта больше 5000 узлов. Загрузите отдельную ветвь.');
+  const map = { ...m };
+  for (const k of ['research_id', 'snapshot_id', 'version']) {
+    if (input[k] != null && m[k] != null && m[k] !== input[k]) throw Error('В пакете не совпадает ' + k);
+    map[k] ??= input[k];
+  }
+  for (const k of ['interview', 'sources', 'zun_items', 'action_zun_links', 'transcript'])
+    map[k] ??= input[k];
+  const index = new Map();
+  if (m.nodes.some((n) => n?.parent_id != null && typeof n.parent_id !== 'string'))
+    throw Error('Неверный ID родителя.');
+  for (const n of m.nodes) {
+    if (!n || typeof n.id !== 'string' || !n.id.trim() || index.has(n.id))
+      throw Error('Пустой или повторяющийся ID узла: ' + n?.id);
+    const depth = kinds.indexOf(n.kind);
+    if (depth < 0 || typeof n.title !== 'string' || !n.title.trim())
+      throw Error('Проверьте тип и название узла ' + n.id);
+    index.set(n.id, { ...n, depth, children: [] });
+  }
+  const roots = [];
+  for (const n of index.values()) {
+    if (!n.depth && n.parent_id == null) {
+      roots.push(n);
+      continue;
+    }
+    const p = index.get(n.parent_id);
+    if (!p || p.depth !== n.depth - 1)
+      throw Error(`Узел ${n.id}: отсутствует или неверно указан родитель ${n.parent_id}.`);
+    p.children.push(n);
+  }
+  if (roots.length !== 1) throw Error('У карты должна быть одна профессия.');
+  if (map.profession && typeof map.profession === 'string' && map.profession.trim() !== roots[0].title.trim())
+    throw Error('Название профессии не совпадает с корнем карты.');
+  map.profession = roots[0].title;
+  map.version ??= 1;
+  if (!Number.isSafeInteger(map.version) || map.version < 1) throw Error('Некорректная версия карты.');
+  for (const k of ['zun_items', 'action_zun_links', 'sources', 'transcript']) {
+    if (map[k] != null && (!Array.isArray(map[k]) || map[k].some((x) => !x || typeof x !== 'object')))
+      throw Error('Проверьте массив ' + k);
+  }
+  if (
+    map.interview?.messages != null &&
+    (!Array.isArray(map.interview.messages) ||
+      map.interview.messages.some((x) => !x || typeof x !== 'object'))
+  )
+    throw Error('Проверьте реплики интервью.');
+  for (const [name, items] of [
+    ['ЗУН', map.zun_items],
+    ['связи', map.action_zun_links],
+    ['источника', map.sources],
+    ['реплики', map.interview?.messages ?? map.transcript],
+  ]) {
+    const ids = new Set();
+    for (const item of arr(items)) {
+      const id = name === 'источника' ? (item.source_id ?? item.id) : item.id;
+      if (!id || ids.has(id)) throw Error('Пустой или повторяющийся ID ' + name + ': ' + id);
+      ids.add(id);
+    }
+  }
+  return { map, index, top: roots[0] };
+}
+const ancestors = (n) => (n ? [...ancestors(nodes.get(n.parent_id)), n] : []);
+const links = (id) => arr(data.action_zun_links).filter((l) => l.action_id === id);
+const sourceIds = (n) => [
+  ...new Set([...arr(n.evidence_source_ids), ...arr(n.evidence?.evidence_source_ids)]),
+];
+const messageIds = (n) => [
+  ...new Set([...arr(n.evidence_message_ids), ...arr(n.evidence?.evidence_message_ids)]),
+];
+const isExample = () =>
+  data.example_only ||
+  data.data_mode === 'mock' ||
+  data.nodes.some((n) => n.is_mock) ||
+  data.interview?.example_only;
+function load(input, mapId = null) {
+  const { map, index, top } = normalize(input);
+  screenPage("map");
+  const same = data?.research_id && data.research_id === map.research_id && data.snapshot_id===map.snapshot_id;
+  const previous = same
+    ? ancestors(chosen)
+        .reverse()
+        .find((n) => index.has(n.id))
+    : null;
+  remember();
+  dirty = false;
+  data = map;
+  nodes = index;
+  root = top;
+  activeMapId = mapId;
+  key = 'modeus:layout3:' + JSON.stringify([map.research_id || root.title, map.snapshot_id, map.version]);
+  const saved = readLocal(key);
+  view = saved || { z: 1, x: 0, y: 0, folded: [], offsets: [], expanded: [] };
+  const all = [...nodes.values()];
+  chosen =
+    nodes.get(view.selected) ||
+    nodes.get(previous?.id) ||
+    all.find((n) => n.depth === 3 && links(n.id).length) ||
+    all.find((n) => n.depth === 3) ||
+    root;
+  if (!saved && chosen.depth === 3 && all.filter((n) => !n.children.length).length > 7)
+    view.branch = chosen.parent_id;
+  if (view.branch && !nodes.has(view.branch)) view.branch = null;
+  reveal();
+  $('title').textContent = root.title;
+  $('subtitle').innerHTML =
+    btn(
+      'meta',
+      isExample()
+        ? 'Учебный пример'
+        : map.interview?.mode === 'synthetic'
+          ? 'Синтетическое интервью'
+          : 'Карта деятельности',
+      '',
+      'chip',
+    ) + `<span>·</span> Версия ${map.version} <span>·</span> <span id="scope"></span>`;
+  $('search').value = '';
+  $('matches').hidden = true;
+  document.body.classList.toggle('hide', small.matches);
+  $('dialog').close();
+  layout();
+  inspect();
+  if (saved && saved.w === stage.clientWidth && saved.h === stage.clientHeight && nodes.has(view.selected))
+    transform();
+  else fit();
+  if (!saved && view.z < 0.64) {
+    view.z = Math.min(1, Math.max(0.82, (stage.clientWidth * 0.93) / 953));
+    center();
+    if (stage.clientWidth >= 800) {
+      view.x = (stage.clientWidth - 953 * view.z) / 2;
+      const lower = Math.max(...visible.map((n) => n.y + n.h));
+      view.y = Math.min(150, Math.max(view.y, stage.clientHeight - 135 - lower * view.z));
+      transform();
+      remember();
+    }
+  }
+}
+function reveal() {
+  const parents = ancestors(chosen).slice(0, -1);
+  view.folded = view.folded.filter((id) => nodes.has(id) && !parents.some((n) => n.id === id));
+}
+function overview() {
+  view.branch = null;
+  view.folded = [];
+  layout();
+  fit();
+}
+function layout() {
+  visible = [];
+  const branch = nodes.get(view.branch);
+  const activePath = ancestors(branch);
+  if (!activePath.includes(chosen) && chosen.parent_id !== view.branch) view.branch = null;
+  let cursor = 0;
+  const shifts = new Map(view.offsets);
+  function visit(n) {
+    visible.push(n);
+    const kids = view.folded.includes(n.id)
+      ? []
+      : view.branch && n.depth < 2
+        ? n.children.filter((c) => activePath.includes(c))
+        : n.children;
+    n.x = [0, 214, 458, 721][n.depth];
+    n.w = [170, 200, 219, 232][n.depth];
+    n.h = 88;
+    if (kids.length) {
+      kids.forEach(visit);
+      n.y = (kids[0].y + kids.at(-1).y) / 2;
+    } else {
+      n.y = cursor;
+      cursor += 110;
+    }
+  }
+  visit(root);
+  $('scope').innerHTML = view.branch
+    ? btn('overview', 'Ветвь · ' + visible.length + ' из ' + nodes.size + ' · Показать все', '', 'chip')
+    : 'Узлов ' + nodes.size;
+  for (const n of visible) {
+    const [dx, dy] = shifts.get(n.id) || [0, 0];
+    n.x += dx;
+    n.y += dy;
+  }
+  draw();
+}
+function draw() {
+  const route = ancestors(chosen);
+  $('nodes').innerHTML =
+    visible
+      .map((n) => {
+        const folded = view.folded.includes(n.id),
+          status = nodeStatus(n);
+        return `<div class="node ${n === chosen ? 'selected' : route.includes(n) ? 'path' : ''} ${n === root ? 'root' : ''}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
+  <button class="card" data-do="select" data-id="${esc(n.id)}" aria-pressed="${n === chosen}" title="${esc(n.id + ' · ' + n.title + ' — ' + status.text)}">
+  <span class="type"><small>${esc(n.id)}</small> · ${labels[n.depth].toLowerCase()}${n.depth === 3 ? `<span class="dot ${status.cls}"></span>` : ''}</span>
+  <span class="name">${esc(n.title)}</span></button>
+  ${n.depth ? '<i class="port"></i>' : ''}
+  ${n.children.length ? `<i class="port out"></i><button class="fold ${folded ? 'closed' : ''}" data-id="${esc(n.id)}" data-do="fold" aria-expanded="${!folded}" title="${folded ? 'Раскрыть' : 'Свернуть'} ветвь">${folded ? '+' + n.children.length : '−'}</button>` : ''}</div>`;
+      })
+      .join('');
+  edges();
+  $('trail').innerHTML = route
+    .map((n, i) => btn('jump', i === 3 && n.id.length < 9 ? n.id : n.title, n.id, ''))
+    .join('›');
+}
+function edges() {
+  const route = ancestors(chosen);
+  $('edges').innerHTML = visible
+    .slice(1)
+    .map((n) => {
+      const p = nodes.get(n.parent_id),
+        x = p.x + p.w,
+        y = p.y + p.h / 2,
+        t = n.y + n.h / 2,
+        d = Math.max(26, (n.x - x) * 0.55);
+      return `<path class="${route.includes(n) ? 'lit' : ''}" d="M${x} ${y} C${x + d} ${y},${n.x - d} ${t},${n.x} ${t}"/>`;
+    })
+    .join('');
+}
+function transform() {
+  scene.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`;
+  $('percent').textContent = Math.round(view.z * 100) + '%';
+}
+function fit() {
+  const w = stage.clientWidth,
+    h = stage.clientHeight;
+  const l = Math.min(...visible.map((n) => n.x), 0),
+    r = Math.max(...visible.map((n) => n.x + n.w), 953);
+  const t = Math.min(...visible.map((n) => n.y), 0) - 40,
+    b = Math.max(...visible.map((n) => n.y + n.h));
+  const pad = w < 710 ? 140 : h < 687 ? 94 : 116,
+    foot = w < 710 ? 125 : h < 687 ? 108 : 135;
+  view.z = Math.max(0.08, Math.min(1.15, (w * 0.935) / (r - l), (h - pad - foot) / (b - t)));
+  view.x = (w - (r + l) * view.z) / 2;
+  view.y = (h + pad - foot - (b + t) * view.z) / 2;
+  view.w = w;
+  view.h = h;
+  transform();
+  remember();
+}
+function center() {
+  view.x = stage.clientWidth / 2 - (chosen.x + chosen.w / 2) * view.z;
+  view.y = stage.clientHeight / 2 - (chosen.y + chosen.h / 2) * view.z;
+  transform();
+  remember();
+}
+function zoom(z, x = stage.clientWidth / 2, y = stage.clientHeight / 2) {
+  z = Math.max(0.08, Math.min(z, 2.6));
+  view.x = x - ((x - view.x) * z) / view.z;
+  view.y = y - ((y - view.y) * z) / view.z;
+  view.z = z;
+  transform();
+  remember();
+}
+function select(id, focus = false) {
+  if (!nodes.has(id)) return;
+  chosen = nodes.get(id);
+  reveal();
+  layout();
+  inspect();
+  remember();
+  $('matches').hidden = true;
+  $('search').value = '';
+  if (focus && view.z < 0.72) view.z = 0.9;
+  if (!small.matches || !focus) document.body.classList.remove('hide');
+  else document.body.classList.add('hide');
+  if (focus) center();
+}
+function fold(id) {
+  const n = nodes.get(id);
+  if (view.folded.includes(id)) view.folded = view.folded.filter((v) => v !== id);
+  else {
+    view.folded.push(id);
+    if (ancestors(chosen).includes(n)) {
+      chosen = n;
+      inspect();
+    }
+  }
+  layout();
+  fit();
+}
+stage.onwheel = (e) => {
+  e.preventDefault();
+  const r = stage.getBoundingClientRect();
+  zoom(view.z * Math.exp(-e.deltaY * 0.0015), e.clientX - r.left, e.clientY - r.top);
+};
+let dragged = false;
+stage.onpointerdown = (e) => {
+  if (e.button !== 0 || e.target.closest('.fold') || !e.isPrimary) return;
+  dragged = false;
+  const card = e.target.closest('.card'),
+    n = card && nodes.get(card.dataset.id);
+  drag = {
+    id: e.pointerId,
+    x: e.clientX,
+    y: e.clientY,
+    n,
+    x0: n ? n.x : view.x,
+    y0: n ? n.y : view.y,
+    card,
+    shift: new Map(view.offsets).get(n?.id) || [0, 0],
+  };
+};
+stage.onpointermove = (e) => {
+  if (!drag || drag.id !== e.pointerId) return;
+  const dx = e.clientX - drag.x,
+    dy = e.clientY - drag.y;
+  if (!dragged && Math.hypot(dx, dy) < 4) return;
+  dragged = true;
+  stage.setPointerCapture(e.pointerId);
+  const n = drag.n;
+  if (n) {
+    n.x = drag.x0 + dx / view.z;
+    n.y = drag.y0 + dy / view.z;
+    Object.assign(drag.card.parentElement.style, { left: n.x + 'px', top: n.y + 'px' });
+    edges();
+  } else {
+    view.x = drag.x0 + dx;
+    view.y = drag.y0 + dy;
+    transform();
+  }
+};
+window.addEventListener('pointerup', finishDrag);
+window.addEventListener('pointercancel', finishDrag);
+function finishDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (dragged && drag.n) {
+    const n = drag.n,
+      offsets = new Map(view.offsets);
+    offsets.set(n.id, [drag.shift[0] + n.x - drag.x0, drag.shift[1] + n.y - drag.y0]);
+    view.offsets = [...offsets];
+  }
+  drag = null;
+  remember();
+}
+stage.addEventListener(
+  'click',
+  (e) => {
+    if (dragged && e.detail) {
+      e.stopPropagation();
+      dragged = false;
+    }
+  },
+  true,
+);
+function search() {
+  const q = $('search').value.trim().toLowerCase();
+  const found = [...nodes.values()].filter((n) => (n.id + ' ' + n.title).toLowerCase().includes(q));
+  $('matches').innerHTML =
+    found
+      .map(
+        (n) =>
+          `<button data-do="jump" data-id="${esc(n.id)}"><small>${labels[n.depth]} · ${esc(n.id)}</small>${esc(n.title)}</button>`,
+      )
+      .join('') || 'Узлы не найдены';
+  $('matches').hidden = false;
+}
+$('search').oninput = search;
+$('search').onfocus = search;
+document.addEventListener('keydown', (e) => {
+  if (!$('workspace').hidden || $('dialog').open || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape') {
+    $('matches').hidden = true;
+    $('search').blur();
+    return;
+  }
+  if (e.target === $('search')) {
+    if (e.key === 'Enter') $('matches').querySelector('button')?.click();
+    if (e.key === 'ArrowDown') $('matches').querySelector('button')?.focus();
+    return;
+  }
+  if (e.key === '/') {
+    e.preventDefault();
+    $('search').focus();
+  }
+  if (['+', '='].includes(e.key)) zoom(view.z + 0.1);
+  if (e.key === '-') zoom(view.z - 0.1);
+  if (e.key === '0') overview();
+  if (e.key.startsWith('Arrow')) {
+    e.preventDefault();
+    view.x += { ArrowRight: -48, ArrowLeft: 48 }[e.key] || 0;
+    view.y += { ArrowUp: 48, ArrowDown: -48 }[e.key] || 0;
+    transform();
+    remember();
+  }
+});
+small.addEventListener('change', () => {
+  document.body.classList.toggle('hide', small.matches);
+  if (view && $('workspace').hidden) fit();
+});
+window.addEventListener('resize', () => {
+  if (!view || !$('workspace').hidden) return;
+  fit();
+  if (stage.clientWidth < 710) {
+    view.z = 0.86;
+    center();
+  }
+});
+window.addEventListener('pagehide', remember);
+
+const zunNames = { knowledge: 'Знание', ability: 'Умение', skill: 'Навык' };
+const field = (label, value) => (value ? `<span class="sub">${esc(label)}</span><p>${esc(value)}</p>` : '');
+const messages = () => arr(data.interview?.messages ?? data.transcript);
+const statusNames = {
+  approved: 'Утверждено',
+  needs_evidence: 'Нужны источники',
+  rejected: 'Отклонено',
+  needs_review: 'На проверке',
+  stale: 'Устарело',
+  disputed: 'Спорно',
+};
+function resolveSource(id, map = data) {
+  const sources = arr(map.sources);
+  const s = sources.find((s) => (s.source_id ?? s.id) === id) || sources.find((s) => s.url === id);
+  if (s?.snapshot_id && map.scout_snapshot_id && s.snapshot_id !== map.scout_snapshot_id) return null;
+  return s;
+}
+function nodeStatus(n) {
+  const ids = sourceIds(n);
+  if (n.evidence_status === 'stale' || n.review_status === 'stale')
+    return { cls: 'warn', text: 'Данные устарели' };
+  if (n.review_status === 'rejected') return { cls: 'warn', text: 'Отклонено' };
+  if (!ids.length || n.review_status === 'needs_evidence' || !ids.some((id) => resolveSource(id)))
+    return { cls: 'warn', text: 'Нужны источники' };
+  if (n.review_status === 'approved' && !isExample()) return { cls: 'ok', text: 'Утверждено' };
+  return { cls: '', text: 'На проверке' };
+}
+function external(url) {
+  try {
+    const u = new URL(url);
+    if (['https:', 'http:'].includes(u.protocol))
+      return `<a href="${esc(u.href)}" target="_blank" rel="noopener noreferrer">Открыть источник ↗</a>`;
+  } catch {}
+  return '<span class="muted">Ссылка отсутствует</span>';
+}
+function sourceCard(s, id, compact = false) {
+  if (!s)
+    return `<div class="box"><b>Запись недоступна</b><p>${esc(id)}</p>${String(id).startsWith('http') ? external(id) : 'Ссылка недоступна'}</div>`;
+  const title = s.title || s.name || s.source || id;
+  const type =
+    { vacancy: 'Вакансия', discussion: 'Обсуждение', synthetic: 'Учебный источник' }[
+      s.source_type || s.type
+    ] ||
+    s.type ||
+    'Источник';
+  const quote = s.quote || s.fragment || s.text || s.responsibilities || s.description;
+  const content = `<small>${esc(type)} · ${esc(id)}</small>
+ ${quote ? `<blockquote>${esc(quote)}</blockquote>` : '<p>Фрагмент не сохранён</p>'}
+ ${s.source_version ? `<p class="muted">Версия источника · ${esc(s.source_version)}</p>` : ''}
+ ${['unavailable', 'broken', 'removed'].includes(s.status) || s.available === false ? '<span class="muted">Ссылка недоступна</span>' : external(s.url || s.source_url)}
+ ${arr(s.answers)
+   .map((a) => field('Ответ', a?.text || a?.body || a))
+   .join('')}`;
+  return compact
+    ? `<details><summary>${esc(title)}</summary>${content}</details>`
+    : `<div class="box"><b>${esc(title)}</b><br>${content}</div>`;
+}
+
+function nodeSource(n, id, compact) {
+  const s = resolveSource(id);
+  const proof = arr(n.manual_evidence).find((v) => v.source_id === id);
+  if (!proof) return sourceCard(s, id, compact);
+  const verified =
+    s &&
+    s.source_version === proof.source_version &&
+    s.snapshot_id === proof.snapshot_id &&
+    String(s.text).includes(proof.quote);
+  if (!verified)
+    return '<div class="box warn">Цитата не совпадает с версией источника. Нужна проверка.</div>';
+  return (
+    sourceCard({ ...s, quote: proof.quote }, id, compact) + '<small>Выбрано вручную · На проверке</small>'
+  );
+}
+function linkSource() {
+  const sources = arr(data.sources);
+  modal(
+    'Привязать источник Scout',
+    `<p>${esc(chosen.title)}</p>
+ <label>Запись снимка<select id="record">${sources.map((s, i) => `<option value="${i}">${i + 1}. ${esc(s.title || s.name || s.source_id)}</option>`).join('')}</select></label>
+ <div class="snippet box" id="original"></div><p class="muted">Скопируйте дословный фрагмент, который подтверждает действие. Проверьте, что источник описывает именно эту работу.</p>
+ <label>Точная цитата<textarea id="quote"></textarea></label>
+ ${btn('verify', 'Сверить и привязать', '', 'primary')}`,
+  );
+  $('record').onchange = () => {
+    $('original').textContent = sources[Number($('record').value)].text || '';
+    $('quote').value = '';
+  };
+  $('record').onchange();
+}
+async function verify() {
+  const s = data.sources[Number($('record').value)],
+    quote = $('quote').value.trim();
+  if (!quote || !s.text?.includes(quote)) throw Error('Цитата должна дословно совпадать с текстом записи.');
+  const ref = {
+    source_id: s.source_id,
+    source_version: s.source_version,
+    snapshot_id: data.scout_snapshot_id,
+  };
+  const fresh = await api(query('/scout/corpus/source', { profession: data.profession, ...ref }));
+  if (
+    fresh.source_version !== ref.source_version ||
+    fresh.source_id !== ref.source_id ||
+    fresh.snapshot_id !== ref.snapshot_id ||
+    fresh.provenance !== 'real' ||
+    fresh.text !== s.text ||
+    s.snapshot_id !== ref.snapshot_id
+  )
+    throw Error('Запись и версия в Scout не совпадают.');
+  const raw = data.nodes.find((n) => n.id === chosen.id);
+  const evidence = { ...raw.evidence, evidence_source_ids: [...new Set([...sourceIds(raw), s.source_id])] };
+  const manual_evidence = [
+    ...arr(raw.manual_evidence).filter((x) => x.source_id !== s.source_id),
+    { ...ref, quote, origin: 'manual', review_status: 'needs_review' },
+  ];
+  const update = { evidence, manual_evidence, review_status: 'needs_review' };
+  Object.assign(raw, update);
+  Object.assign(chosen, update);
+  dirty = true;
+  $('dialog').close();
+  draw();
+  inspect();
+  toast('Цитата сверена со снимком. Связь ждёт проверки.');
+}
+function interviewBlock(n) {
+  const list = messages(),
+    ids = messageIds(n),
+    quotes = arr(n.evidence?.quotes);
+  const mode = data.interview?.mode;
+  const label =
+    mode === 'synthetic'
+      ? 'Синтетическое интервью'
+      : mode === 'manual' || mode === 'human'
+        ? 'Интервью · ручной ввод'
+        : isExample()
+          ? 'Учебное интервью'
+          : 'Интервью';
+  const rows = ids
+    .map((id, i) => {
+      const at = list.findIndex((m) => m.id === id),
+        m = list[at];
+      if (m?.stale) return field(id, 'Фрагмент интервью устарел');
+      const q = list[at - 1],
+        question = q && ['interviewer', 'user'].includes(q.speaker ?? q.role);
+      const text = m?.text || m?.content || quotes[i];
+      return `${question ? field('Вопрос · ' + q.id, q.text || q.content) : ''}${field((m?.speaker === 'interviewer' ? 'Вопрос' : m?.speaker === 'persona' ? 'Ответ персоны' : 'Реплика') + ' · ' + id, text || 'Фрагмент интервью недоступен')}`;
+    })
+    .join('');
+  return rows || quotes.length
+    ? `<details open><summary>${esc(label)}</summary>${rows || quotes.map((q) => field('Цитата без ID', q)).join('')}</details>`
+    : '<p class="muted">Реплика интервью не привязана</p>';
+}
+function zunPanel(n) {
+  const rows = links(n.id);
+  return `<section><div class="row between"><h3>${icon('book')} Связанные ЗУН <small>${rows.length}</small></h3>${btn('addZ', '＋ Добавить', '', 'minor')}</div>
+ ${rows.length ? '' : '<p class="muted">Связанные ЗУН пока не добавлены</p>'}
+ ${rows
+   .map((l) => {
+     const z = arr(data.zun_items).find((v) => v.id === l.zun_id);
+     if (!z) return `<div class="box warn">Связь ${esc(l.id)}: не найден ЗУН ${esc(l.zun_id)}</div>`;
+     const related = arr(data.action_zun_links).filter(
+       (r) => r.zun_id === z.id && r.action_id !== n.id && nodes.has(r.action_id),
+     );
+     const k = Object.hasOwn(zunNames, z.kind) ? z.kind : 'other';
+     const origin =
+       l.origin === 'manual'
+         ? 'Внесено вручную'
+         : l.origin === 'agent'
+           ? 'Предложено агентом'
+           : 'Происхождение не указано';
+     return `<details class="zun" data-link="${esc(l.id)}" ${view.expanded.includes(l.id) ? 'open' : ''}>
+   <summary><span class="tag ${k}">${esc(zunNames[k] || z.kind)}</span><small>${esc(z.id)}</small><b>${esc(z.description || z.title)}</b></summary>
+   ${field('Почему нужно', l.rationale || 'Обоснование не указано')}
+   ${field('Как проверить', z.assessment || l.assessment || 'Способ проверки не указан')}
+   <small>${origin} · ${esc(statusNames[l.review_status] || 'На проверке')}</small>
+   <div class="row">${btn('jump', 'К действию', n.id, 'minor')}</div>
+   ${related.length ? '<span class="sub">Также требуется для</span>' + related.map((r) => btn('select', nodes.get(r.action_id).title, r.action_id, 'item')).join('') : ''}
+   </details>`;
+   })
+   .join('')}</section>`;
+}
+function inspect() {
+  const n = chosen,
+    ids = sourceIds(n),
+    status = nodeStatus(n);
+  const expert = n.expert ?? n.expert_review;
+  const notes = [
+    ...arr(n.review_notes),
+    ...arr(data.quality_review?.issues)
+      .filter((x) => x?.node_id === n.id)
+      .map((x) => x.message),
+  ];
+  const role = n.depth === 3;
+  const unresolved = arr(data.action_zun_links).filter((l) => nodes.get(l.action_id)?.kind !== 'action');
+  $('info').innerHTML =
+    `<div class="row"><span class="chip">${esc(n.id)} · ${labels[n.depth]}</span><span class="chip ${status.cls}">${status.text}</span></div>
+ <h2>${esc(n.title)}</h2>
+ ${unresolved.length ? `<div class="box warn">Нет действия для связей ЗУН: ${esc(unresolved.map((l) => l.id).join(', '))}</div>` : ''}
+ ${field('Контекст', n.context || n.situation)}
+ ${field('Ожидаемый результат', n.expected_result || n.result)}
+ ${field('Инструмент', n.tool || n.tools)}
+ ${role ? zunPanel(n) : `<section><h3>${icon('branch')} ${columns[n.depth + 1]} · ${n.children.length}</h3>${n.children.map((c) => btn('jump', c.title, c.id, 'item')).join('') || '<p class="muted">Ветвь пока не заполнена</p>'}</section>`}
+ <section><h3>${icon('source')} ${role ? 'Почему это действие в карте' : 'Обоснование'}</h3>
+ ${ids.length ? ids.map((id, i) => nodeSource(n, id, ids.length > 1 || i > 0)).join('') : '<p class="muted">Источник не указан</p>'}
+ ${role && arr(data.sources).some((s) => s.source_version) && data.scout_snapshot_id && !offline ? btn('linkSource', 'Привязать цитату Scout', '', 'minor') : ''}
+ ${interviewBlock(n)}</section>
+ <section><h3>Проверка качества</h3>
+ ${field('Оценка эксперта', [typeof expert === 'string' ? expert : expert?.verdict || expert?.status, expert?.reason || n.expert_reason].filter(Boolean).join(' · ') || 'Нет заключения')}
+ ${field('Решение методолога', statusNames[n.review_status] || 'Решения пока нет')}
+ ${notes.map((t) => field('Замечание', t)).join('')}
+ ${btn('center', 'К выбранному')}</section>`;
+  $('info').scrollTop = 0;
+  $('info')
+    .querySelectorAll('[data-link]')
+    .forEach(
+      (el) =>
+        (el.ontoggle = () => {
+          if (!el.isConnected) return;
+          const set = new Set(view.expanded);
+          if (el.open) set.add(el.dataset.link);
+          else set.delete(el.dataset.link);
+          view.expanded = [...set];
+          remember();
+        }),
+    );
+}
+function addZ() {
+  if (chosen.kind !== 'action') return;
+  modal(
+    'Добавить ЗУН',
+    `<p>${esc(chosen.title)}</p>
+ <label>Тип<select id="kind">${Object.entries(zunNames)
+   .map(([v, t]) => `<option value="${v}">${t}</option>`)
+   .join('')}</select></label>
+ <label>Формулировка<textarea id="description"></textarea></label>
+ <label>Почему нужно для действия<textarea id="rationale"></textarea></label>
+ <label>Как проверить<textarea id="assessment"></textarea></label>
+ <p class="muted">Связь появится в текущей карте со статусом «На проверке». Для записи версии нажмите «Сохранить».</p>
+ ${btn('attach', 'Добавить к действию', '', 'primary')}`,
+  );
+}
+function attach() {
+  const [description, rationale, assessment] = ['description', 'rationale', 'assessment'].map((id) =>
+    $(id).value.trim(),
+  );
+  if (!description || !rationale || !assessment)
+    throw Error('Заполните формулировку, обоснование и способ проверки.');
+  const id = crypto.randomUUID().slice(0, 12);
+  (data.zun_items ??= []).push({ id: 'Z-' + id, kind: $('kind').value, description, assessment });
+  (data.action_zun_links ??= []).push({
+    id: 'AZ-' + id,
+    zun_id: 'Z-' + id,
+    action_id: chosen.id,
+    rationale,
+    assessment,
+    origin: 'manual',
+    review_status: 'needs_review',
+  });
+  dirty = true;
+  view.expanded.push('AZ-' + id);
+  remember();
+  inspect();
+  $('dialog').close();
+  $('info').querySelectorAll('.zun')[links(chosen.id).length - 1].scrollIntoView({ block: 'nearest' });
+}
+function markdown() {
+  const lines = [
+    '# ' + data.profession,
+    '',
+    'Версия ' +
+      data.version +
+      ' · ' +
+      (isExample() ? 'Учебный пример' : data.interview?.mode || 'Карта деятельности'),
+    data.research_id,
+    data.snapshot_id,
+    data.scout_snapshot_id,
+  ];
+  function visit(n) {
+    lines.push(
+      '',
+      '#'.repeat(n.depth + 2) + ' ' + n.id + ' · ' + n.title,
+      nodeStatus(n).text,
+      n.context,
+      n.expected_result || n.result,
+    );
+    for (const id of sourceIds(n)) {
+      const s = resolveSource(id);
+      lines.push(
+        'Источник ' + id,
+        s?.source_version,
+        arr(n.manual_evidence).find((v) => v.source_id === id)?.quote ||
+          s?.quote ||
+          s?.text ||
+          'Фрагмент недоступен',
+        s?.url,
+      );
+    }
+    messageIds(n).forEach((id, i) =>
+      lines.push('Интервью ' + id, messages().find((m) => m.id === id)?.text || n.evidence?.quotes?.[i]),
+    );
+    for (const l of links(n.id)) {
+      const z = arr(data.zun_items).find((z) => z.id === l.zun_id);
+      lines.push(
+        '**' + (zunNames[z?.kind] || l.zun_id) + '** ' + (z?.description || 'ЗУН не найден'),
+        l.rationale,
+        z?.assessment,
+        statusNames[l.review_status],
+      );
+    }
+    n.children.forEach(visit);
+  }
+  visit(root);
+  return lines.filter(Boolean).join('\n\n').replaceAll('<', '&lt;');
+}
+
+let work = null,
+  busy = false;
+const recentKey = 'modeus:recent:v1';
+const enc = encodeURIComponent;
+const query = (path, params) => path + '?' + new URLSearchParams(params);
+async function api(url, body) {
+  if (offline) throw Error('Для доступа к API откройте /blueprint в запущенной сборке.');
+  let res;
+  try {
+    res = await fetch(url, {
+      method: body ? 'POST' : 'GET',
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(190000),
+    });
+  } catch (e) {
+    throw Error(
+      e.name === 'TimeoutError'
+        ? 'Время ожидания истекло. Проверьте состояние сервиса.'
+        : 'Нет связи с локальным API. Проверьте запуск сборки.',
+    );
+  }
+  const result = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = result?.detail;
+    if(url.endsWith('/compose'))throw Error('Ошибка сборщика · '+res.status+' · '+JSON.stringify(msg).slice(0,240));
+    throw Error(
+      `${url.split('?')[0]} · ${res.status}. ${(typeof msg === 'string' ? msg : JSON.stringify(msg || 'Сервис недоступен')).slice(0, 350)}`,
+    );
+  }
+  if (result === null) throw Error('Пустой ответ ' + url);
+  return result;
+}
+const fileAction = () => btn('file', 'Открыть файл JSON', '', 'primary');
+function openMenu() {
+  const recent = arr(readLocal(recentKey));
+  modal(
+    'Открыть карту',
+    `<p class="muted">Перетащите JSON на холст или выберите файл. Данные не отправляются при открытии.</p>
+ <div class="row">${fileAction()}${btn('demo', 'Учебный пример')}</div>
+ ${
+   offline
+     ? ''
+     : `<h3>С сервера</h3><label>Идентификатор исследования или карты<input id="ref" placeholder="research-… или map-…" value="${esc(!isExample() ? data.research_id : '')}"></label>
+ ${btn('lookup', 'Найти')}<div id="versions"></div><div id="library"></div>
+ ${recent.length ? '<h3>Недавние карты</h3>' : ''}
+ ${recent.map((r) => btn('remote', r.title + ' · v' + r.version + ' · ' + r.id, r.id, 'item')).join('')}`
+ }`,
+  );
+ if(!offline)api('/api/researches').then(rows=>{
+  if($('library'))$('library').innerHTML='<h3>Сохранённые исследования</h3>'+rows.map(r=>btn('remote',r.profession+' · '+r.level+' · v'+r.version+' · '+r.id,r.map_id,'item')).join('');
+ }).catch(()=>{if($('library'))$('library').textContent='Сервер недоступен. Откройте JSON или вернитесь к текущей карте.'});
+}
+function download(format = 'json') {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(
+    new Blob([format === 'json' ? JSON.stringify(data, null, 2) : markdown()], {
+      type: format === 'json' ? 'application/json' : 'text/markdown;charset=utf-8',
+    }),
+  );
+  a.download = `ModeusAristo-v${data.version}.${format}`;
+  a.click();
+  if (format === 'json') dirty = false;
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  $('dialog').close();
+}
+function metadata() {
+  modal(
+    'О карте',
+    `<h3>${esc(data.profession)}</h3>
+ ${field('Версия', data.version)}${field('Исследование', data.research_id)}${field('Снимок исследования', data.snapshot_id)}
+ ${field('Снимок Scout', data.scout_snapshot_id)}${field('Карта на сервере', activeMapId)}
+ ${field('Происхождение', isExample() ? 'Учебные данные. Не использовать как подтверждённое исследование.' : data.interview?.mode === 'synthetic' ? 'Синтетическое интервью' : data.data_mode || 'Внешний файл')}
+ ${field(
+   'Вопросы методологу',
+   arr(data.methodologist_questions)
+     .map((q) => q?.question || q)
+     .join('\n'),
+ )}
+ ${
+   messages().length
+     ? `<details><summary>Интервью · ${messages().length} реплик</summary>${messages()
+         .map((m) => field(m.id + ' · ' + (m.speaker || m.role), m.text || m.content))
+         .join('')}</details>`
+     : ''
+ }
+ ${arr(data.sources).length ? `<details><summary>Источники · ${data.sources.length}</summary>${data.sources.map((s) => sourceCard(s, s.source_id || s.id, true)).join('')}</details>` : ''}`,
+  );
+}
+function recent(id) {
+  const list = arr(readLocal(recentKey)).filter((r) => r.id !== id);
+  try {
+    localStorage.setItem(
+      recentKey,
+      JSON.stringify([{ id, title: data.profession, version: data.version }, ...list].slice(0, 8)),
+    );
+  } catch {}
+}
+async function lookup() {
+  const id = $('ref').value.trim();
+  if (!id) throw Error('Введите идентификатор.');
+  if (id.startsWith('map-')) return remote(id);
+  const ticket=++opening;
+  const items = await api(query('/api/maps', { research_id: id }));
+  if(ticket!==opening||!$('versions'))return;
+  $('versions').innerHTML =
+    items
+      .map((m) => btn('remote', `Версия ${m.version} · ${m.created_at}`, m.id ?? m.map_id, 'item'))
+      .join('') || '<p>Сохранённых версий нет</p>';
+}
+let opening=0;
+const drafts=new Map();
+const draftKey=m=>JSON.stringify([m.research_id,m.snapshot_id,m.version]);
+function keepDraft(){
+ if(data?.research_id&&work?.rid===data.research_id&&work.ref?.snapshot_id===data.snapshot_id){
+  drafts.set(draftKey(data),structuredClone(work));
+ }
+}
+function restoreWork(map){
+ const saved=drafts.get(draftKey(map));
+ if(saved)return structuredClone(saved);
+ if(!map.research_id||!map.snapshot_id||!map.scout_snapshot_id||!map.sources?.length)return null;
+ const rows=[],msgs=arr(map.interview?.messages);
+ for(let i=0;i<msgs.length-1;i++){
+  const q=msgs[i],a=msgs[i+1];
+  if(q.speaker!=='interviewer')continue;
+  const action=map.nodes.find(n=>n.kind==='action'&&messageIds(n).includes(a.id)&&a.text.includes(n.title));
+  rows.push({question:q.text,answer:a.text,mode:a.speaker==='persona'?'synthetic':'manual',
+    proof:{action:action?.title,ids:a.source_ids||[]}});
+ }
+ return {profession:map.profession,level:map.level||'Junior',rid:map.research_id,
+ ref:{research_id:map.research_id,snapshot_id:map.snapshot_id},corpus:{sources:map.sources,snapshot_id:map.scout_snapshot_id,profession:map.profession},
+ lastVersion:map.version,rows,question:'',answer:'',mode:'manual',persona:null};
+}
+async function remote(id) {
+  const token=++opening;
+  let pack;
+  try{pack=await api('/api/maps/'+enc(id))}catch(e){if(token!==opening)return;throw e}
+  if(token!==opening)return;
+  if(pack.id!==id)throw Error('Получена другая карта.');
+  const m = normalize(pack).map;
+  if (!m.sources?.length && m.research_id && m.snapshot_id) {
+    try {
+      const snap = await api(`/api/researches/${enc(m.research_id)}/snapshots/${enc(m.snapshot_id)}`);
+      const payload = snap.sources;
+      if (Array.isArray(payload?.sources)) {
+        m.sources = payload.sources;
+        m.scout_snapshot_id = payload.snapshot_id;
+      }
+    } catch {
+      toast('Не удалось получить архив источников. Открыта только карта.');
+    }
+  }
+  if(token!==opening)return;
+  keepDraft();
+  const next=restoreWork(m);
+  load(m,id);
+  work=next;selectedCorpus=null;
+  $('content').replaceChildren();
+  recent(id);
+}
+async function save() {
+  if (offline || isExample() || !data.research_id || !data.snapshot_id) {
+    modal(
+      'Сохранить на устройстве',
+      `<p>Для этой карты доступно сохранение в JSON. В файл войдут узлы, обоснования, реплики и ЗУН. Раскладка хранится в браузере.</p>${btn('json', 'Скачать JSON', '', 'primary')}`,
+    );
+    return;
+  }
+  modal('Сохранение версии', '<p>Проверяем снимок и доступные версии…</p>');
+  const { research_id, snapshot_id } = data;
+  const owner = await api('/api/researches/' + enc(research_id));
+  if (owner.profession !== data.profession)
+    throw Error('Профессия карты отличается от указанной в исследовании.');
+  const snap = await api(`/api/researches/${enc(research_id)}/snapshots/${enc(snapshot_id)}`);
+  if (snap.research_id !== research_id || (snap.id && snap.id !== snapshot_id))
+    throw Error('Снимок не принадлежит исследованию.');
+  if (
+    data.scout_snapshot_id &&
+    snap.sources?.snapshot_id &&
+    data.scout_snapshot_id !== snap.sources.snapshot_id
+  )
+    throw Error('Снимок Scout не совпадает с сохранённым.');
+  const items = await api(query('/api/maps', { research_id }));
+  const version = Math.max(data.version, ...items.map((m) => m.version + 1));
+  const map = { ...data, version };
+  const saved = await api('/api/maps', { research_id, snapshot_id, version, map });
+  const check = await api('/api/maps/' + enc(saved.map_id));
+  const sorted = (v) =>
+    JSON.stringify(v, (_, o) =>
+      o && typeof o === 'object' && !Array.isArray(o)
+        ? Object.fromEntries(
+            Object.keys(o)
+              .sort()
+              .map((k) => [k, o[k]]),
+          )
+        : o,
+    );
+  if (sorted({...map,quality_review:check.map.quality_review}) !== sorted(check.map))
+    throw Error('Записанная версия отличается от исходной. Сохраните локальную копию.');
+  keepDraft();
+  const oldView = view;
+  load(check, saved.map_id);
+  view = oldView;
+  remember();
+  layout();
+  transform();
+  inspect();
+  recent(saved.map_id);
+  toast('Сохранена версия ' + version + ' · ' + saved.map_id);
+}
+async function research(reset = false) {
+  if (offline) {
+    modal(
+      'Исследование',
+      `<p>Для работы со Scout и агентами запустите <b>python run_mvp1.py</b> и откройте <a href="http://127.0.0.1:8000/blueprint" target="_blank" rel="noopener">локальный Blueprint</a>.</p><p>Здесь можно просматривать JSON, добавлять ЗУН и экспортировать карту.</p>${fileAction()}`,
+    );
+    return;
+  }
+  screenPage("research");
+  $('content').innerHTML='<p>Загружаем список профессий…</p>';
+  const list=await api('/api/professions');
+  const agentInfo=await api('/api/agents');
+  if(document.body.dataset.tab!=='research')return;
+  modeLabel=agentInfo.mode==='extractive'?'Локальный режим · по источникам':'n8n · Ollama';
+  const professions=[...new Set([...list,"Python Developer","Java Developer","Data Analyst"])];
+  renderScout(professions);
+  await fetchCorpus();
+}
+const profile = () => ({ profession: $('profession').value, level: $('level').value });
+async function scout(refresh) {
+  const p = profile();
+  const status = refresh ? await api('/scout/search', {...p,force:true}) : null;
+  if (refresh) {
+    $('progress').textContent =
+      'Обновление запрошено. Проверьте статус, затем загрузите снимок.' +
+      (status.error ? ' ' + status.error : '');
+    return;
+  }
+  const corpus = selectedCorpus?.profession===p.profession?selectedCorpus:await api(query('/scout/corpus', { profession: p.profession }));
+  if (!corpus.snapshot_id || !corpus.sources?.length)
+    throw Error('Нет сохранённых источников для этой профессии. Запросите обновление через Scout.');
+  if (
+    corpus.profession !== p.profession ||
+    corpus.sources.some(
+      (s) =>
+        s.snapshot_id !== corpus.snapshot_id ||
+        s.is_mock !== false ||
+        s.provenance !== 'real' ||
+        !s.source_version ||
+        !s.source_id ||
+        s.profession !== p.profession,
+    )
+  )
+    throw Error('В корпусе есть неподтверждённые или чужие записи. Проверьте снимок Scout.');
+  if(work&&work.corpus.snapshot_id===corpus.snapshot_id&&work.level===p.level){interview();return}
+  if(work&&(work.rows.length||work.question||work.answer)&&!confirm('Сменить исследование? Для сохранённых версий черновик останется в этой вкладке. Несобранный диалог будет сброшен.'))return;
+  keepDraft();
+  work = { ...p, corpus, rows: [], question: '', answer: '', mode: 'manual', persona: null };
+  interview();
+}
+function interview() {
+  const w = work,
+    sources = w.corpus.sources;
+  const count = sources.filter((s) => s.source_type === 'vacancy').length;
+  screenPage('agents');
+  $('content').innerHTML=agentHeader(w)+`<div class="surface"><div class="row between"><h3>${esc(w.profession)} · ${esc(w.level)}</h3>${btn('new', 'Сменить снимок', '', 'minor')}</div>
+ <details><summary>Источники Scout · ${count} вакансий, ${sources.length - count} обсуждений</summary>
+ ${field('Снимок', w.corpus.snapshot_id)}${field('Получен', w.corpus.captured_at)}
+ ${sources.map((s) => sourceCard(s, s.source_id, true)).join('')}</details>
+ <h3>Короткое интервью</h3>
+ <p class="muted">Запишите ответ специалиста или запросите синтетический ответ. Данные интервью попадут в карту и её экспорт.</p>
+ ${w.rows.map((r, i) => `<details><summary>${i + 1}. ${esc(r.question)}</summary><p>${esc(r.answer)}</p><small>${r.mode === 'manual' ? 'Введено вручную' : 'Синтетический ответ'}</small></details>`).join('')}
+ <label>Вопрос<textarea id="question" placeholder="Как вы проверяете результат работы?">${esc(w.question)}</textarea></label>
+ <label>Ответ<textarea id="answer" placeholder="Запишите слова специалиста">${esc(w.answer)}</textarea></label>
+ <small id="origin">${w.mode === 'manual' ? 'Ручной ввод' : 'Синтетический ответ · ' + esc(w.mode)}</small>
+ <div class="row">${btn('suggest', 'Предложить вопрос') + btn('respond', 'Ответить через Expert')}</div>
+ <div class="row">${btn('more', 'Добавить реплику') + btn('compose', 'Собрать карту', '', 'primary')}</div>
+ <p class="muted">После сборки выберите действие и добавьте ЗУН в инспекторе.</p></div></div>`;
+  $('question').oninput = (e) => {
+    w.question = e.target.value;
+    if (w.mode !== 'manual') {
+      w.answer = '';
+      $('answer').value = '';
+      w.mode = 'manual';
+      $('origin').textContent = 'Ручной ввод';
+    }
+  };
+  $('answer').oninput = (e) => {
+    w.answer = e.target.value;
+    w.proof = null;
+    if (!w.answer.trim()) w.mode = 'manual';
+    $('origin').textContent = w.mode === 'manual' ? 'Ручной ввод' : 'Синтетический ответ · отредактирован';
+  };
+}
+function addRound() {
+  const w = work;
+  if (!w.question.trim() || !w.answer.trim()) throw Error('Для сборки нужны вопрос и ответ.');
+  w.rows.push({ question: w.question.trim(), answer: w.answer.trim(), mode: w.mode, proof: w.mode==='manual'?null:w.proof });
+  w.proof=null;
+  w.question = '';
+  w.answer = '';
+  w.mode = 'manual';
+  interview();
+}
+const transcript = (w) =>
+  w.rows.flatMap((r, i) => [
+    {
+      speaker: 'interviewer',
+      id: 'M' + (2 * i + 1),
+      text: r.question,
+      version: 1,
+      is_mock: r.mode === 'mock',
+    },
+    {
+      speaker: r.mode === 'manual' ? 'specialist' : 'persona',
+      id: 'M' + (2 * i + 2),
+      text: r.answer,
+      source_ids:r.proof?.ids||[],
+      version: 1,
+      is_mock: r.mode === 'mock',
+    },
+  ]);
+async function agent(answer) {
+  const w = work;
+  if (answer===true && !w.question.trim()) throw Error('Введите вопрос эксперту.');
+  const history = transcript(w).map((m) => ({
+    id: m.id,
+    role: m.speaker === 'interviewer' ? 'user' : 'assistant',
+    content: m.text,
+  }));
+  try {
+    if (!w.persona||answer==='persona') {
+      const r = await api('/api/ai/persona', {
+        profession: w.profession,
+        ...(await reference(w)),
+        scout_snapshot_id: w.corpus.snapshot_id,
+      });
+      if (
+        !r.persona ||
+        !Object.values(r.persona).some((v) => (Array.isArray(v) ? v.length : !!v)) ||
+        !Array.isArray(r.facts)
+      )
+        throw Error('Persona вернула пустой профиль.');
+      w.persona = r.persona;
+      w.facts = r.facts;
+      w.personaMode = r.mode;
+      if(answer==='persona'){interview();return}
+    }
+    const common = { history, ...w.ref, scout_snapshot_id: w.corpus.snapshot_id };
+    if (answer) {
+      const r = await api('/api/ai/answer', {
+        ...common,
+        question: w.question,
+        persona: w.persona,
+        facts: w.facts,
+      });
+      if (typeof r.answer !== 'string' || !r.answer.trim()) throw Error('Пустой ответ Expert.');
+      w.answer = r.answer;
+      w.proof = {ids:r.evidence_ids||[],action:r.action};
+      w.mode = [r.mode, w.personaMode].includes('mock') ? 'mock' : r.mode==='extractive'?'цитата Scout':'synthetic';
+    } else {
+      const r = await api('/api/ai/question', {
+        ...common,
+        message:
+          history.at(-1)?.content || 'Предложи вопрос о конкретном рабочем действии для ' + w.profession,
+        functions: w.persona.functions,
+      });
+      if (typeof r.question !== 'string' || !r.question.trim()) throw Error('Пустой вопрос Interviewer.');
+      w.proof=null;
+      w.question = r.question;
+      w.answer = '';
+      w.mode = 'manual';
+    }
+    interview();
+  } catch (e) {
+    throw Error(e.message + ' Можно продолжить вручную.');
+  }
+}
+async function reference(w) {
+  if (w.ref) return w.ref;
+  if (!w.rid)
+    w.rid = (await api('/api/researches', { profession: w.profession, level: w.level })).research_id;
+  if (!w.rid) throw Error('Сервер не вернул ID исследования.');
+  const snap = await api('/api/researches/' + enc(w.rid) + '/snapshots', {
+    sources: w.corpus,
+    scout_snapshot_id: w.corpus.snapshot_id,
+  });
+  if (!snap.snapshot_id || snap.research_id !== w.rid)
+    throw Error('Проверьте идентификаторы снимка исследования.');
+  return (w.ref = { research_id: w.rid, snapshot_id: snap.snapshot_id });
+}
+async function compose() {
+  const w = work;
+  if (!w.rows.length || w.question.trim() || w.answer.trim()) addRound();
+  const ref = await reference(w);
+  const items = await api(query('/api/maps', { research_id: w.rid }));
+  const version = Math.max(0, w.lastVersion || 0, ...items.map((m) => m.version)) + 1;
+  const sources = w.corpus.sources;
+  const records = (kind) =>
+    sources
+      .filter((s) => s.source_type === kind)
+      .map((s) => ({
+        ...s,
+        id: s.source_id,
+        responsibilities:
+          typeof s.responsibilities === 'string' ? [s.responsibilities] : arr(s.responsibilities),
+      }));
+  const scout = {
+    profession: { name: w.profession },
+    snapshot_id: w.corpus.snapshot_id,
+    data_mode: 'real',
+    vacancies: records('vacancy'),
+    forum_discussions: records('discussion'),
+    knowledge_base: w.corpus.knowledge_base ?? null,
+  };
+  const list = transcript(w);
+  const mode = w.rows.some((r) => r.mode !== 'manual') ? 'synthetic' : 'manual';
+  const result = await api('/api/ai/compose', {
+    ...ref,
+    version,
+    profession: w.profession,
+    level: w.level,
+    scout,
+    scout_snapshot_id: w.corpus.snapshot_id,
+    transcript: list,
+    assertions:w.rows.flatMap((r,i)=>r.proof?.action?[{
+     assertion:r.proof.action,question_id:'M'+(2*i+2),evidence_ids:r.proof.ids,status:'needs_review'
+    }]:[]),
+    persona: w.persona ?? undefined,
+  });
+  if(!result?.nodes?.length&&!result?.map?.nodes?.length)throw Error('Сборка · пустой результат. Текущая карта сохранена.');
+  const map = normalize(result).map;
+  if (map.scout_snapshot_id && map.scout_snapshot_id !== w.corpus.snapshot_id)
+    throw Error('Ответ относится к другому снимку Scout.');
+  if (
+    map.research_id !== ref.research_id ||
+    map.snapshot_id !== ref.snapshot_id ||
+    map.version !== version ||
+    map.profession !== w.profession
+  )
+    throw Error('Synthesizer вернул чужую профессию, версию или снимок.');
+  map.scout_snapshot_id = w.corpus.snapshot_id;
+  const registry = new Map(sources.map((s) => [s.source_id, s]));
+  for (const s of arr(map.sources)) {
+    const id = s.source_id ?? s.id,
+      original = registry.get(id);
+    if (original && s.source_version && s.source_version !== original.source_version)
+      throw Error('Изменилась версия источника ' + id);
+    registry.set(id, original || s);
+  }
+  map.sources = [...registry.values()];
+  map.level = w.level;
+  if (data.research_id === w.rid && data.snapshot_id === ref.snapshot_id) {
+    const retained = new Set();
+    for (const n of map.nodes) {
+      const old = nodes.get(n.id);
+      if (n.kind !== 'action' || old?.title !== n.title || old?.parent_id !== n.parent_id) continue;
+      retained.add(n.id);
+      if (old.manual_evidence?.length) {
+        n.manual_evidence = old.manual_evidence;
+        n.evidence = {
+          ...n.evidence,
+          evidence_source_ids: [...new Set([...sourceIds(n), ...n.manual_evidence.map((x) => x.source_id)])],
+        };
+        n.review_status = 'needs_review';
+      }
+    }
+    for (const l of arr(data.action_zun_links)) {
+      const z = arr(data.zun_items).find((z) => z.id === l.zun_id);
+      if (
+        !z ||
+        !retained.has(l.action_id) ||
+        l.origin !== 'manual' ||
+        arr(map.action_zun_links).some((x) => x.id === l.id)
+      )
+        continue;
+      if (!arr(map.zun_items).some((x) => x.id === z.id)) (map.zun_items ??= []).push(z);
+      (map.action_zun_links ??= []).push(l);
+    }
+  }
+  const returned = arr(map.interview?.messages ?? map.transcript);
+  map.interview = {
+    ...map.interview,
+    mode,
+    messages: list.map((m) => ({ ...returned.find((r) => r.id === m.id), ...m })),
+  };
+  if (list.some((m) => m.is_mock)) map.data_mode = 'mock';
+  map.agent_profile=w.persona;
+  const saved=await api('/api/maps',{...ref,version,map});
+  if(!saved.map_id)throw Error('Запись версии · отсутствует ID карты.');
+  const check=await api('/api/maps/'+enc(saved.map_id));
+  if(check.id!==saved.map_id||check.version!==version||check.research_id!==ref.research_id||check.snapshot_id!==ref.snapshot_id)
+    throw Error('Открытие версии · неверные идентификаторы.');
+  w.lastVersion=version;
+  load(check,saved.map_id);
+  recent(saved.map_id);
+  toast(
+    map.nodes.some((n) => n.kind === 'action')
+      ? 'Карта собрана. Выберите действие для проверки ЗУН.'
+      : 'Карта собрана без действий. Уточните интервью и повторите сборку.',
+  );
+}
+
+let selectedCorpus,sourceIndex=0,modeLabel='Локальный режим';
+function screenPage(name){
+ const map=name==='map';
+ $('workspace').hidden=map;
+ document.querySelector('main').hidden=!map;
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.do===name));
+ document.querySelectorAll('.tools button:not([data-do=open])').forEach(b=>b.hidden=!map);
+ $('problem').hidden=true;
+ $('workspace').scrollTop=0;
+ document.body.dataset.tab=name;
+}
+function renderScout(list){
+ const current=work?.profession||selectedCorpus?.profession||'Python Developer';
+ $('content').innerHTML=`<div class="pageHead"><div><small>SCOUT &nbsp; / &nbsp; СБОР ДАННЫХ</small><h1>Источники профессии</h1></div>
+ <div class="row">${btn('refresh','Запустить сбор')+btn('status','Статус сбора')}</div></div>
+ <div class="surface filters"><label>Профессия<select id="profession">${list.map(p=>`<option ${p===current?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+ <label>Уровень<select id="level">${['Junior','Middle','Senior'].map(p=>`<option ${p===work?.level?'selected':''}>${p}</option>`).join('')}</select></label>
+ ${btn('reloadSource','Обновить список')+btn('snapshot','Перейти к агентам →','','primary')}</div>
+ <div id="progress" role="status"></div><div id="corpus"></div>`;
+ $('profession').onchange=()=>fetchCorpus().catch(fail);
+}
+let corpusEpoch=0;
+async function fetchCorpus(){
+ const epoch=++corpusEpoch,p=profile();
+ $('corpus').innerHTML='<p>Читаем снимок Scout…</p>';
+ $('progress').textContent='';
+ selectedCorpus=null;
+ const c=await api(query('/scout/corpus',{profession:p.profession}));
+ if(document.body.dataset.tab!=='research'||epoch!==corpusEpoch||!$('corpus')||profile().profession!==p.profession)return;
+ selectedCorpus=c;
+ const list=arr(c.sources),v=list.filter(s=>s.source_type==='vacancy').length;
+ const stats=[['Вакансии',v],['Обсуждения',list.length-v],['Исключено при проверке',c.excluded_count||0]];
+ $('corpus').innerHTML=`<div class="metrics">${stats.map(([label,n])=>`<div class="surface"><span>${label}</span><b>${n}</b></div>`).join('')}</div>
+ <div class="split"><div class="surface"><div class="row between"><h2>Записи Scout</h2><select id="type" aria-label="Тип источника"><option value="">Все</option><option value="vacancy">Вакансии</option><option value="discussion">Обсуждения</option></select></div>
+ <input id="filter" placeholder="Поиск по тексту и названию"><div id="records"></div></div><div class="surface" id="detail"></div></div>
+ <details><summary>База знаний · ${esc(c.profession)}</summary><pre>${esc(JSON.stringify(c.knowledge_base||'База ещё не сформирована',null,2))}</pre></details>`;
+ $('type').onchange=corpusPage;$('filter').oninput=corpusPage;corpusPage();
+}
+function corpusPage(){
+ const q=$('filter').value.toLowerCase(),t=$('type').value;
+ const ids=selectedCorpus.sources.map((s,i)=>i).filter(i=>{
+  const s=selectedCorpus.sources[i];return (!t||s.source_type===t)&&[s.title,s.name,s.text,s.source_id].join(' ').toLowerCase().includes(q);
+ });
+ $('records').innerHTML=ids.map(i=>{const s=selectedCorpus.sources[i];return `<button data-do="record" data-id="${i}" class="item"><small>${esc(s.source)} · ${esc(s.source_type==='vacancy'?'Вакансия':'Обсуждение')}</small>${esc(s.name||s.title||s.text.slice(0,95))}</button>`}).join('')||'<p>Подходящих записей нет.</p>';
+ showRecord(ids[0]);
+}
+function showRecord(i){
+ sourceIndex=Number(i);
+ const s=selectedCorpus.sources[sourceIndex];
+ document.querySelectorAll('#records button').forEach(b=>b.classList.toggle('active',Number(b.dataset.id)===sourceIndex));
+ $('detail').innerHTML=s?`<div class="row between"><h2>Исходная запись</h2><span class="chip ok">В снимке</span></div>${sourceCard(s,s.source_id)}${field('Снимок',s.snapshot_id)}${field('Получено',selectedCorpus.captured_at)}<details><summary>JSON записи</summary><pre>${esc(JSON.stringify(s,null,2))}</pre></details>`:'<p>Выберите другую профессию или запустите сбор, затем обновите список.</p>';
+}
+function agentHeader(w){
+ return `<div class="pageHead"><div><small>ИССЛЕДОВАНИЕ &nbsp; / &nbsp; ${esc(modeLabel)}</small><h1>Агенты и интервью</h1></div>${btn('research','К источникам')}</div>
+ <div class="split"><div class="surface"><div class="row between"><h2>Persona</h2>${btn('persona',w.persona?'Пересобрать профиль':'Создать профиль')}</div>
+ ${field('Снимок Scout',w.corpus.snapshot_id)}${field('Исследование',w.rid)}
+ ${w.persona?field('Роль',w.persona.role_boundaries?.join(', '))+field('Функции',w.persona.functions.join('\n'))+field('Что уточнить',w.persona.gaps?.join('\n'))+`<details><summary>Факты и источники · ${w.facts.length}</summary>${w.facts.map(f=>field(f.fact_id,f.fragment)).join('')}</details>`:'<p>Соберите профиль из выбранных записей или введите реплики специалиста вручную.</p>'}
+ <div class="box"><h3>Interviewer → Expert</h3><p>Запросите вопрос, проверьте формулировку и получите ответ. В локальном режиме Expert выбирает фрагмент вакансии.</p></div>
+ <div class="box"><h3>Synthesizer</h3><p>Соберите карту после первого ответа. Реплик в интервью — ${w.rows.length*2}.</p></div>
+ ${w.proof?field('Источники ответа',w.proof.ids.join(', ')):''}
+ <details><summary>Пакет интервью</summary><pre>${esc(JSON.stringify(transcript(w),null,2))}</pre></details></div>`;
+}
+function addNode(){
+ const parent=chosen.depth<3?chosen:nodes.get(chosen.parent_id);
+ const options=[...nodes.values()].filter(n=>n.depth<3);
+ modal('Добавить узел',`<label>Родитель<select id="parent">${options.map(n=>`<option value="${esc(n.id)}" ${parent===n?'selected':''}>${labels[n.depth]} · ${esc(n.title)}</option>`).join('')}</select></label><label id="newType"></label><label>Название<input id="nodeName"></label><label>Контекст<textarea id="context"></textarea></label><label>Ожидаемый результат<input id="result"></label>${btn('createNode','Добавить','','primary')}`);
+ $('parent').onchange=()=>$('newType').textContent='Тип узла · '+labels[nodes.get($('parent').value).depth+1];$('parent').onchange();
+}
+function createNode(){
+ const parent=nodes.get($('parent').value),title=$('nodeName').value.trim();
+ if(!parent||parent.depth===3||!title)throw Error('Выберите родителя и заполните название.');
+ const n={id:'u-'+crypto.randomUUID().slice(0,8),parent_id:parent.id,title,kind:kinds[parent.depth+1],context:$('context').value.trim(),expected_result:$('result').value.trim(),operationality:'uncertain',review_status:'needs_evidence',origin:'manual'};
+ data.nodes.push(n);nodes.set(n.id,{...n,depth:parent.depth+1,children:[]});parent.children.push(nodes.get(n.id));
+ dirty=true;view.branch=null;$('dialog').close();select(n.id);fit();if(view.z<.64){view.z=.86;center()}
+ $('subtitle').querySelector('#scope').textContent='Узлов '+nodes.size;
+}
+
+function help() {
+  modal(
+    'Навигация по карте',
+    `<p>Потяните свободное поле, чтобы переместить карту. Колесо меняет масштаб. За карточку можно перетащить узел, сохранив родительскую связь.</p>
+ <p>Плюс или минус на карточке раскрывает и сворачивает ветвь. Поиск по названию или ID открывает даже скрытый узел. Путь под картой ведёт к родителям.</p>
+ <p>Нажмите / для поиска, Enter для перехода, + или − для масштаба, 0 для обзора. Стрелки перемещают холст.</p>
+ <p>В инспекторе действия можно раскрыть обоснования и добавить знания, умения и навыки. Сохраните изменения перед сменой карты. Раскладка хранится в браузере отдельно для каждой версии.</p>
+ ${btn('arrange', 'Восстановить раскладку')}`,
+  );
+}
+async function fromFile(file) {
+  if (!file || busy) return;
+  if (file.size > 30000000) throw Error('Файл больше 30 МБ.');
+  let input;
+  try {
+    input = JSON.parse(await file.text());
+  } catch {
+    throw Error('Не удалось прочитать JSON. Проверьте формат файла.');
+  }
+  if (!canReplace()) return;
+  ++opening;keepDraft();load(input);work=null;selectedCorpus=null;
+  toast('Карта открыта из файла');
+}
+$('file').onchange = (e) => {
+  fromFile(e.target.files[0]).catch(fail);
+  e.target.value = '';
+};
+window.ondragover = (e) => {
+  e.preventDefault();
+  if (!$('dialog').open) document.body.classList.add('drop');
+};
+window.ondragleave = (e) => {
+  if (!e.relatedTarget) document.body.classList.remove('drop');
+};
+window.ondrop = (e) => {
+  e.preventDefault();
+  document.body.classList.remove('drop');
+  if (!$('dialog').open) fromFile(e.dataTransfer.files[0]).catch(fail);
+};
+function canReplace() {
+  return !dirty || confirm('В карте есть несохранённые изменения. Продолжить без сохранения?');
+}
+window.addEventListener('beforeunload', (e) => {
+  if (dirty) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+const actions = {
+  map:()=>{screenPage('map');if(view.w!==stage.clientWidth||view.h!==stage.clientHeight)fit()},agents:()=>work?interview():research(true),
+  persona:()=>agent("persona"),addNode,createNode,corpusPage,record:showRecord,
+  reloadSource:()=>fetchCorpus(),preview:()=>showRecord(0),
+  linkSource,
+  verify,
+  panel: () => {
+    document.body.classList.toggle('hide');
+    if (!small.matches) fit();
+  },
+  select: (id) => select(id),
+  jump: (id) => select(id, true),
+  fold,
+  overview,
+  center: () => {
+    if (small.matches) document.body.classList.add('hide');
+    center();
+  },
+  minus: () => zoom(view.z - 0.125),
+  plus: () => zoom(view.z + 0.125),
+  reset: () => zoom(1),
+  arrange: () => {
+    view.offsets = [];
+    overview();
+    $('dialog').close();
+  },
+  open: openMenu,
+  file: () => $('file').click(),
+  demo: () => {keepDraft();load(demo());work=null;selectedCorpus=null},
+  close: () => $('dialog').close(),
+  export: () =>
+    modal(
+      'Экспорт карты',
+      '<p>Скачайте текущую карту с обоснованиями и связанными ЗУН.</p><div class="row">' +
+        btn('json', 'JSON для редактора', '', 'primary') +
+        btn('md', 'Отчёт Markdown') +
+        '</div>',
+    ),
+  json: () => download(),
+  md: () => download('md'),
+  meta: metadata,
+  save,
+  lookup,
+  remote,
+  help,
+  addZ,
+  attach,
+  research: () => research(true),
+  new: () => research(true),
+  snapshot: () => scout(false),
+  refresh: () => scout(true),
+  status: async () => {
+    const r = await api('/scout/status/' + enc(profile().profession));
+    $('progress').textContent =
+      {
+        running: 'Идёт сбор данных',
+        completed: 'Сбор завершён. Загрузите источники.',
+        idle: 'Сбор не запущен',
+        failed: 'Ошибка сбора',
+      }[r.status] || r.status;
+    if (r.error) $('progress').textContent += ' · ' + r.error;
+  },
+  suggest: () => agent(false),
+  respond: () => agent(true),
+  more: addRound,
+  compose,
+};
+$('dialog').oncancel = (e) => {
+  ++opening;
+  if (busy) e.preventDefault();
+};
+document.addEventListener('click', async (e) => {
+  if (!e.target.closest('.find')) $('matches').hidden = true;
+  const target = e.target.closest('button[data-do]');
+  if (!target) return;
+  if(busy){
+    if(target.dataset.do==='map'){screenPage('map');fit()}
+    return;
+  }
+  if (['remote', 'demo', 'compose', 'lookup'].includes(target.dataset.do) && !canReplace()) return;
+  $('problem').hidden=true;
+  if(target.dataset.do==='remote'){
+    const token=opening+1;
+    target.setAttribute('aria-busy','true');
+    try{await remote(target.dataset.id)}catch(err){if(token===opening)fail(err)}
+    finally{target.removeAttribute('aria-busy')}
+    return;
+  }
+  ++opening;
+  const html = target.innerHTML;
+  try {
+    const result = actions[target.dataset.do](target.dataset.id);
+    if (result?.then) {
+      busy = true;
+      if (target.isConnected) {
+        target.disabled = true;
+        target.textContent = 'Подождите…';
+      }
+      $('body').inert = true;$('content').inert=true;
+      await result;
+    }
+  } catch (err) {
+    fail(err);
+  } finally {
+    if (busy) {
+      busy = false;
+      $('body').inert = false;$('content').inert=false;
+      if (target.isConnected) {
+        target.innerHTML = html;
+        target.disabled = false;
+      }
+    }
+  }
+});
+load(demo());
+if (!offline) {
+  const id = new URLSearchParams(location.search).get('map');
+  if (id) remote(id).catch(fail);else research(true).catch(fail);
+}
+
+</script></body></html>

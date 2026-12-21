@@ -1,0 +1,5 @@
+-r Boyscout/requirements.txt
+-r synthesizer/requirements.txt
+pydantic>=2,<3
+pytest>=8,<10
+streamlit>=1.40,<2

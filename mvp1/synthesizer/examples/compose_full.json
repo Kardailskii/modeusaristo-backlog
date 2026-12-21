@@ -1,0 +1,70 @@
+{
+  "profession": "Python Developer",
+  "level": "Middle",
+  "research_id": "research-2026-001",
+  "snapshot_id": "snapshot-2026-001-a",
+  "version": 2,
+  "transcript": [
+    {
+      "id": "msg-001",
+      "speaker": "specialist",
+      "text": "Я разрабатываю API на Python и пишу к ним тесты.",
+      "version": 1,
+      "is_mock": false
+    },
+    {
+      "id": "msg-002",
+      "speaker": "specialist",
+      "text": "Когда тест падает, я изучаю логи и исправляю код.",
+      "version": 1,
+      "is_mock": false
+    }
+  ],
+  "scout": {
+    "profession": "Python Developer",
+    "data_mode": "real",
+    "vacancies": [
+      {
+        "id": "vac-1001",
+        "title": "Python Developer",
+        "company": "ООО Ромашка",
+        "responsibilities": [
+          "Разработка и поддержка backend-сервисов",
+          "Написание автотестов"
+        ],
+        "skills": ["Python", "FastAPI", "PostgreSQL"],
+        "requirements": ["Опыт от 2 лет"],
+        "description": "Разработка API и микросервисов."
+      }
+    ],
+    "forum_discussions": [
+      {
+        "id": "disc-2001",
+        "title": "Ошибка при подключении к БД: missinggreenlet",
+        "text": "После обновления SQLAlchemy упала ошибка missinggreenlet.",
+        "questions": ["Как исправить missinggreenlet?"]
+      }
+    ],
+    "knowledge_base": {
+      "id": "kb-3001",
+      "ai_analysis": {
+        "profession_description": "Разработчик на Python.",
+        "key_skills": ["Python", "FastAPI"],
+        "typical_tasks": ["Разработка и тестирование приложений на Python"],
+        "technical_challenges": ["Оптимизация запросов"],
+        "interview_topics": ["Архитектура"],
+        "persona_context": ["Работает в команде"]
+      },
+      "top_skills": [
+        {"skill": "Python", "vacancies_count": 9}
+      ],
+      "responsibility_examples": [
+        {"text": "Сопровождение внутренних сервисов", "source_url": "https://hh.ru/vacancy/1001"}
+      ],
+      "technical_question_examples": [
+        {"question": "Что такое GIL?", "answer_example": "Глобальная блокировка интерпретатора."}
+      ],
+      "caveats": ["Данные могут быть неполными"]
+    }
+  }
+}

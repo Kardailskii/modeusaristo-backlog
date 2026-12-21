@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>ModeusAristo · Карта деятельности</title><style>/*STYLE*/</style>
+</head><body>
+<header>
+ <div class="brand"><b>M</b>ModeusAristo</div>
+ <nav>
+ <button data-do="research"><i data-icon="layers"></i>Парсер</button>
+ <button data-do="agents"><i data-icon="chat"></i>Агенты</button>
+ <button data-do="map"><i data-icon="branch"></i>Карта</button>
+ </nav>
+ <div class="tools">
+ <button data-do="open" title="Открыть карту"><i data-icon="folder"></i><span>Открыть</span></button>
+ <button data-do="export" title="Экспорт"><i data-icon="down"></i><span>Экспорт</span></button>
+ <button data-do="save" class="primary" title="Сохранить карту"><i data-icon="save"></i><span>Сохранить</span></button>
+ </div>
+</header>
+<div id="workspace" hidden><div class="page"><div id="problem" role="alert" hidden class="box warn"></div><div id="content"></div></div></div>
+<main>
+ <section id="canvas" aria-label="Редактор карты">
+  <div class="top">
+   <div><h1 id="title"></h1><div id="subtitle"></div></div>
+   <button class="secondary plusNode" data-do="addNode" title="Добавить узел">＋ Узел</button><div class="find"><i data-icon="search"></i><input id="search" aria-label="Поиск по карте" placeholder="Найти узел" autocomplete="off"><kbd>/</kbd><div id="matches" hidden></div></div>
+   <button id="panel" title="Открыть инспектор" data-do="panel"><i data-icon="panel"></i></button>
+  </div>
+  <div id="viewport" tabindex="0" aria-label="Холст. Стрелки перемещают карту, плюс и минус меняют масштаб.">
+    <div id="scene"><svg id="edges" aria-hidden="true"></svg><div id="nodes"></div></div>
+  </div>
+  <div class="bottom">
+   <div id="trail"></div>
+   <div class="bar">
+    <div class="zoom">
+     <button data-do="minus" title="Уменьшить">−</button><button data-do="reset" id="percent" title="Масштаб 100%"></button>
+     <button data-do="plus" title="Увеличить">+</button><button data-do="overview" title="Вся карта"><i data-icon="fit"></i></button>
+     <button data-do="center" title="К выбранному"><i data-icon="target"></i></button>
+    </div>
+    <div class="legend"><span>На проверке</span><span>Нужны источники</span></div>
+    <button class="help" data-do="help" title="Как пользоваться картой">?</button>
+   </div>
+  </div>
+ </section>
+ <aside><div class="line"><strong>Инспектор узла</strong><button data-do="panel" title="Закрыть инспектор">×</button></div><div id="info"></div></aside>
+</main>
+<dialog id="dialog"><div class="line"><h2 id="heading"></h2><button data-do="close" title="Закрыть">×</button></div><div id="body"></div></dialog>
+<input hidden id="file" type="file" accept=".json,application/json">
+<div id="toast" role="status" hidden></div>
+<script id="demo" type="application/json">/*DEMO*/</script>
+<script>"use strict";
+/*SCRIPT*/
+</script></body></html>

@@ -1,0 +1,213 @@
+{
+  "example_only": true,
+  "research_id": "python-lab",
+  "snapshot_id": "example-snapshot",
+  "sources": [
+    {
+      "id": "EXAMPLE-S1",
+      "type": "synthetic",
+      "quote": "Проверяет соответствие HTTP-ответов согласованному контракту.",
+      "url": null,
+      "title": "Описание работы разработчика"
+    },
+    {
+      "id": "EXAMPLE-S2",
+      "title": "Требования к тестированию",
+      "type": "synthetic",
+      "quote": "Тестирование API"
+    },
+    {
+      "id": "EXAMPLE-S3",
+      "title": "Регламент диагностики",
+      "type": "synthetic",
+      "quote": "Найти по идентификатору запроса ошибку в логах.",
+      "status": "unavailable"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "P1",
+      "kind": "profession",
+      "title": "Python-разработчик",
+      "parent_id": null
+    },
+    {
+      "id": "F1",
+      "kind": "function",
+      "title": "Разрабатывать сервисы",
+      "parent_id": "P1"
+    },
+    {
+      "id": "T1",
+      "kind": "task",
+      "title": "Реализовать создание заказа в API",
+      "parent_id": "F1",
+      "context": "Клиент отправляет POST /orders с составом корзины.",
+      "expected_result": "Создан заказ. Код ответа и состав полей соответствуют спецификации OpenAPI."
+    },
+    {
+      "id": "A1",
+      "kind": "action",
+      "title": "Сверить фактический ответ API с контрактом",
+      "parent_id": "T1",
+      "evidence_source_ids": [
+        "EXAMPLE-S1"
+      ],
+      "review_status": "needs_review",
+      "evidence_message_ids": [
+        "M2"
+      ],
+      "expert": {
+        "verdict": "Подтверждено в примере",
+        "reason": "В ответе специалиста указаны те же критерии, что и в описании работы."
+      },
+      "tool": "OpenAPI"
+    },
+    {
+      "id": "A2",
+      "kind": "action",
+      "parent_id": "T1",
+      "title": "Проверить обязательные поля запроса",
+      "review_status": "needs_evidence"
+    },
+    {
+      "id": "F2",
+      "kind": "function",
+      "parent_id": "P1",
+      "title": "Контролировать качество"
+    },
+    {
+      "id": "T2",
+      "kind": "task",
+      "parent_id": "F2",
+      "title": "Проверить работу сервиса",
+      "context": "Перед выпуском новой версии.",
+      "result": "Выявлены отклонения от ожидаемого поведения."
+    },
+    {
+      "id": "A3",
+      "kind": "action",
+      "parent_id": "T2",
+      "title": "Проверять API с pytest",
+      "evidence_source_ids": [
+        "EXAMPLE-S2"
+      ],
+      "expert": {
+        "verdict": "Частично подтверждено",
+        "reason": "Указано тестирование API. Выбор pytest источник не подтверждает."
+      },
+      "review_status": "needs_review"
+    },
+    {
+      "id": "T3",
+      "kind": "task",
+      "parent_id": "F2",
+      "title": "Разобрать сбой при заказе"
+    },
+    {
+      "id": "A4",
+      "kind": "action",
+      "parent_id": "T3",
+      "title": "Найти ошибку в логах",
+      "evidence_source_ids": [
+        "EXAMPLE-S3"
+      ]
+    },
+    {
+      "id": "A5",
+      "kind": "action",
+      "parent_id": "T3",
+      "title": "Воспроизвести сбой на стенде"
+    }
+  ],
+  "zun_items": [
+    {
+      "id": "Z1",
+      "kind": "knowledge",
+      "description": "Объясняет назначение HTTP-статусов, обязательных полей и схемы OpenAPI.",
+      "assessment": "По спецификации объясняет, где задан статус и какие поля обязательны."
+    },
+    {
+      "id": "Z2",
+      "kind": "ability",
+      "description": "Сопоставляет фактический статус и тело ответа со спецификацией и описывает расхождение.",
+      "assessment": "На контрольном ответе находит и объясняет неверный статус либо отсутствующее поле."
+    },
+    {
+      "id": "Z3",
+      "kind": "skill",
+      "description": "Самостоятельно и устойчиво проводит проверку разных запросов по контракту.",
+      "assessment": "Выполняет проверку на нескольких отличающихся ответах, фиксируя расхождения и их основания."
+    }
+  ],
+  "action_zun_links": [
+    {
+      "id": "AZ1",
+      "action_id": "A1",
+      "zun_id": "Z1",
+      "rationale": "Чтобы понять, какие поля и статусы ожидает система, нужно уметь прочитать спецификацию.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    },
+    {
+      "id": "AZ2",
+      "action_id": "A1",
+      "zun_id": "Z2",
+      "rationale": "Сопоставление фактического и ожидаемого ответа — наблюдаемая часть действия.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    },
+    {
+      "id": "AZ3",
+      "action_id": "A1",
+      "zun_id": "Z3",
+      "rationale": "Повторяемость на разных запросах проверяет устойчивое выполнение того же действия.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    },
+    {
+      "id": "AZ4",
+      "action_id": "A3",
+      "zun_id": "Z1",
+      "rationale": "Для теста нужны ожидаемые статусы и поля ответа.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    },
+    {
+      "id": "AZ5",
+      "action_id": "A3",
+      "zun_id": "Z2",
+      "rationale": "Проверки в тесте сравнивают ответ с контрактом.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    },
+    {
+      "id": "AZ6",
+      "action_id": "A3",
+      "zun_id": "Z3",
+      "rationale": "Сценарии нужно повторять на разных входных данных.",
+      "origin": "manual",
+      "review_status": "needs_review"
+    }
+  ],
+  "interview": {
+    "mode": "synthetic",
+    "example_only": true,
+    "messages": [
+      {
+        "id": "M1",
+        "speaker": "interviewer",
+        "text": "Как проверяете ответ API перед релизом?"
+      },
+      {
+        "id": "M2",
+        "speaker": "persona",
+        "text": "Сверяю HTTP-статус и обязательные поля ответа со спецификацией. Расхождение фиксирую в результате проверки.",
+        "source_ids": [
+          "EXAMPLE-S1"
+        ]
+      }
+    ]
+  },
+  "version": 1
+}

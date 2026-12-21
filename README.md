@@ -1,5 +1,7 @@
 # ModeusAristo — задачи и материалы
 
+[Фронтенд Blueprint](frontend/README.md) · [Общая сборка и запуск](mvp1/README.md)
+
 Карточки работы ведутся в [GitHub Issues](https://github.com/Kardailskii/modeusaristo-backlog/issues).
 
 | Направление | План |
