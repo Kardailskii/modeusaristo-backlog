@@ -1,0 +1,621 @@
+{
+  "profession": "Data Analyst",
+  "version": 1,
+  "data_mode": "unknown",
+  "nodes": [
+    {
+      "id": "f1e86e6f-901a-4dd8-8fcf-b306bf5e512e",
+      "parent_id": null,
+      "kind": "profession",
+      "title": "Data Analyst",
+      "operationality": "non_operational",
+      "evidence": {
+        "evidence_message_ids": [],
+        "evidence_source_ids": [
+          "31",
+          "30",
+          "29",
+          "28",
+          "27",
+          "26",
+          "25",
+          "24",
+          "23",
+          "22",
+          "67",
+          "66",
+          "65",
+          "64",
+          "63",
+          "62",
+          "61",
+          "60",
+          "59",
+          "https://trudvsem.ru/vacancy/card/1217700010440/511c3618-698b-11f1-b58e-dd53c9fce633",
+          "https://trudvsem.ru/vacancy/card/1043600029670/17e6db60-59c9-11f1-ac0f-f1a19d144bdd",
+          "https://trudvsem.ru/vacancy/card/26579480-c159-11f1-a6ab-f7c7dbb1567d/c57b3e18-ceef-11f1-a4c2-5d9f315854b2",
+          "https://trudvsem.ru/vacancy/card/1035009567450/f23fed6b-c328-11f1-9a33-81fa0fc133be",
+          "https://trudvsem.ru/vacancy/card/1161690131965/6122f979-94cb-11f1-9253-c35c7c22d563",
+          "https://trudvsem.ru/vacancy/card/1037828011627/40ad0e98-c20e-11f1-aa68-7523fb122f6d",
+          "https://trudvsem.ru/vacancy/card/1035009567450/ebf243b3-c30d-11f1-9a33-81fa0fc133be",
+          "https://trudvsem.ru/vacancy/card/1035009567450/c2ffdd0a-c2ea-11f1-aa68-7523fb122f6d"
+        ],
+        "quotes": []
+      },
+      "review_status": "needs_review",
+      "is_mock": false,
+      "review_notes": [],
+      "evidence_status": "active"
+    },
+    {
+      "id": "c6c1ab6d-7386-4ca8-b431-27b4db1f24a3",
+      "parent_id": "f1e86e6f-901a-4dd8-8fcf-b306bf5e512e",
+      "kind": "function",
+      "title": "Разработка и поддержка программных решений",
+      "operationality": "uncertain",
+      "evidence": {
+        "evidence_message_ids": [],
+        "evidence_source_ids": [
+          "https://trudvsem.ru/vacancy/card/1217700010440/511c3618-698b-11f1-b58e-dd53c9fce633",
+          "https://trudvsem.ru/vacancy/card/1043600029670/17e6db60-59c9-11f1-ac0f-f1a19d144bdd",
+          "https://trudvsem.ru/vacancy/card/26579480-c159-11f1-a6ab-f7c7dbb1567d/c57b3e18-ceef-11f1-a4c2-5d9f315854b2",
+          "https://trudvsem.ru/vacancy/card/1035009567450/f23fed6b-c328-11f1-9a33-81fa0fc133be",
+          "https://trudvsem.ru/vacancy/card/1161690131965/6122f979-94cb-11f1-9253-c35c7c22d563",
+          "https://trudvsem.ru/vacancy/card/1037828011627/40ad0e98-c20e-11f1-aa68-7523fb122f6d",
+          "https://trudvsem.ru/vacancy/card/1035009567450/ebf243b3-c30d-11f1-9a33-81fa0fc133be"
+        ],
+        "quotes": []
+      },
+      "review_status": "needs_review",
+      "is_mock": false,
+      "review_notes": [
+        "Функция сформирована на основе источников и/или интервью. Требуется проверка методологом."
+      ],
+      "evidence_status": "active"
+    },
+    {
+      "id": "bd697000-ac20-4ed3-b986-5ec493df7695",
+      "parent_id": "c6c1ab6d-7386-4ca8-b431-27b4db1f24a3",
+      "kind": "task",
+      "title": "Подготовка данных для анализа: сбор данных, загрузка данных, преобразование данных в удобный для исследования вид, проверка их качества, аналитические выводы. Статистический анализ, проверка гипотез. Разработка новых продуктивных объектов и сервисов. Генерация новых features, ad-hoc аналитика. Разработка новых метрик. Взаимодействие с заказчиком. Разработка проектных документов. Тесное взаимодейст",
+      "operationality": "uncertain",
+      "evidence": {
+        "evidence_message_ids": [],
+        "evidence_source_ids": [
+          "https://trudvsem.ru/vacancy/card/1217700010440/511c3618-698b-11f1-b58e-dd53c9fce633"
+        ],
+        "quotes": []
+      },
+      "review_status": "needs_review",
+      "is_mock": false,
+      "review_notes": [
+        "Пример обязанности из базы знаний. Необходимо подтвердить, что это реальная задача специалиста."
+      ],
+      "evidence_status": "active"
+    },
+    {
+      "id": "6f4f0035-400c-451b-8884-4b0e37ddd7c2",
+      "parent_id": "c6c1ab6d-7386-4ca8-b431-27b4db1f24a3",
+      "kind": "task",
+      "title": "сбори подготовка данных: разработка и сопровождение интеграций с API маркетплейсов (Wildberries, Ozon и т.д.), построение ETL-процессов на Python; управлениехранилищем: создание аналитических витрин и оптимизация сложных SQL-запросов в PostgreSQL; анализи расчет метрик: расчет юнит-экономики, маржинальности, анализ эффективностирекламы и поиск аномалий в данных (Pandas, NumPy); качестводанных: кон",
+      "operationality": "uncertain",
+      "evidence": {
+        "evidence_message_ids": [],
+        "evidence_source_ids": [
+          "https://trudvsem.ru/vacancy/card/1043600029670/17e6db60-59c9-11f1-ac0f-f1a19d144bdd"
+        ],
+        "quotes": []
+      },
+      "review_status": "needs_review",
+      "is_mock": false,
+      "review_notes": [
+        "Пример обязанности из базы знаний. Необходимо подтвердить, что это реальная задача специалиста."
+      ],
+      "evidence_status": "active"
+    },
+    {
+      "id": "dd793b22-59f4-49aa-adfd-e1a9457639a6",
+      "parent_id": "c6c1ab6d-7386-4ca8-b431-27b4db1f24a3",
+      "kind": "task",
+      "title": "Сбор и анализ требований заказчика к BI-отчетности. Анализ источников данных, выявление их корректности, полноты, актуальности и пригодности для достижения поставленных целей. Анализ структуры данных, построение оптимальной модели данных для разработки BI-отчетности. Постановка задач аналитикам, программистам и контроль их исполнения. Координация деятельности соисполнителей при совместном выполнен",
+      "operationality": "uncertain",
+      "evidence": {
+        "evidence_message_ids": [],
+        "evidence_source_ids": [
+          "https://trudvsem.ru/vacancy/card/26579480-c159-11f1-a6ab-f7c7dbb1567d/c57b3e18-ceef-11f1-a4c2-5d9f315854b2"
+        ],
+        "quotes": []
+      },
+      "review_status": "needs_review",
+      "is_mock": false,
+      "review_notes": [
+        "Пример обязанности из базы знаний. Необходимо подтвердить, что это реальная задача специалиста."
+      ],
+      "evidence_status": "active"
+    },
+    {
+      "id": "727b7ccb-770d-4910-9b95-634330209cf2",
+      "parent_id": "c6c1ab6d-7386-4ca8-b431-27b4db1f24a3",
+      "kind": "task",
+      "title": "Проводить анализ данных, источников данных и витрин данных Участвовать в разработке хранилищ в роли аналитика-данных Заниматься разработкой и анализом DQ-метрик для источников данных, проводить приемку DQ-метрик в эксплуатацию Разработывать скрипты для постановки сервисов/DQ источников на мониторинг/алертинг Участвовать в разработке процесса приемки в СЭ источников данных Заниматься проверкой каче",
+      "operationality": "uncertain",
+      "evidence": {
+        "evidence_message_ids": [],
+        "evidence_source_ids": [
+          "https://trudvsem.ru/vacancy/card/1035009567450/f23fed6b-c328-11f1-9a33-81fa0fc133be"
+        ],
+        "quotes": []
+      },
+      "review_status": "needs_review",
+      "is_mock": false,
+      "review_notes": [
+        "Пример обязанности из базы знаний. Необходимо подтвердить, что это реальная задача специалиста."
+      ],
+      "evidence_status": "active"
+    },
+    {
+      "id": "34ed9d83-bfe7-4ccf-9f15-b723b354b0a1",
+      "parent_id": "c6c1ab6d-7386-4ca8-b431-27b4db1f24a3",
+      "kind": "task",
+      "title": "Разработка и актуализация дашбордов для мониторинга KPI. Предиктивная аналитика и построение прогнозных моделей. Формирование регламентной и внеплановой отчетности для руководства. Внедрение комплексной методики валидации данных в системе ETL с использованием алгоритмов машинного обучения.",
+      "operationality": "uncertain",
+      "evidence": {
+        "evidence_message_ids": [],
+        "evidence_source_ids": [
+          "https://trudvsem.ru/vacancy/card/1161690131965/6122f979-94cb-11f1-9253-c35c7c22d563"
+        ],
+        "quotes": []
+      },
+      "review_status": "needs_review",
+      "is_mock": false,
+      "review_notes": [
+        "Пример обязанности из базы знаний. Необходимо подтвердить, что это реальная задача специалиста."
+      ],
+      "evidence_status": "active"
+    },
+    {
+      "id": "4fa50025-ad64-44cc-9a93-d962ed90ebf4",
+      "parent_id": "c6c1ab6d-7386-4ca8-b431-27b4db1f24a3",
+      "kind": "task",
+      "title": "- Выполнение статистических расчетов на основе соответствующих математических и технических средств; - Работа с внутренними базами данных; - Расчет агрегированных и производных статистических показателей; - Подготовка презентаций; - Подготовка аналитических, информационных и других материалов.",
+      "operationality": "uncertain",
+      "evidence": {
+        "evidence_message_ids": [],
+        "evidence_source_ids": [
+          "https://trudvsem.ru/vacancy/card/1037828011627/40ad0e98-c20e-11f1-aa68-7523fb122f6d"
+        ],
+        "quotes": []
+      },
+      "review_status": "needs_review",
+      "is_mock": false,
+      "review_notes": [
+        "Пример обязанности из базы знаний. Необходимо подтвердить, что это реальная задача специалиста."
+      ],
+      "evidence_status": "active"
+    },
+    {
+      "id": "c0d8f86c-7ba3-4866-a5b3-61b6c8e9fd03",
+      "parent_id": "c6c1ab6d-7386-4ca8-b431-27b4db1f24a3",
+      "kind": "task",
+      "title": "Решение задач по внедрению LLM, разработке RAG-агентов, созданию собственной LLM и ML-платформы Участие в полном цикле разработки, от постановки задачи до внедрения Создание высоконагруженных ML-сервисов и написать production-ready кода Проведение исследований и внедрение их результатов в продукты",
+      "operationality": "uncertain",
+      "evidence": {
+        "evidence_message_ids": [],
+        "evidence_source_ids": [
+          "https://trudvsem.ru/vacancy/card/1035009567450/ebf243b3-c30d-11f1-9a33-81fa0fc133be"
+        ],
+        "quotes": []
+      },
+      "review_status": "needs_review",
+      "is_mock": false,
+      "review_notes": [
+        "Пример обязанности из базы знаний. Необходимо подтвердить, что это реальная задача специалиста."
+      ],
+      "evidence_status": "active"
+    }
+  ],
+  "available_message_ids": [
+    "1"
+  ],
+  "available_source_ids": [
+    "31",
+    "30",
+    "29",
+    "28",
+    "27",
+    "26",
+    "25",
+    "24",
+    "23",
+    "22",
+    "67",
+    "66",
+    "65",
+    "64",
+    "63",
+    "62",
+    "61",
+    "60",
+    "59",
+    "https://trudvsem.ru/vacancy/card/1217700010440/511c3618-698b-11f1-b58e-dd53c9fce633",
+    "https://trudvsem.ru/vacancy/card/1043600029670/17e6db60-59c9-11f1-ac0f-f1a19d144bdd",
+    "https://trudvsem.ru/vacancy/card/26579480-c159-11f1-a6ab-f7c7dbb1567d/c57b3e18-ceef-11f1-a4c2-5d9f315854b2",
+    "https://trudvsem.ru/vacancy/card/1035009567450/f23fed6b-c328-11f1-9a33-81fa0fc133be",
+    "https://trudvsem.ru/vacancy/card/1161690131965/6122f979-94cb-11f1-9253-c35c7c22d563",
+    "https://trudvsem.ru/vacancy/card/1037828011627/40ad0e98-c20e-11f1-aa68-7523fb122f6d",
+    "https://trudvsem.ru/vacancy/card/1035009567450/ebf243b3-c30d-11f1-9a33-81fa0fc133be",
+    "https://trudvsem.ru/vacancy/card/1035009567450/c2ffdd0a-c2ea-11f1-aa68-7523fb122f6d"
+  ],
+  "methodologist_questions": [
+    "Проверьте необходимость следующих навыков: Excel; NumPy; Pandas; PostgreSQL; Power BI; Python; SQL",
+    "Уточните следующие вопросы по профессии: Почему с помощью функции pd.read_html() с индексом 1 не показывает таблицу?; Как правильно понять и использовать axis в Pandas и Numpy?; Как получить последнюю запись для определённого поля?; Как агентству недвижимости поддерживать актуальность объектов в CRM при частых изменениях?; Пробую написать трейдинг бота, выскакивает одна ошибка(401) не могу разобраться, предположение что ошибка в AIP?; Как мне перестроить sql-запрос так, чтобы сообщение не удалялось, с изменением его содержания в начале?; Как ИИ использовать для написания sql запросов?; Как получить доступ к SQL-базе Bitrix 14.5?; Как оценить рентабельность стартапа?",
+    "Проверьте актуальность технических вопросов из базы знаний и их применимость к профессии.",
+    "Технические вопросы не отражают всю повседневную работу специалиста.",
+    "Принятые ответы форумов могут быть устаревшими или неточными."
+  ],
+  "scout_context": {
+    "skills": [
+      "Excel",
+      "NumPy",
+      "Pandas",
+      "PostgreSQL",
+      "Power BI",
+      "Python",
+      "SQL"
+    ],
+    "requirements": [],
+    "top_skills": [
+      {
+        "skill": "Excel",
+        "vacancies_count": 1
+      },
+      {
+        "skill": "NumPy",
+        "vacancies_count": 1
+      },
+      {
+        "skill": "Pandas",
+        "vacancies_count": 1
+      },
+      {
+        "skill": "PostgreSQL",
+        "vacancies_count": 1
+      },
+      {
+        "skill": "Power BI",
+        "vacancies_count": 1
+      },
+      {
+        "skill": "Python",
+        "vacancies_count": 1
+      },
+      {
+        "skill": "SQL",
+        "vacancies_count": 1
+      }
+    ],
+    "discussion_questions": [
+      "Почему с помощью функции pd.read_html() с индексом 1 не показывает таблицу?",
+      "Как правильно понять и использовать axis в Pandas и Numpy?",
+      "Как получить последнюю запись для определённого поля?",
+      "Как агентству недвижимости поддерживать актуальность объектов в CRM при частых изменениях?",
+      "Пробую написать трейдинг бота, выскакивает одна ошибка(401) не могу разобраться, предположение что ошибка в AIP?",
+      "Как мне перестроить sql-запрос так, чтобы сообщение не удалялось, с изменением его содержания в начале?",
+      "Как ИИ использовать для написания sql запросов?",
+      "Как получить доступ к SQL-базе Bitrix 14.5?",
+      "Как оценить рентабельность стартапа?"
+    ],
+    "vacancy_descriptions": [],
+    "discussion_texts": [
+      {
+        "text": "Есть гугл таблица, в ней 2 листа. Читаю первый лист: tables = pd.read_html('https://docs.google.com/********', encoding='utf-8') df = pd.DataFrame(tables[0]) first_rowA = df[['A', 'B', 'C']].dropna() print(first_rowA.to_string(index=False, header=False)) - успех. Пытаюсь прочитать второй лист, меняя индекс на 1 (df = pd.DataFrame(tables[1])) - непонятная ошибка. Ок, пошел другим путем, чтобы проверить работу в принципе: tables = pd.read_html('https://docs.google.com/****************', encoding='utf-8') first_rowA = tables[1] print(first_rowA.head()) В данном случае выводит имя первого и второго листа таблицы, но если я тут же поменяю на first_rowA = tables[0] , то корректно будет выводить всю таблицу первого листа. В чем подвох? Traceback: Traceback (most recent call last): File \"c:\\progect\\bot.py\", line 23, in first_rowA = df[['A', 'B', 'C']].dropna() File \"C:\\Users\\***\\AppData\\Local\\Programs\\Python\\Python310\\lib\\site-packages\\pandas\\core\\frame.py\", line 4119, in __getitem__ indexer = self.columns._get_indexer_strict(key, \"columns\")[1] File \"C:\\Users\\***\\AppData\\Local\\Programs\\Python\\Python310\\lib\\site-packages\\pandas\\core\\indexes\\base.py\", line 6212, in _get_indexer_strict self._raise_if_missing(keyarr, indexer, axis_name) File \"C:\\Users\\***\\AppData\\Local\\Programs\\Python\\Python310\\lib\\site-packages\\pandas\\core\\indexes\\base.py\", line 6261, in _raise_if_missing raise KeyError(f\"None of [{key}] are in the [{axis_name}]\") KeyError: \"None of [Index(['A', 'B', 'C'], dtype='object')] are in the [columns]\"",
+        "source_id": "67"
+      },
+      {
+        "text": "У меня использование axis, например, при методе sum вызывает трудности. Проблема в том, что в разных методах этот параметр по-разному можно интерпретировать. Например, в .reindex мы указываем, какую ось мы используем для переиндексации (0 — по индексам, 1 — по столбцам), а вот в .mean, .sum и так далее мы указываем, вдоль какой оси будет происходить операция. На векторах или матрицах проблем выучить это нет, но что будет, когда пойдут трёхмерные массивы и массивы с большей размерностью? Можно ли как-то интерполировать эти правила на n-мерные тензоры?",
+        "source_id": "66"
+      },
+      {
+        "text": "добрый день есть таблица clients client; paramname; paramvalue; date; source; В данную таблицу ежедневно грузятся clinet (ид уникальный), меняются параметры и их значения как вывести ид client where paramname=pas and paramvalue=2 and source=web но вывести последнюю запись по дате date в MSSQL",
+        "source_id": "65"
+      },
+      {
+        "text": "В быстро меняющемся рынке недвижимости данные по объектам часто обновляются: цена, статус (свободен/забронирован), сроки, документы. Из-за этого объявления на площадках быстро устаревают. Как правильно построить процесс/систему, чтобы поддерживать актуальность объектов в CRM и синхронизировать изменения с таблицами/сайтом? Интересуют именно технические подходы: модель данных, журнал изменений, валидация, интеграции через API. Контекст: реальным примером может быть работа “Shiva Associates” — real estate agents in Greater Noida , где часть обновлений приходит с выездов/звонков (то есть вручную), а часть — из цифровых источников. Какие best practices вы бы рекомендовали для контроля качества данных и предотвращения “устаревших” объектов?",
+        "source_id": "64"
+      },
+      {
+        "text": "Ошибка выглядит следующим образом Traceback (most recent call last): File \"C:\\Users\\User\\Desktop\\tradete\\Trade_bot\\main.py\", line 57, in asyncio.run(main()) File \"C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\runners.py\", line 194, in run return runner.run(main) ^^^^^^^^^^^^^^^^ File \"C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\runners.py\", line 118, in run return self._loop.run_until_complete(task) ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ File \"C:\\Users\\User\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\asyncio\\base_events.py\", line 687, in run_until_complete return future.result() ^^^^^^^^^^^^^^^ File \"C:\\Users\\User\\Desktop\\tradete\\Trade_bot\\main.py\", line 40, in main eq, bal, u, r = bybit.get_equity() ^^^^^^^^^^^^^^^^^^ File \"C:\\Users\\User\\Desktop\\tradete\\Trade_bot\\infra\\bybit_client.py\", line 15, in get_equity r = self.get_wallet() ^^^^^^^^^^^^^^^^^ File \"C:\\Users\\User\\Desktop\\tradete\\Trade_bot\\infra\\bybit_client.py\", line 126, in get_wallet return self.http.get_wallet_balance(accountType=\"UNIFIED\") ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ File \"C:\\Users\\User\\Desktop\\tradete\\Trade_bot\\.venv\\Lib\\site-packages\\pybit\\_v5_account.py\", line 21, in get_wallet_balance return self._submit_request( ^^^^^^^^^^^^^^^^^^^^^ File \"C:\\Users\\User\\Desktop\\tradete\\Trade_bot\\.venv\\Lib\\site-packages\\pybit\\_http_manager.py\", line 195, in _submit_request self._check_status_code(response, method, path, req_params) File \"C:\\Users\\User\\Desktop\\tradete\\Trade_bot\\.venv\\Lib\\site-packages\\pybit\\_http_manager.py\", line 255, in _check_status_code raise FailedRequestError( pybit.exceptions.FailedRequestError: Http status code is not 200. (ErrCode: 401) (ErrTime: 11:15:20). Request → GET https://api-testnet.bybit.com/v5/account/wallet-balance: accountType=UNIFIED. Пытаюсь привязать авто торговлю пока что к дэмо аккаунту, не получается и всё тут. Есть кто может помочь?",
+        "source_id": "63"
+      },
+      {
+        "text": "Как мне перестроить sql-запрос так, чтобы сообщение не удалялось, с изменением его содержания в начале? у меня есть 3 запроса: const-string v7, \"DELETE FROM messages WHERE chat_id = ? AND delayed_attrs_time_to_fire >= ? AND delayed_attrs_time_to_fire <= ? AND id NOT IN (\" const-string v7, \"DELETE FROM messages WHERE chat_id = ? AND time >= ? AND time <= ? AND id NOT IN (\" const-string v1, \"DELETE FROM messages WHERE chat_id = ? AND id in (\" (взял из декомпилированного .apk-файла apktool'ом) мне нужно изменить его так, чтобы сообщение не удалялось, а изменялось, в начале появилась цифра 1. у меня пока получилось UPDATE messages SET text= и тд. но мне нужно понять как сделать правильно чтобы работало, тк когда я пытался делать 5 раз разными способами добавление 1 в начало. максимум сохранялось сообщение. что я проверял: UPDATE messages SET text=CONCAT('1', COALESCE(text,'')) WHERE chatid ? AND time ? AND time ? AND id NOT IN ( UPDATE messages SET text=COALESCE(CONCAT('1 ', COALESCE(text,'')), ' 1') WHERE chatid ? AND time ? AND time ? AND id NOT IN ( UPDATE messages SET text=CONALESCE(CONCAT('1 ', COALESCE(text,'')), ' 1') WHERE chatid ? AND time ? AND time ? AND id NOT IN ( UPDATE messages SET text='1 ' || ifnull(text, '') WHERE chatid ? AND time ? AND time ? AND id NOT IN (",
+        "source_id": "62"
+      },
+      {
+        "text": "Пробовал Qwen и Deepseak. Обычно задачи это доработка готовых сложных запросов с join, window, subquery, cte, hierarchical. В итоге на один запрос нужно повторить итераций 10. Чаты для SQL не сильно подходят или я что-то делаю не так?",
+        "source_id": "61"
+      },
+      {
+        "text": "Здравствуйте, как, имея доступ к панель управления сайта Битрикс и в панель управления на хостинге, узнать IP-адрес и порт SQL-сервера Битрикса ? В самом битриксе доступно только текстовое поле для выполнения запросов. В .settings где указан логин и пароль для базы, её адрес прописан как локалхост. Запросы для выдачаи IP-адреса сервера типа Select SUBSTRING_INDEX(host,':',1) as 'ip' From information_schema.processlist WHERE ID=connection_id(); так же выдают локалхост . Сайт самый простой, на обычном хостинге.",
+        "source_id": "60"
+      },
+      {
+        "text": "Коллеги, я студент, мы с командой два года разрабатываем гибридную платформу для безопасной работы с инженерной документацией (3D-модели, чертежи, спецификации). Ключевые особенности: клиентское шифрование (даже разработчики не имеют доступа к данным), P2P-режим для локальных сетей, облачный режим для удалённого доступа, подключение через генерируемые ключ-файлы. Что то по типу гитхаба, с его ветвями разработки, но только для ведения инженерных проектов с документацией и возможностью чтения этой документации прямо внутри приложения. P2P внедрён для упрощения развёртки на собственном ПК без необходимости получения публичного адреса, а коммуникация происходит за счёт генерируемых файлов, в которых вбит адрес центрального хранилища. То есть можно развернуть на любой машине у себя на рабочем месте. Проект ещё не вышел на рынок. Нужна ваша экспертная оценка: насколько такой продукт востребован сегодня (особенно в контексте импортозамещения и растущих требований к приватности)? Решает ли он какую то конкретную инженерную боль? Стоит ли продолжать разработку в сторону MVP, или есть непреодолимые риски (технические, рыночные, юридические), которые делают идею бесперспективной? Основная сложность больше в обдумывании базовых механизмов (аутентичность), или в организации инфраструктуры по ходу разработки (надёжность)? Заранее спасибо.",
+        "source_id": "59"
+      }
+    ],
+    "responsibility_examples": [
+      {
+        "text": "Подготовка данных для анализа: сбор данных, загрузка данных, преобразование данных в удобный для исследования вид, проверка их качества, аналитические выводы. Статистический анализ, проверка гипотез. Разработка новых продуктивных объектов и сервисов. Генерация новых features, ad-hoc аналитика. Разработка новых метрик. Взаимодействие с заказчиком. Разработка проектных документов. Тесное взаимодейст",
+        "source_id": "https://trudvsem.ru/vacancy/card/1217700010440/511c3618-698b-11f1-b58e-dd53c9fce633"
+      },
+      {
+        "text": "сбори подготовка данных: разработка и сопровождение интеграций с API маркетплейсов (Wildberries, Ozon и т.д.), построение ETL-процессов на Python; управлениехранилищем: создание аналитических витрин и оптимизация сложных SQL-запросов в PostgreSQL; анализи расчет метрик: расчет юнит-экономики, маржинальности, анализ эффективностирекламы и поиск аномалий в данных (Pandas, NumPy); качестводанных: кон",
+        "source_id": "https://trudvsem.ru/vacancy/card/1043600029670/17e6db60-59c9-11f1-ac0f-f1a19d144bdd"
+      },
+      {
+        "text": "Сбор и анализ требований заказчика к BI-отчетности. Анализ источников данных, выявление их корректности, полноты, актуальности и пригодности для достижения поставленных целей. Анализ структуры данных, построение оптимальной модели данных для разработки BI-отчетности. Постановка задач аналитикам, программистам и контроль их исполнения. Координация деятельности соисполнителей при совместном выполнен",
+        "source_id": "https://trudvsem.ru/vacancy/card/26579480-c159-11f1-a6ab-f7c7dbb1567d/c57b3e18-ceef-11f1-a4c2-5d9f315854b2"
+      },
+      {
+        "text": "Проводить анализ данных, источников данных и витрин данных Участвовать в разработке хранилищ в роли аналитика-данных Заниматься разработкой и анализом DQ-метрик для источников данных, проводить приемку DQ-метрик в эксплуатацию Разработывать скрипты для постановки сервисов/DQ источников на мониторинг/алертинг Участвовать в разработке процесса приемки в СЭ источников данных Заниматься проверкой каче",
+        "source_id": "https://trudvsem.ru/vacancy/card/1035009567450/f23fed6b-c328-11f1-9a33-81fa0fc133be"
+      },
+      {
+        "text": "Разработка и актуализация дашбордов для мониторинга KPI. Предиктивная аналитика и построение прогнозных моделей. Формирование регламентной и внеплановой отчетности для руководства. Внедрение комплексной методики валидации данных в системе ETL с использованием алгоритмов машинного обучения.",
+        "source_id": "https://trudvsem.ru/vacancy/card/1161690131965/6122f979-94cb-11f1-9253-c35c7c22d563"
+      },
+      {
+        "text": "- Выполнение статистических расчетов на основе соответствующих математических и технических средств; - Работа с внутренними базами данных; - Расчет агрегированных и производных статистических показателей; - Подготовка презентаций; - Подготовка аналитических, информационных и других материалов.",
+        "source_id": "https://trudvsem.ru/vacancy/card/1037828011627/40ad0e98-c20e-11f1-aa68-7523fb122f6d"
+      },
+      {
+        "text": "Решение задач по внедрению LLM, разработке RAG-агентов, созданию собственной LLM и ML-платформы Участие в полном цикле разработки, от постановки задачи до внедрения Создание высоконагруженных ML-сервисов и написать production-ready кода Проведение исследований и внедрение их результатов в продукты",
+        "source_id": "https://trudvsem.ru/vacancy/card/1035009567450/ebf243b3-c30d-11f1-9a33-81fa0fc133be"
+      },
+      {
+        "text": "Решение задач по внедрению LLM, разработке RAG-агентов, созданию собственной LLM и ML-платформы Участие в полном цикле разработки, от постановки задачи до внедрения Создание высоконагруженных ML-сервисов и написать production-ready кода Проведение исследований и внедрение их результатов в продукты",
+        "source_id": "https://trudvsem.ru/vacancy/card/1035009567450/c2ffdd0a-c2ea-11f1-aa68-7523fb122f6d"
+      }
+    ],
+    "technical_question_examples": [
+      {
+        "question": "Как оценить рентабельность стартапа?",
+        "answer_example": "",
+        "source_url": "http://qna.habr.com/q/1410388",
+        "published_at": "2026-04-20T05:28:17+00:00"
+      },
+      {
+        "question": "Как получить доступ к SQL-базе Bitrix 14.5?",
+        "answer_example": "",
+        "source_url": "http://qna.habr.com/q/1409638",
+        "published_at": "2026-03-18T15:39:47+00:00"
+      },
+      {
+        "question": "Как ИИ использовать для написания sql запросов?",
+        "answer_example": "",
+        "source_url": "http://qna.habr.com/q/1409184",
+        "published_at": "2026-03-02T17:17:03+00:00"
+      },
+      {
+        "question": "Как мне перестроить sql-запрос так, чтобы сообщение не удалялось, с изменением его содержания в начале?",
+        "answer_example": "",
+        "source_url": "http://qna.habr.com/q/1408334",
+        "published_at": "2026-02-01T11:06:15+00:00"
+      },
+      {
+        "question": "Пробую написать трейдинг бота, выскакивает одна ошибка(401) не могу разобраться, предположение что ошибка в AIP?",
+        "answer_example": "",
+        "source_url": "http://qna.habr.com/q/1407914",
+        "published_at": "2026-01-18T11:21:18+00:00"
+      },
+      {
+        "question": "Как агентству недвижимости поддерживать актуальность объектов в CRM при частых изменениях?",
+        "answer_example": "",
+        "source_url": "http://qna.habr.com/q/1407846",
+        "published_at": "2026-01-16T08:41:07+00:00"
+      },
+      {
+        "question": "Как получить последнюю запись для определённого поля?",
+        "answer_example": "",
+        "source_url": "http://qna.habr.com/q/1406562",
+        "published_at": "2025-12-03T11:59:26+00:00"
+      },
+      {
+        "question": "Как правильно понять и использовать axis в Pandas и Numpy?",
+        "answer_example": "",
+        "source_url": "http://qna.habr.com/q/1412118",
+        "published_at": "2026-08-13T10:01:35+00:00"
+      },
+      {
+        "question": "Почему с помощью функции pd.read_html() с индексом 1 не показывает таблицу?",
+        "answer_example": "",
+        "source_url": "http://qna.habr.com/q/1407276",
+        "published_at": "2025-12-24T14:40:18+00:00"
+      }
+    ],
+    "caveats": [
+      "Технические вопросы не отражают всю повседневную работу специалиста.",
+      "Принятые ответы форумов могут быть устаревшими или неточными."
+    ],
+    "ai_analysis": {
+      "profession_description": "Data Analyst — это профессия, которая включает в себя анализ и интерпретацию данных для принятия решений. Профессионалы этой профессии работают в различных отраслях, от финансы до медицины, помогая компаниям делать более точные прогнозы и принимать более эффективные решения.",
+      "key_skills": [
+        "Умение анализировать и интерпретировать данные",
+        "Навыки работы с различными статистическими инструментами",
+        "Коммуникабельность и способность к взаимодействию с различными группами людей",
+        "Умение работать в команде и вести проекты",
+        "Умение использовать статистические модели и алгоритмы",
+        "Умение работать с большим объемом данных",
+        "Умение создавать и интерпретировать отчеты и презентации",
+        "Умение работать с различными базами данных",
+        "Умение работать с различными языками программирования",
+        "Умение работать с различными статистическими языками программирования"
+      ],
+      "typical_tasks": [
+        "Анализ данных для принятия решений",
+        "Создание отчетов и презентаций",
+        "Работа с различными базами данных",
+        "Работа с различными языками программирования",
+        "Работа с различными статистическими языками программирования",
+        "Работа с различными статистическими инструментами",
+        "Работа с различными статистическими моделями"
+      ],
+      "technical_challenges": [
+        "Обработка больших объемов данных",
+        "Работа с различными статистическими языками программирования",
+        "Работа с различными статистическими инструментами",
+        "Работа с различными статистическими моделями",
+        "Работа с различными базами данных"
+      ],
+      "interview_topics": [
+        "Умение анализировать и интерпретировать данные",
+        "Умение работать с различными статистическими инструментами",
+        "Коммуникабельность и способность к взаимодействию с различными группами людей",
+        "Умение работать в команде и вести проекты",
+        "Умение использовать статистические модели и алгоритмы",
+        "Умение работать с различными базами данных",
+        "Умение работать с различными языками программирования"
+      ],
+      "persona_context": [
+        "Профессионал, который анализирует данные для компании по продажам",
+        "Профессионал, который анализирует данные для компании по маркетингу",
+        "Профессионал, который анализирует данные для компании по финансы",
+        "Профессионал, который анализирует данные для компании по медицине",
+        "Профессионал, который анализирует данные для компании по образованию"
+      ]
+    }
+  },
+  "transcript_version": 3,
+  "scout_warnings": [],
+  "scout_data_mode": "unknown",
+  "validation_errors": [],
+  "quality_review": {
+    "status": "needs_review",
+    "checked_nodes": 9,
+    "issues_count": 24,
+    "issues": [
+      {
+        "type": "not_approved",
+        "node_id": "f1e86e6f-901a-4dd8-8fcf-b306bf5e512e",
+        "message": "Узел ещё не утверждён методологом."
+      },
+      {
+        "type": "uncertain_operationality",
+        "node_id": "c6c1ab6d-7386-4ca8-b431-27b4db1f24a3",
+        "message": "Требуется уточнить операциональность узла."
+      },
+      {
+        "type": "not_approved",
+        "node_id": "c6c1ab6d-7386-4ca8-b431-27b4db1f24a3",
+        "message": "Узел ещё не утверждён методологом."
+      },
+      {
+        "type": "non_operational",
+        "node_id": "bd697000-ac20-4ed3-b986-5ec493df7695",
+        "message": "Задача или действие недостаточно операциональны."
+      },
+      {
+        "type": "uncertain_operationality",
+        "node_id": "bd697000-ac20-4ed3-b986-5ec493df7695",
+        "message": "Требуется уточнить операциональность узла."
+      },
+      {
+        "type": "not_approved",
+        "node_id": "bd697000-ac20-4ed3-b986-5ec493df7695",
+        "message": "Узел ещё не утверждён методологом."
+      },
+      {
+        "type": "non_operational",
+        "node_id": "6f4f0035-400c-451b-8884-4b0e37ddd7c2",
+        "message": "Задача или действие недостаточно операциональны."
+      },
+      {
+        "type": "uncertain_operationality",
+        "node_id": "6f4f0035-400c-451b-8884-4b0e37ddd7c2",
+        "message": "Требуется уточнить операциональность узла."
+      },
+      {
+        "type": "not_approved",
+        "node_id": "6f4f0035-400c-451b-8884-4b0e37ddd7c2",
+        "message": "Узел ещё не утверждён методологом."
+      },
+      {
+        "type": "non_operational",
+        "node_id": "dd793b22-59f4-49aa-adfd-e1a9457639a6",
+        "message": "Задача или действие недостаточно операциональны."
+      },
+      {
+        "type": "uncertain_operationality",
+        "node_id": "dd793b22-59f4-49aa-adfd-e1a9457639a6",
+        "message": "Требуется уточнить операциональность узла."
+      },
+      {
+        "type": "not_approved",
+        "node_id": "dd793b22-59f4-49aa-adfd-e1a9457639a6",
+        "message": "Узел ещё не утверждён методологом."
+      },
+      {
+        "type": "non_operational",
+        "node_id": "727b7ccb-770d-4910-9b95-634330209cf2",
+        "message": "Задача или действие недостаточно операциональны."
+      },
+      {
+        "type": "uncertain_operationality",
+        "node_id": "727b7ccb-770d-4910-9b95-634330209cf2",
+        "message": "Требуется уточнить операциональность узла."
+      },
+      {
+        "type": "not_approved",
+        "node_id": "727b7ccb-770d-4910-9b95-634330209cf2",
+        "message": "Узел ещё не утверждён методологом."
+      },
+      {
+        "type": "non_operational",
+        "node_id": "34ed9d83-bfe7-4ccf-9f15-b723b354b0a1",
+        "message": "Задача или действие недостаточно операциональны."
+      },
+      {
+        "type": "uncertain_operationality",
+        "node_id": "34ed9d83-bfe7-4ccf-9f15-b723b354b0a1",
+        "message": "Требуется уточнить операциональность узла."
+      },
+      {
+        "type": "not_approved",
+        "node_id": "34ed9d83-bfe7-4ccf-9f15-b723b354b0a1",
+        "message": "Узел ещё не утверждён методологом."
+      },
+      {
+        "type": "non_operational",
+        "node_id": "4fa50025-ad64-44cc-9a93-d962ed90ebf4",
+        "message": "Задача или действие недостаточно операциональны."
+      },
+      {
+        "type": "uncertain_operationality",
+        "node_id": "4fa50025-ad64-44cc-9a93-d962ed90ebf4",
+        "message": "Требуется уточнить операциональность узла."
+      },
+      {
+        "type": "not_approved",
+        "node_id": "4fa50025-ad64-44cc-9a93-d962ed90ebf4",
+        "message": "Узел ещё не утверждён методологом."
+      },
+      {
+        "type": "non_operational",
+        "node_id": "c0d8f86c-7ba3-4866-a5b3-61b6c8e9fd03",
+        "message": "Задача или действие недостаточно операциональны."
+      },
+      {
+        "type": "uncertain_operationality",
+        "node_id": "c0d8f86c-7ba3-4866-a5b3-61b6c8e9fd03",
+        "message": "Требуется уточнить операциональность узла."
+      },
+      {
+        "type": "not_approved",
+        "node_id": "c0d8f86c-7ba3-4866-a5b3-61b6c8e9fd03",
+        "message": "Узел ещё не утверждён методологом."
+      }
+    ],
+    "recommendation": "Перед утверждением карты требуется проверка методологом."
+  }
+}
