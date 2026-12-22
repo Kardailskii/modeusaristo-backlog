@@ -1,6 +1,6 @@
 # ModeusAristo · общая сборка
 
-Включены Scout, агенты, Synthesizer, SQLite, Blueprint и прежний Streamlit. Реализованы базовый проход MVP 1 и шаги фронтенда 4–5 из MVP 2. Этапы 6–9 остаются в очереди.
+Включены Scout, агенты, Synthesizer, SQLite, Blueprint и прежний Streamlit. В редакторе доступны версии, проверка карты, добавление интервью и ЗУН. [Подробный статус по ролям](../docs/status/README.md).
 
 ## Запуск
 
