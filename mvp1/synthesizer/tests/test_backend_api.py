@@ -102,6 +102,71 @@ def test_map_persistence_and_versioning(client):
     assert got.json()["map"]["profession"] == "Data Analyst"
 
 
+def test_expected_version_prevents_lost_update(client):
+    create = client.post(
+        "/api/researches",
+        json={"profession": "Business Analyst", "level": "Middle"},
+    )
+    research_id = create.json()["research_id"]
+    snap = client.post(
+        f"/api/researches/{research_id}/snapshots",
+        json={"sources": {"vacancies": [{"id": "v1"}]}},
+    )
+    snapshot_id = snap.json()["snapshot_id"]
+
+    def body(version):
+        return {
+            "profession": "Business Analyst",
+            "nodes": [
+                {"id": "n1", "kind": "profession", "title": "Business Analyst"}
+            ],
+            "version": version,
+        }
+
+    first = client.post(
+        "/api/maps",
+        json={
+            "research_id": research_id,
+            "snapshot_id": snapshot_id,
+            "version": 1,
+            "expected_version": 0,
+            "map": body(1),
+        },
+    )
+    assert first.status_code == 200
+    first_id = first.json()["map_id"]
+
+    stale = client.post(
+        "/api/maps",
+        json={
+            "research_id": research_id,
+            "snapshot_id": snapshot_id,
+            "version": 2,
+            "expected_version": 0,
+            "map": body(2),
+        },
+    )
+    assert stale.status_code == 409
+    detail = stale.json()["detail"]
+    assert detail["actual_version"] == 1
+    assert detail["map_id"] == first_id
+    # Потерянная правка не перезаписала первую версию.
+    assert len(client.get(f"/api/maps?research_id={research_id}").json()) == 1
+
+    fresh = client.post(
+        "/api/maps",
+        json={
+            "research_id": research_id,
+            "snapshot_id": snapshot_id,
+            "version": 2,
+            "expected_version": 1,
+            "map": body(2),
+        },
+    )
+    assert fresh.status_code == 200
+    assert len(client.get(f"/api/maps?research_id={research_id}").json()) == 2
+
+
 def test_map_validation_rejects_empty_nodes(client):
     create = client.post(
         "/api/researches",

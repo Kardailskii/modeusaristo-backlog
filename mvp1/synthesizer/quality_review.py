@@ -107,7 +107,7 @@ def quality_review(map_data: dict) -> dict:
 
         # Спорные утверждения: требуют проверки методолога/эксперта.
         needs_review = (
-            node.get("review_status") in {"needs_review", "needs_evidence"}
+            node.get("review_status") in {"needs_review", "needs_evidence", "changes_requested"}
             or evidence.get("evidence_status") == "stale"
             or node.get("operationality") == "uncertain"
         )

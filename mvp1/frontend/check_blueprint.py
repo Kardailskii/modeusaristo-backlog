@@ -66,7 +66,8 @@ def check_offline(page, folder):
     assert "T1" in page.inner_text("#toast")
     assert page.locator(".node").count() == 4
     page.set_viewport_size({"width": 390, "height": 844})
-    click(page, "panel")
+    page.wait_for_selector("#panel:visible")
+    page.locator("#panel").click()
     assert "создания заказа" in page.inner_text("aside")
     page.set_viewport_size({"width": 1440, "height": 900})
     print("OK offline: graph, navigation, versions, broken parent, mobile")
@@ -74,6 +75,8 @@ def check_offline(page, folder):
 
 def check_live(page, folder):
     page.goto("http://127.0.0.1:8000/blueprint")
+    page.wait_for_selector('nav button[data-do="research"]')
+    page.locator('nav button[data-do="research"]').click()
     page.wait_for_selector("#records button")
     click(page, "snapshot")
     page.wait_for_selector("#question")
@@ -92,6 +95,10 @@ def check_live(page, folder):
     page.wait_for_function("document.querySelector('#answer').value.length>0")
     click(page, "compose")
     page.wait_for_selector("main:visible")
+    page.wait_for_function("!busy")
+    auto_zun = page.locator(".zun").count()
+    assert auto_zun >= 3, "После сборки карты агент не подобрал ЗУН"
+    assert page.evaluate("(data.action_zun_links || []).every((l) => l.origin === 'agent')")
     assert "Синтетическое интервью" in page.inner_text("#info")
     assert "Источник не указан" not in page.inner_text("#info")
     quote = page.inner_text("#info h2")
@@ -113,13 +120,17 @@ def check_live(page, folder):
         for key in ("description", "rationale", "assessment"):
             page.fill("#" + key, kind + " " + key)
         click(page, "attach")
+    assert page.locator(".zun").count() == auto_zun + 3
+    manual_zun = page.locator(".zun").count()
     click(page, "save")
     page.wait_for_selector("dialog", state="hidden")
     page.reload()
     click(page, "open")
     click(page, "remote")
     page.wait_for_selector("dialog", state="hidden")
-    assert page.locator(".zun").count() == 3
+    assert page.locator(".zun").count() == manual_zun
+    all_links = page.evaluate("(data.action_zun_links || []).length")
+    assert all_links >= manual_zun
     assert quote in page.inner_text("#info")
     click(page, "save")
     page.wait_for_selector("dialog", state="hidden")
@@ -134,7 +145,7 @@ def check_live(page, folder):
         assert "skill assessment" in text
         if fmt == "json":
             exported = json.loads(text)
-            assert len(exported["action_zun_links"]) == 3
+            assert len(exported["action_zun_links"]) == all_links
             assert (
                 exported["sources"][0]["snapshot_id"] == exported["scout_snapshot_id"]
             )
@@ -144,8 +155,38 @@ def check_live(page, folder):
             assert action["evidence"]["evidence_message_ids"]==["M2"]
             assert action["title"] in action["evidence"]["quotes"][0]
     print(
-        "OK API: Scout, agent error + actual extractive agents, compose, quote, 3 ZUN, v2, JSON/Markdown"
+        "OK API: Scout, agent error + actual extractive agents, compose, auto + manual ZUN, quote, v2, JSON/Markdown"
     )
+
+
+def check_append(page):
+    before = page.evaluate("data")
+    click(page, "agents")
+    page.wait_for_selector("#question")
+    assert page.inner_text("[data-do=compose]") == "Дополнить карту"
+    page.fill("#question", "Как проверяете доступность сервера?")
+    page.fill("#answer", "Проверяю доступность сервера через HTTP-запрос к служебному маршруту.")
+    click(page, "compose")
+    page.wait_for_function("!busy", timeout=25000)
+    after = page.evaluate("data")
+    assert after["version"] == before["version"] + 1
+    prior = before["interview"]["messages"]
+    current = after["interview"]["messages"]
+    assert current[:len(prior)] == prior and len(current) == len(prior) + 2
+    assert len({m["id"] for m in current}) == len(current)
+    for key in ("sources", "zun_items", "action_zun_links"):
+        assert all(item in after[key] for item in before[key])
+    for n in before["nodes"]:
+        restored = next(r for r in after["nodes"] if r["id"] == n["id"])
+        assert restored["title"] == n["title"] and restored.get("parent_id") == n.get("parent_id")
+    assert any(current[-1]["id"] in n.get("evidence", {}).get("evidence_message_ids", [])
+               for n in after["nodes"] if n["kind"] == "action")
+    click(page, "agents")
+    click(page, "compose")
+    page.wait_for_selector("#problem:visible")
+    assert "уже в карте" in page.inner_text("#problem")
+    assert page.evaluate("data.version") == after["version"]
+    print("OK append: previous graph, ZUN, evidence, unique messages, no empty version")
 
 
 def main():
@@ -179,6 +220,7 @@ def main():
             check_offline(page, directory)
             with servers():
                 check_live(page, directory)
+                check_append(page)
             assert not errors, errors
         finally:
             browser.close()

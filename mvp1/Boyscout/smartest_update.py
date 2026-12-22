@@ -1,4 +1,5 @@
 import json
+import os
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -14,11 +15,20 @@ STATUS_FILE = Path(__file__).resolve().parent / "data" / "smart_update_status.js
 MAX_AGE = timedelta(hours=24)
 VACANCY_LIMIT = 100
 VACANCY_MAX_PAGES = 3
-MODEL = "qwen2.5:3b"
+HABR_LIMIT = 25
+MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:3b-instruct")
 
 _LOCK = threading.RLock()
 _RUNNING = set()
 _ERRORS = {}
+
+
+def _log(*parts):
+    """Печать, которая не должна ронять фоновый сбор из-за кодировки консоли."""
+    try:
+        print(*parts, flush=True)
+    except UnicodeEncodeError:
+        print(*(str(part).encode("ascii", "replace").decode("ascii") for part in parts), flush=True)
 
 
 def _read_status():
@@ -47,7 +57,8 @@ def _last_update(profession):
 
 
 def _folder(profession):
-    return STATUS_FILE.parent / "snapshots" / profession
+    safe = "".join("_" if ch in '<>:"/\\|?*' else ch for ch in str(profession)).strip(" .") or "profession"
+    return STATUS_FILE.parent / "snapshots" / safe
 
 
 def _get_data(profession):
@@ -85,17 +96,47 @@ def _perform_refresh(profession):
                                     limit=VACANCY_LIMIT, max_pages=VACANCY_MAX_PAGES,
                                     raw_dir=raw / "trudvsem"),
             "habr_qna": pool.submit(forum_parcer.collect_profession, profession,
-                                    forum_parcer.PROFESSIONS[profession], raw_dir=raw / "habr"),
+                                    forum_parcer.PROFESSIONS[profession], raw_dir=raw / "habr",
+                                    limit=HABR_LIMIT),
         }
         results = {}
         errors = []
+        source_errors = {}
         for source, job in jobs.items():
             try:
                 results[source] = job.result()
                 if not results[source]:
-                    errors.append(f"{source} — пустая выдача")
+                    raise RuntimeError("пустая выдача")
             except Exception as exc:
-                errors.append(f"{source} — {type(exc).__name__}: {exc}")
+                reason = str(exc)
+                if reason == "пустая выдача":
+                    message = f"{source} — пустая выдача"
+                else:
+                    message = f"{source} — {type(exc).__name__}: {reason}"
+                if source == "trudvsem":
+                    # Внешний API может быть недоступен из сети: используем
+                    # вакансии из последнего сохранённого снимка (сборка
+                    # продолжится, Habr при этом собирается заново).
+                    snapshot = read_snapshot(DB_PATH, profession)
+                    cached = [
+                        record for record in (snapshot["sources"] if snapshot else [])
+                        if record.get("source_type") == "vacancy"
+                    ]
+                    if cached:
+                        results[source] = cached
+                        source_errors[source] = message
+                        _log(
+                            "Smart Update: trudvsem недоступен, взяты вакансии "
+                            "из прошлого снимка: " + message
+                        )
+                        continue
+                    # Новая профессия или первый сбор без кэша: продолжаем с тем,
+                    # что доступно (Habr), и сохраняем причину в source_errors.
+                    results[source] = []
+                    source_errors[source] = message
+                    _log("Smart Update: trudvsem недоступен, сбор продолжается без вакансий: " + message)
+                    continue
+                errors.append(message)
         if errors:
             raise RuntimeError(" | ".join(errors))
 
@@ -105,8 +146,10 @@ def _perform_refresh(profession):
 
     vacancies, discussions, diagnostics = prepare_corpus(raw_vacancies, raw_discussions)
     audit = corpus_audit(raw_vacancies, raw_discussions, diagnostics)
+    if source_errors:
+        audit["source_errors"] = source_errors
     init_db()
-    if not vacancies or not discussions:
+    if (not vacancies and not source_errors.get("trudvsem")) or not discussions:
         with closing(get_connection()) as connection, connection:
             save_rejected_inputs(connection, profession, audit)
         source = "trudvsem" if not vacancies else "habr_qna"
@@ -133,6 +176,8 @@ def _perform_refresh(profession):
     if not isinstance(analysis, dict):
         raise RuntimeError("Qwen не завершила анализ; предыдущая база сохранена")
     knowledge["ai_analysis"] = analysis
+    if source_errors:
+        knowledge["source_errors"] = dict(source_errors)
 
     payload = {
         "schema_version": 1,
@@ -148,7 +193,7 @@ def _perform_refresh(profession):
     try:
         atomic_json(folder / "normalized.json", payload)
     except OSError as exc:
-        print(f"SQLite обновлена. Не удалось сохранить метаданные доступности: {exc}")
+        _log(f"SQLite обновлена. Не удалось сохранить метаданные доступности: {exc}")
     return len(vacancies), len(discussions)
 
 
@@ -167,7 +212,7 @@ def _refresh_worker(profession):
     except Exception as exc:
         with _LOCK:
             _ERRORS[profession] = str(exc)
-        print(f"Smart Update: не удалось обновить {profession}: {exc}", flush=True)
+        _log(f"Smart Update: не удалось обновить {profession}: {exc}")
     finally:
         with _LOCK:
             _RUNNING.discard(profession)

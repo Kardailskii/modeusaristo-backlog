@@ -11,8 +11,10 @@ from urllib import error, request
 
 if __package__:
     from .corpus import provenance, save_payload_snapshots
+    from .professions import is_supported, queries_by_profession
 else:
     from corpus import provenance, save_payload_snapshots
+    from professions import is_supported, queries_by_profession
 
 
 PROFESSIONS = (
@@ -183,7 +185,7 @@ def normalize_vacancy(raw):
         raw.get("name")
     )
 
-    if profession not in PROFESSIONS or not title:
+    if not is_supported(profession) or not title:
         return None
 
     url = clean(
@@ -255,7 +257,7 @@ def normalize_discussion(raw):
     if not isinstance(raw, dict):
         return None
 
-    if raw.get("profession") not in PROFESSIONS:
+    if not is_supported(raw.get("profession")):
         return None
 
     title = clean(

@@ -642,9 +642,25 @@ def get_snapshot(research_id: str, snapshot_id: str, test_mode=False):
     return result
 
 
+class VersionConflict(Exception):
+    """Сохранение карты основано на устаревшей версии исследования."""
+
+    def __init__(self, actual_version, map_id=None, expected_version=None):
+        self.actual_version = actual_version
+        self.map_id = map_id
+        self.expected_version = expected_version
+        super().__init__(
+            f"Ожидалась версия {expected_version}, актуальная версия {actual_version}"
+        )
+
+
 def save_activity_map(research_id: str, snapshot_id: str, version: int,
-                      map_data: dict, test_mode=False):
-    """Сохраняет карту как новую версию исследования (AGENTS-09)."""
+                      map_data: dict, test_mode=False, expected_version=None):
+    """Сохраняет карту как новую версию исследования (AGENTS-09).
+
+    При переданном expected_version проверяет актуальную версию исследования
+    и атомарно сохраняет новую (BLUEPRINT-07). Иначе сохраняет как раньше.
+    """
 
     import uuid as _uuid
 
@@ -652,6 +668,24 @@ def save_activity_map(research_id: str, snapshot_id: str, version: int,
     connection = get_connection(test_mode)
 
     try:
+        connection.execute("BEGIN IMMEDIATE")
+        if expected_version is not None:
+            row = connection.execute(
+                """
+                SELECT id, version FROM activity_maps
+                WHERE research_id = ?
+                ORDER BY version DESC LIMIT 1
+                """,
+                (research_id,),
+            ).fetchone()
+            actual = row["version"] if row else 0
+            if actual != expected_version:
+                connection.rollback()
+                raise VersionConflict(
+                    actual,
+                    row["id"] if row else None,
+                    expected_version,
+                )
         connection.execute(
             """
             INSERT INTO activity_maps
@@ -667,6 +701,9 @@ def save_activity_map(research_id: str, snapshot_id: str, version: int,
             ),
         )
         connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
     finally:
         connection.close()
 

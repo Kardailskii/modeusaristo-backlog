@@ -8,12 +8,10 @@ from pathlib import Path
 
 import requests
 
-
-professions = {
-    "Python Developer": ["Python разработчик", "Программист Python", "Python Developer"],
-    "Java Developer": ["Java разработчик", "Программист Java", "Java Developer"],
-    "Data Analyst": ["Аналитик данных", "Data Analyst", "SQL аналитик"],
-}
+if __package__:
+    from .professions import canonical_profession, queries_by_profession as professions
+else:
+    from professions import canonical_profession, queries_by_profession as professions
 
 API_URL = "https://opendata.trudvsem.ru/api/v1/vacancies"
 MAX_PAGES = 3
@@ -68,14 +66,6 @@ _PATTERNS = {
 
 def extract_skills(text):
     return [name for name, pattern in _PATTERNS.items() if pattern.search(text)]
-
-
-def canonical_profession(name):
-    key = " ".join(str(name or "").casefold().replace("-", " ").replace("_", " ").split())
-    for profession, queries in professions.items():
-        if key in {q.casefold() for q in queries}:
-            return profession
-    raise ValueError(f"Профессия пока не поддерживается: {name}")
 
 
 class PageError(RuntimeError):

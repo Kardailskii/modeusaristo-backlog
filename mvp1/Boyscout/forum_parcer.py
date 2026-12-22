@@ -20,21 +20,10 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 
 MAX_AGE_DAYS = 365
 
-PROFESSIONS = {
-    "Python Developer": [
-        "python",
-        "django",
-        "fastapi"
-    ],
-    "Java Developer": [
-        "java",
-        "spring",
-    ],
-    "Data Analyst": [
-        "sql",
-        "pandas",
-    ]
-}
+if __package__:
+    from .professions import tags_by_profession as PROFESSIONS
+else:
+    from professions import tags_by_profession as PROFESSIONS
 
 HEADERS = {
     "User-Agent": "ModeusAristoBoyScout/1.0",
@@ -58,7 +47,15 @@ def _download(url, session, rss=False):
     headers = dict(HEADERS)
     if not rss:
         headers["Accept"] = "text/html"
-    response = session.get(url, headers=headers, timeout=(20, 30), allow_redirects=False)
+    response = None
+    for attempt in range(2):
+        try:
+            response = session.get(url, headers=headers, timeout=(20, 60), allow_redirects=False)
+            break
+        except (requests.Timeout, requests.ConnectionError):
+            if attempt == 1:
+                raise
+            time.sleep(1.0)
     response.raise_for_status()
     if response.status_code != 200:
         raise ValueError(f"HTTP {response.status_code}")
@@ -75,16 +72,43 @@ def get_rss(url, session=requests, raw_path=None):
     return feed.entries
 
 
+RSS_CACHE_FILE = Path(__file__).resolve().parent / "data" / "habr_rss_cache.json"
+
+
+def _read_rss_cache():
+    try:
+        cache = json.loads(RSS_CACHE_FILE.read_text(encoding="utf-8"))
+        return cache if isinstance(cache, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_rss_cache(cache):
+    try:
+        RSS_CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = RSS_CACHE_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(RSS_CACHE_FILE)
+    except OSError:
+        pass
+
+
 def discover_tag_rss(tag, session=requests):
+    key = str(tag).strip().lower()
+    cache = _read_rss_cache()
+    cached = cache.get(key)
+    if isinstance(cached, str) and cached.startswith(BASE_URL + "/rss/"):
+        return cached
     url = f"{BASE_URL}/tag/{tag}/questions"
     soup = BeautifulSoup(_download(url, session), "html.parser")
     for link in soup.find_all("link", href=True):
         if "rss" in link.get("type", "").lower() or "rss" in link["href"].lower():
             rss_url = urljoin(BASE_URL, link["href"])
             if rss_url.startswith(BASE_URL + "/rss/"):
+                cache[key] = rss_url
+                _write_rss_cache(cache)
                 return rss_url
     raise ValueError("RSS тега не найден")
-
 
 def get_date(entry):
     parsed = entry.get("published_parsed")
@@ -203,9 +227,10 @@ def find_fragment(discussions, fragment_id):
     return None
 
 
-def collect_profession(profession, tags, *, raw_dir=None):
+def collect_profession(profession, tags, *, raw_dir=None, limit=None):
     unique = {}
     failures = []
+    invalid_tags = []
     if raw_dir:
         raw_dir.mkdir(parents=True, exist_ok=True)
     with requests.Session() as session:
@@ -214,9 +239,14 @@ def collect_profession(profession, tags, *, raw_dir=None):
                 url = discover_tag_rss(tag, session)
                 entries = get_rss(url, session, raw_dir / f"{index}.xml" if raw_dir else None)
             except (requests.RequestException, ValueError) as exc:
-                failures.append(f"{tag}: {type(exc).__name__} {exc}")
-                if getattr(getattr(exc, "response", None), "status_code", None) == 429:
-                    raise RuntimeError(f"habr_qna: {failures[-1]}") from exc
+                code = getattr(getattr(exc, "response", None), "status_code", None)
+                if code == 429:
+                    raise RuntimeError(f"habr_qna: {tag}: HTTP 429") from exc
+                if code in (404, 410):
+                    invalid_tags.append(tag)
+                    failures.append(f"{tag}: тег не найден на qna.habr.com")
+                else:
+                    failures.append(f"{tag}: {type(exc).__name__} {exc}")
                 continue
             for entry in entries:
                 question = entry_to_discussion(entry, profession, tag)
@@ -227,8 +257,15 @@ def collect_profession(profession, tags, *, raw_dir=None):
         if failures:
             print("habr_qna RSS", *failures)
             if not unique:
+                if invalid_tags and len(invalid_tags) == len(failures):
+                    raise RuntimeError(
+                        "habr_qna: теги не найдены на qna.habr.com: "
+                        + ", ".join(invalid_tags)
+                        + ". Укажите другие теги Habr Q&A."
+                    )
                 raise RuntimeError("habr_qna RSS — " + " | ".join(failures))
-        # Один запрос на уникальный вопрос даже при пересечении тегов.
+        if limit:
+            unique = dict(list(unique.items())[:limit])
         limited = False
         for index, (qid, question) in enumerate(unique.items()):
             if limited:

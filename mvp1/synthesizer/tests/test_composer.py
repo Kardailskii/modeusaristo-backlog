@@ -317,3 +317,101 @@ def test_validator_rejects_non_dict_map():
     errors = validate_map(["это не карта"])
 
     assert errors == ["Карта должна быть объектом"]
+
+
+def test_duplicate_interview_assertions_are_merged():
+    from synthesizer.schemas import InterviewAssertion
+
+    scout = {
+        "status": "success",
+        "data_mode": "mock",
+        "vacancies": [{"id": "mock-vacancy-001"}],
+        "forum_discussions": [],
+    }
+    transcript = [
+        {"id": "M1", "speaker": "interviewer", "text": "Чем вы занимаетесь?", "version": 1, "is_mock": True},
+        {
+            "id": "M2",
+            "speaker": "specialist",
+            "text": "Я разрабатывал и управлял API-интерфейсами для веб-приложений.",
+            "version": 1,
+            "is_mock": True,
+        },
+        {"id": "M3", "speaker": "interviewer", "text": "Что ещё?", "version": 1, "is_mock": True},
+        {
+            "id": "M4",
+            "speaker": "specialist",
+            "text": "Сейчас разрабатываю и управляю API-интерфейсами для сервисов.",
+            "version": 1,
+            "is_mock": True,
+        },
+    ]
+    assertions = [
+        InterviewAssertion(
+            assertion="разрабатывал и управлял API-интерфейсами",
+            question_id="M2",
+            evidence_ids=[],
+            status="needs_review",
+        ),
+        InterviewAssertion(
+            assertion="разрабатываю и управляю API-интерфейсами",
+            question_id="M4",
+            evidence_ids=[],
+            status="needs_review",
+        ),
+    ]
+
+    result = compose_map("Разработчик", scout, transcript, assertions=assertions)
+    actions = [node for node in result["nodes"] if node["kind"] == "action"]
+
+    assert len(actions) == 1
+    assert actions[0]["title"] == "разрабатывал и управлял API-интерфейсами"
+    assert set(actions[0]["evidence"]["evidence_message_ids"]) == {"M2", "M4"}
+    task = next(node for node in result["nodes"] if node["id"] == actions[0]["parent_id"])
+    assert task["title"] != "Выполнять задачи из интервью"
+    assert task["title"].startswith("Разрабатывал")
+    assert set(task["evidence"]["evidence_message_ids"]) == {"M2", "M4"}
+
+
+def test_different_interview_assertions_stay_separate():
+    from synthesizer.schemas import InterviewAssertion
+
+    scout = {
+        "status": "success",
+        "data_mode": "mock",
+        "vacancies": [{"id": "mock-vacancy-001"}],
+        "forum_discussions": [],
+    }
+    transcript = [
+        {"id": "M1", "speaker": "interviewer", "text": "Что делаете?", "version": 1, "is_mock": True},
+        {
+            "id": "M2",
+            "speaker": "specialist",
+            "text": "Разрабатываю API на Python и тестирую интерфейсы.",
+            "version": 1,
+            "is_mock": True,
+        },
+    ]
+    assertions = [
+        InterviewAssertion(
+            assertion="разрабатываю API на Python",
+            question_id="M2",
+            evidence_ids=[],
+            status="needs_review",
+        ),
+        InterviewAssertion(
+            assertion="тестирую интерфейсы",
+            question_id="M2",
+            evidence_ids=[],
+            status="needs_review",
+        ),
+    ]
+
+    result = compose_map("Разработчик", scout, transcript, assertions=assertions)
+    actions = [node for node in result["nodes"] if node["kind"] == "action"]
+
+    assert len(actions) == 2
+    assert {node["title"] for node in actions} == {
+        "разрабатываю API на Python",
+        "тестирую интерфейсы",
+    }

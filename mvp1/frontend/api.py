@@ -4,8 +4,6 @@ from urllib.parse import quote
 # Адрес FastAPI
 MODEUS_API_URL = "http://127.0.0.1:8000"
 
-N8N_WEBHOOK_URL = "http://localhost:5678/webhook/compose"
-
 # Адрес формирования карты деятельности через Backend (AGENTS-08/09).
 # Ранее использовался недоступный n8n-воркфлоу /webhook/compose.
 COMPOSE_URL = f"{MODEUS_API_URL}/api/ai/compose"

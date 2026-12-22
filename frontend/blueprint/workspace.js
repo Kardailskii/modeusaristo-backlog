@@ -1,4 +1,4 @@
-let selectedCorpus,sourceIndex=0,modeLabel='Локальный режим';
+let selectedCorpus,sourceIndex=0,modeLabel='Локальный режим',agentMode='';
 function screenPage(name){
  const map=name==='map';
  $('workspace').hidden=map;
@@ -10,12 +10,12 @@ function screenPage(name){
  document.body.dataset.tab=name;
 }
 function renderScout(list){
- const current=work?.profession||selectedCorpus?.profession||'Python Developer';
+ const current=window._newProfession||work?.profession||selectedCorpus?.profession||'Python Developer';
  $('content').innerHTML=`<div class="pageHead"><div><small>SCOUT &nbsp; / &nbsp; СБОР ДАННЫХ</small><h1>Источники профессии</h1></div>
  <div class="row">${btn('refresh','Запустить сбор')+btn('status','Статус сбора')}</div></div>
  <div class="surface filters"><label>Профессия<select id="profession">${list.map(p=>`<option ${p===current?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
  <label>Уровень<select id="level">${['Junior','Middle','Senior'].map(p=>`<option ${p===work?.level?'selected':''}>${p}</option>`).join('')}</select></label>
- ${btn('reloadSource','Обновить список')+btn('snapshot','Перейти к агентам →','','primary')}</div>
+ ${btn('reloadSource','Обновить список')+btn('addProfession','＋ Добавить профессию','','minor')+btn('snapshot','Перейти к агентам →','','primary')}</div>
  <div id="progress" role="status"></div><div id="corpus"></div>`;
  $('profession').onchange=()=>fetchCorpus().catch(fail);
 }
@@ -35,6 +35,8 @@ async function fetchCorpus(){
  <input id="filter" placeholder="Поиск по тексту и названию"><div id="records"></div></div><div class="surface" id="detail"></div></div>
  <details><summary>База знаний · ${esc(c.profession)}</summary><pre>${esc(JSON.stringify(c.knowledge_base||'База ещё не сформирована',null,2))}</pre></details>`;
  $('type').onchange=corpusPage;$('filter').oninput=corpusPage;corpusPage();
+ const errors=Object.values((c.knowledge_base&&c.knowledge_base.source_errors)||{});
+ if(errors.length&&$('progress'))$('progress').textContent='Часть источников не ответила, использованы данные прошлого снимка: '+errors.join('; ');
 }
 function corpusPage(){
  const q=$('filter').value.toLowerCase(),t=$('type').value;
@@ -55,16 +57,13 @@ function agentHeader(w){
  <div class="split"><div class="surface"><div class="row between"><h2>Persona</h2>${btn('persona',w.persona?'Пересобрать профиль':'Создать профиль')}</div>
  ${field('Снимок Scout',w.corpus.snapshot_id)}${field('Исследование',w.rid)}
  ${w.persona?field('Роль',w.persona.role_boundaries?.join(', '))+field('Функции',w.persona.functions.join('\n'))+field('Что уточнить',w.persona.gaps?.join('\n'))+`<details><summary>Факты и источники · ${w.facts.length}</summary>${w.facts.map(f=>field(f.fact_id,f.fragment)).join('')}</details>`:'<p>Соберите профиль из выбранных записей или введите реплики специалиста вручную.</p>'}
- <div class="box"><h3>Interviewer → Expert</h3><p>Запросите вопрос, проверьте формулировку и получите ответ. В локальном режиме Expert выбирает фрагмент вакансии.</p></div>
+ <div class="box"><h3>Interviewer → Expert</h3><p>Запросите вопрос, проверьте формулировку и получите ответ. ${agentMode==='ollama'?'Агенты отвечают через Ollama по фактам снимка.':agentMode==='extractive'?'В локальном режиме Expert выбирает фрагмент вакансии.':'Ответы формируют агенты n8n.'}</p></div>
  <div class="box"><h3>Synthesizer</h3><p>Соберите карту после первого ответа. Реплик в интервью — ${w.rows.length*2}.</p></div>
  ${w.proof?field('Источники ответа',w.proof.ids.join(', ')):''}
  <details><summary>Пакет интервью</summary><pre>${esc(JSON.stringify(transcript(w),null,2))}</pre></details></div>`;
 }
 function addNode(){
- const parent=chosen.depth<3?chosen:nodes.get(chosen.parent_id);
- const options=[...nodes.values()].filter(n=>n.depth<3);
- modal('Добавить узел',`<label>Родитель<select id="parent">${options.map(n=>`<option value="${esc(n.id)}" ${parent===n?'selected':''}>${labels[n.depth]} · ${esc(n.title)}</option>`).join('')}</select></label><label id="newType"></label><label>Название<input id="nodeName"></label><label>Контекст<textarea id="context"></textarea></label><label>Ожидаемый результат<input id="result"></label>${btn('createNode','Добавить','','primary')}`);
- $('parent').onchange=()=>$('newType').textContent='Тип узла · '+labels[nodes.get($('parent').value).depth+1];$('parent').onchange();
+ modal('Добавить блок','<p>Выберите готовый блок. Он появится на холсте. Блоки можно перетаскивать из панели «Блоки» в любое место чертежа, свободно двигать и соединять: за кружок на правом краю карточки протяните нитку к любому другому блоку.</p><div class="row">'+btn('block:function','Функция','','minor')+btn('block:task','Задача','','minor')+btn('block:action','Действие','','minor')+btn('block:zun','ЗУН','','minor')+'</div><p class="muted">Сейчас выбран: '+esc(chosen.id+' · '+labels[chosen.depth]+' · '+chosen.title)+'</p>');
 }
 function createNode(){
  const parent=nodes.get($('parent').value),title=$('nodeName').value.trim();

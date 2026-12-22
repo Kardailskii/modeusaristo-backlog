@@ -1,0 +1,81 @@
+{
+  "DevOps Engineer": {
+    "queries": [
+      "DevOps Engineer"
+    ],
+    "tags": [
+      "devops",
+      "linux"
+    ]
+  },
+  "Data Engineer": {
+    "queries": [
+      "Data Engineer",
+      "инженер данных",
+      "Data инженер"
+    ],
+    "tags": [
+      "python",
+      "sql"
+    ]
+  },
+  "Системный аналитик": {
+    "queries": [
+      "системный аналитик",
+      "system analyst"
+    ],
+    "tags": [
+      "sql",
+      "python"
+    ]
+  },
+  "ml-инженер": {
+    "queries": [
+      "ml-инженер",
+      "инженер ml",
+      "мл-инженер",
+      "мл инженер",
+      "инженер машинного обучения"
+    ],
+    "tags": [
+      "python",
+      "pandas"
+    ]
+  },
+  "С# тестирование": {
+    "queries": [
+      "С# тестирование",
+      "S# тестирование",
+      "тестирование на С#",
+      "тестирование приложений на С#",
+      "S# тестировщик",
+      "тестировщик на С#"
+    ],
+    "tags": [
+      "selenium",
+      "playwright"
+    ]
+  },
+  "Frontend разработчик": {
+    "queries": [
+      "Frontend разработчик",
+      "фронтенд разработчик",
+      "фронтенд-разработчик"
+    ],
+    "tags": [
+      "javascript",
+      "html"
+    ]
+  },
+  "Backend разработчик": {
+    "queries": [
+      "backend разработчик",
+      "разработчик back-end",
+      "back-end разработчик"
+    ],
+    "tags": [
+      "python",
+      "linux"
+    ]
+  }
+}

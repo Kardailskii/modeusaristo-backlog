@@ -156,7 +156,10 @@ main {
   right: 3%;
   pointer-events: none;
 }
-.top > *,
+.top button,
+.top input,
+.top .find,
+.top .find *,
 .bottom > * {
   pointer-events: auto;
 }
@@ -931,6 +934,135 @@ body.drop #canvas:after {
 
 
 button[aria-busy=true]{background:var(--tint);opacity:.7}
+
+#palette{position:absolute;left:3%;top:112px;z-index:3;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-width:min(880px,94%)}
+#palette b{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+#palette small{font-size:11px;color:var(--muted)}
+.palette-item{cursor:grab;user-select:none;padding:7px 12px;border-radius:9px;border:1px dashed #b9c6ea;background:#f4f7ff;color:#22315b;font-size:13px;font-weight:600;white-space:nowrap}
+.palette-item:hover{border-color:var(--primary);background:#eaf0ff}
+.palette-item:active{cursor:grabbing}
+.palette-item.palette-zun{border-color:#9fd3c1;background:#f0faf6}
+.palette-item.dragging{opacity:.55}
+body:not([data-tab="map"]) #palette{display:none}
+.node.dropTarget .card{outline:3px solid #4b64d8;outline-offset:2px}
+.node.dropInvalid .card{outline:3px dashed #e3a442;outline-offset:2px}
+.node.canParent .card{outline:2px dashed #7a86e8;outline-offset:2px}
+#edges .tree.preview{stroke:#2f9b80;stroke-width:2.4;stroke-dasharray:7 5;opacity:.95}
+body.palette-drag #viewport{cursor:copy}
+@media(max-width:710px){#palette{top:108px;max-width:94%;gap:6px;padding:6px 8px}#palette small{display:none}.palette-item{padding:6px 9px;font-size:12px}}
+
+/* Свободные связи и перемещение блоков */
+.node.selected { z-index: 2; }
+.link-handle {
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #7a86e8;
+  box-shadow: 0 1px 5px #24377133;
+  z-index: 4;
+  cursor: crosshair;
+}
+.link-handle:hover,
+.selected .link-handle {
+  background: var(--primary);
+  border-color: var(--primary);
+  transform: translateY(-50%) scale(1.12);
+}
+body.linking #viewport { cursor: crosshair; }
+.node.link-target .card {
+  outline: 3px solid #2f9b80;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #2f9b8022;
+}
+#edges .tree { opacity: 0.55; }
+#edges .link {
+  stroke: var(--primary);
+  stroke-width: 2.4;
+  pointer-events: none;
+}
+#edges .link.temp {
+  stroke: #7b86e0;
+  stroke-width: 2.2;
+  stroke-dasharray: 7 5;
+}
+#edges .link-hit {
+  stroke: transparent;
+  stroke-width: 16;
+  fill: none;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+#edges marker path {
+  fill: #535ccc;
+  stroke: none;
+}
+.zun-node {
+  position: absolute;
+  z-index: 1;
+}
+.zcard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 58px;
+  padding: 6px 9px;
+  border: 1px solid #9fd3c1;
+  border-radius: 12px;
+  background: #f0faf6;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+.zcard:hover {
+  border-color: #2f9b80;
+}
+.zcard .ztag {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #1f7a62;
+  font-weight: 700;
+}
+.zcard .zname {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.zcard small {
+  font-size: 10px;
+  color: #64748b;
+}
+#edges .zun-link {
+  fill: none;
+  stroke: #7fb9a7;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  opacity: 0.9;
+}
+
+#edges .link-del{cursor:pointer;pointer-events:all}
+#edges .link-del circle{fill:#535ccc;stroke:#fff;stroke-width:1.5}
+#edges .link-del:hover circle{fill:#3944b8}
+#edges .link-del text{fill:#fff;font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#edges .link-group:hover .link{stroke-width:3}
+.muted-note{font-size:12px;line-height:1.45;color:#475569;margin:6px 0 10px}
+.suggest-pick{display:block;border:1px solid #dbe3f5;border-radius:10px;padding:8px 10px;margin:8px 0;cursor:pointer}
+.suggest-pick input{margin-right:6px}
+.suggest-pick small{display:block;color:#475569;margin-top:3px}
 </style>
 </head><body>
 <header>
@@ -941,6 +1073,9 @@ button[aria-busy=true]{background:var(--tint);opacity:.7}
  <button data-do="map"><i data-icon="branch"></i>Карта</button>
  </nav>
  <div class="tools">
+ <button data-do="newMap" title="Создать карту с нуля"><i data-icon="layers"></i><span>Новая карта</span></button>
+ <button data-do="quality" title="Качество анализа и очередь проверки"><i data-icon="book"></i><span>Качество</span></button>
+ <button data-do="versions" title="Версии исследования и сравнение"><i data-icon="branch"></i><span>Версии</span></button>
  <button data-do="open" title="Открыть карту"><i data-icon="folder"></i><span>Открыть</span></button>
  <button data-do="export" title="Экспорт"><i data-icon="down"></i><span>Экспорт</span></button>
  <button data-do="save" class="primary" title="Сохранить карту"><i data-icon="save"></i><span>Сохранить</span></button>
@@ -951,8 +1086,16 @@ button[aria-busy=true]{background:var(--tint);opacity:.7}
  <section id="canvas" aria-label="Редактор карты">
   <div class="top">
    <div><h1 id="title"></h1><div id="subtitle"></div></div>
-   <button class="secondary plusNode" data-do="addNode" title="Добавить узел">＋ Узел</button><div class="find"><i data-icon="search"></i><input id="search" aria-label="Поиск по карте" placeholder="Найти узел" autocomplete="off"><kbd>/</kbd><div id="matches" hidden></div></div>
+   <button class="secondary plusNode" data-do="addNode" title="Добавить узел">＋ Узел</button><button class="secondary plusNode" data-do="addZ" title="Добавить ЗУН к действию">＋ ЗУН</button><button class="secondary" data-do="interview" title="Заполнить карту через интервью">Интервью</button><div class="find"><i data-icon="search"></i><input id="search" aria-label="Поиск по карте" placeholder="Найти узел" autocomplete="off"><kbd>/</kbd><div id="matches" hidden></div></div>
    <button id="panel" title="Открыть инспектор" data-do="panel"><i data-icon="panel"></i></button>
+  </div>
+  <div id="palette" aria-label="Готовые блоки">
+   <b>Блоки</b>
+   <div class="palette-item" draggable="true" data-block="function" title="Функция — перетащите в любое место холста или нажмите">Функция</div>
+   <div class="palette-item" draggable="true" data-block="task" title="Задача — перетащите в любое место холста или нажмите">Задача</div>
+   <div class="palette-item" draggable="true" data-block="action" title="Действие — перетащите в любое место холста или нажмите">Действие</div>
+   <div class="palette-item palette-zun" draggable="true" data-block="zun" title="ЗУН — перетащите на действие или нажмите">ЗУН</div>
+   <small>Перетащите блок на чертёж. Тяните за кружок справа на карточке к любому блоку, чтобы провести связь.</small>
   </div>
   <div id="viewport" tabindex="0" aria-label="Холст. Стрелки перемещают карту, плюс и минус меняют масштаб.">
     <div id="scene"><svg id="edges" aria-hidden="true"></svg><div id="nodes"></div></div>
@@ -1223,7 +1366,8 @@ const offline = location.protocol === 'file:';
 const stage = $('viewport'),
   scene = $('scene');
 let dirty = false;
-let data, nodes, root, chosen, view, key, visible, activeMapId, toastTimer, drag;
+let data, nodes, root, chosen, view, key, visible, activeMapId, toastTimer, drag, linkDrag = null;
+let reparentPreview = null, dropCandidate = null, dropInvalid = null, lastStructuralUndo = null;
 const btn = (action, text, id = '', cls = 'secondary') =>
   `<button type="button" class="${cls}" data-do="${action}" data-id="${esc(id)}">${esc(text)}</button>`;
 function toast(message) {
@@ -1326,6 +1470,36 @@ function normalize(input) {
       ids.add(id);
     }
   }
+  const positions = {};
+  for (const [id, p] of Object.entries(map.positions || {})) {
+    if (index.has(id) && p && Number.isFinite(p.x) && Number.isFinite(p.y))
+      positions[id] = { x: p.x, y: p.y };
+  }
+  map.positions = positions;
+  const connIds = new Set();
+  const pairs = new Set();
+  map.connections = arr(m.connections ?? input.connections)
+    .filter((c) => c && typeof c === 'object')
+    .map((c) => {
+      const from = c.from ?? c.source,
+        to = c.to ?? c.target;
+      if (
+        typeof from !== 'string' ||
+        typeof to !== 'string' ||
+        from === to ||
+        !index.has(from) ||
+        !index.has(to)
+      )
+        return null;
+      const pair = from + '|' + to;
+      if (pairs.has(pair)) return null;
+      pairs.add(pair);
+      let id = typeof c.id === 'string' && c.id.trim() ? c.id : '';
+      if (!id || connIds.has(id)) id = 'c-' + crypto.randomUUID().slice(0, 8);
+      connIds.add(id);
+      return { ...c, id, from, to };
+    })
+    .filter(Boolean);
   return { map, index, top: roots[0] };
 }
 const ancestors = (n) => (n ? [...ancestors(nodes.get(n.parent_id)), n] : []);
@@ -1345,6 +1519,7 @@ function load(input, mapId = null) {
   const { map, index, top } = normalize(input);
   screenPage("map");
   const same = data?.research_id && data.research_id === map.research_id && data.snapshot_id===map.snapshot_id;
+  if (!same) interviewDraft = { question: "", answer: "", mode: "manual", proof: null, status: "" };
   const previous = same
     ? ancestors(chosen)
         .reverse()
@@ -1352,13 +1527,19 @@ function load(input, mapId = null) {
     : null;
   remember();
   dirty = false;
+  lastStructuralUndo = null;
   data = map;
   nodes = index;
   root = top;
   activeMapId = mapId;
   key = 'modeus:layout3:' + JSON.stringify([map.research_id || root.title, map.snapshot_id, map.version]);
   const saved = readLocal(key);
-  view = saved || { z: 1, x: 0, y: 0, folded: [], offsets: [], expanded: [] };
+  view = saved || { z: 1, x: 0, y: 0, folded: [], offsets: [], expanded: [], positions: {} };
+  view.folded = arr(view.folded);
+  view.offsets = arr(view.offsets);
+  view.expanded = arr(view.expanded);
+  view.positions ??= {};
+  view.zunPositions ??= {};
   const all = [...nodes.values()];
   chosen =
     nodes.get(view.selected) ||
@@ -1366,9 +1547,7 @@ function load(input, mapId = null) {
     all.find((n) => n.depth === 3 && links(n.id).length) ||
     all.find((n) => n.depth === 3) ||
     root;
-  if (!saved && chosen.depth === 3 && all.filter((n) => !n.children.length).length > 7)
-    view.branch = chosen.parent_id;
-  if (view.branch && !nodes.has(view.branch)) view.branch = null;
+  view.branch = null;
   reveal();
   $('title').textContent = root.title;
   $('subtitle').innerHTML =
@@ -1391,17 +1570,6 @@ function load(input, mapId = null) {
   if (saved && saved.w === stage.clientWidth && saved.h === stage.clientHeight && nodes.has(view.selected))
     transform();
   else fit();
-  if (!saved && view.z < 0.64) {
-    view.z = Math.min(1, Math.max(0.82, (stage.clientWidth * 0.93) / 953));
-    center();
-    if (stage.clientWidth >= 800) {
-      view.x = (stage.clientWidth - 953 * view.z) / 2;
-      const lower = Math.max(...visible.map((n) => n.y + n.h));
-      view.y = Math.min(150, Math.max(view.y, stage.clientHeight - 135 - lower * view.z));
-      transform();
-      remember();
-    }
-  }
 }
 function reveal() {
   const parents = ancestors(chosen).slice(0, -1);
@@ -1434,20 +1602,55 @@ function layout() {
       kids.forEach(visit);
       n.y = (kids[0].y + kids.at(-1).y) / 2;
     } else {
-      n.y = cursor;
-      cursor += 110;
+      const height = n.kind==='action' ? Math.max(110,links(n.id).length*(ZUN_H+14)) : 110;
+      n.y = cursor + (height-110)/2;
+      cursor += height;
     }
   }
   visit(root);
   $('scope').innerHTML = view.branch
     ? btn('overview', 'Ветвь · ' + visible.length + ' из ' + nodes.size + ' · Показать все', '', 'chip')
     : 'Узлов ' + nodes.size;
+  const pinned = data.positions || {},
+    localPinned = view.positions || {};
   for (const n of visible) {
-    const [dx, dy] = shifts.get(n.id) || [0, 0];
-    n.x += dx;
-    n.y += dy;
+    const pos = pinned[n.id] || localPinned[n.id];
+    if (pos) {
+      n.x = pos.x;
+      n.y = pos.y;
+    } else {
+      const [dx, dy] = shifts.get(n.id) || [0, 0];
+      n.x += dx;
+      n.y += dy;
+    }
   }
   draw();
+}
+const ZUN_W = 210, ZUN_H = 84;
+function zunPlacements() {
+  const out = [], byAction = new Map();
+  for (const l of arr(data.action_zun_links)) {
+    const z = arr(data.zun_items).find((z) => z.id === l.zun_id);
+    const a = nodes.get(l.action_id);
+    if (!z || !a || a.depth !== 3 || !visible.includes(a)) continue;
+    if (!byAction.has(a.id)) byAction.set(a.id, []);
+    byAction.get(a.id).push({ l, z, a });
+  }
+  for (const rows of byAction.values()) {
+    rows.forEach(({ l, z, a }, i) => {
+      const saved = (data.zun_positions || {})[l.id] || (view.zunPositions || {})[l.id];
+      out.push({
+        link: l, zun: z, action: a,
+        x: saved?.x ?? a.x + a.w + 64,
+        y: saved?.y ?? a.y + (i - (rows.length - 1) / 2) * (ZUN_H + 14),
+        w: ZUN_W, h: ZUN_H,
+      });
+    });
+  }
+  return out;
+}
+function zunHtml() {
+  return zunPlacements().map((p) => `<div class="zun-node" data-zun="${esc(p.link.id)}" style="left:${p.x}px;top:${p.y}px;width:${p.w}px"><button type="button" class="zcard kind-${esc(p.zun.kind)}" data-do="qualityGo" data-id="link:${esc(p.link.id)}" title="ЗУН ${esc(p.zun.id)} · открыть в инспекторе"><span class="ztag">${esc(zunNames[p.zun.kind] || p.zun.kind)}</span><span class="zname">${esc(p.zun.description || 'ЗУН')}</span><small>${esc(p.zun.id)} · ${esc(statusNames[p.link.review_status] || 'На проверке')}</small></button></div>`).join('');
 }
 function draw() {
   const route = ancestors(chosen);
@@ -1456,32 +1659,99 @@ function draw() {
       .map((n) => {
         const folded = view.folded.includes(n.id),
           status = nodeStatus(n);
-        return `<div class="node ${n === chosen ? 'selected' : route.includes(n) ? 'path' : ''} ${n === root ? 'root' : ''}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
+        return `<div class="node ${n === chosen ? 'selected' : route.includes(n) ? 'path' : ''} ${n === root ? 'root' : ''}" data-node="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
   <button class="card" data-do="select" data-id="${esc(n.id)}" aria-pressed="${n === chosen}" title="${esc(n.id + ' · ' + n.title + ' — ' + status.text)}">
   <span class="type"><small>${esc(n.id)}</small> · ${labels[n.depth].toLowerCase()}${n.depth === 3 ? `<span class="dot ${status.cls}"></span>` : ''}</span>
   <span class="name">${esc(n.title)}</span></button>
   ${n.depth ? '<i class="port"></i>' : ''}
-  ${n.children.length ? `<i class="port out"></i><button class="fold ${folded ? 'closed' : ''}" data-id="${esc(n.id)}" data-do="fold" aria-expanded="${!folded}" title="${folded ? 'Раскрыть' : 'Свернуть'} ветвь">${folded ? '+' + n.children.length : '−'}</button>` : ''}</div>`;
+  ${n.children.length ? `<button class="fold ${folded ? 'closed' : ''}" data-id="${esc(n.id)}" data-do="fold" aria-expanded="${!folded}" title="${folded ? 'Раскрыть' : 'Свернуть'} ветвь">${folded ? '+' + n.children.length : '−'}</button>` : ''}
+  <button type="button" class="link-handle" data-id="${esc(n.id)}" title="Потяните за кружок к другому блоку, чтобы создать связь" aria-label="Создать связь от узла ${esc(n.id)}"></button></div>`;
       })
-      .join('');
+      .join('') + zunHtml();
   edges();
   $('trail').innerHTML = route
     .map((n, i) => btn('jump', i === 3 && n.id.length < 9 ? n.id : n.title, n.id, ''))
     .join('›');
 }
+function edgePath(from, to) {
+  const sx = from.x + from.w,
+    sy = from.y + from.h / 2,
+    tx = to.x,
+    ty = to.y + to.h / 2,
+    d = Math.max(40, Math.abs(tx - sx) * 0.45);
+  return `M${sx} ${sy} C${sx + d} ${sy},${tx - d} ${ty},${tx} ${ty}`;
+}
 function edges() {
   const route = ancestors(chosen);
-  $('edges').innerHTML = visible
-    .slice(1)
-    .map((n) => {
-      const p = nodes.get(n.parent_id),
-        x = p.x + p.w,
+  const shown = new Set(visible.map((n) => n.id));
+  const parts = [
+    '<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z"/></marker></defs>',
+  ];
+  for (const n of visible) {
+    if (!n.parent_id || !shown.has(n.parent_id)) continue;
+    const p = nodes.get(n.parent_id);
+    if (!p) continue;
+    const x = p.x + p.w,
+      y = p.y + p.h / 2,
+      t = n.y + n.h / 2,
+      d = Math.max(26, (n.x - x) * 0.55);
+    parts.push(
+      `<path class="tree ${route.includes(n) ? 'lit' : ''}" d="M${x} ${y} C${x + d} ${y},${n.x - d} ${t},${n.x} ${t}"/>`,
+    );
+  }
+  if (reparentPreview) {
+    const p = nodes.get(reparentPreview.from),
+      c = nodes.get(reparentPreview.to);
+    if (p && c) {
+      const x = p.x + p.w,
         y = p.y + p.h / 2,
-        t = n.y + n.h / 2,
-        d = Math.max(26, (n.x - x) * 0.55);
-      return `<path class="${route.includes(n) ? 'lit' : ''}" d="M${x} ${y} C${x + d} ${y},${n.x - d} ${t},${n.x} ${t}"/>`;
-    })
-    .join('');
+        t = c.y + c.h / 2,
+        d = Math.max(26, (c.x - x) * 0.55);
+      parts.push(
+        `<path class="tree preview" d="M${x} ${y} C${x + d} ${y},${c.x - d} ${t},${c.x} ${t}"/>`,
+      );
+    }
+  }
+  for (const c of arr(data.connections)) {
+    const a = nodes.get(c.from),
+      b = nodes.get(c.to);
+    if (!a || !b || !shown.has(a.id) || !shown.has(b.id)) continue;
+    const d = edgePath(a, b);
+    const hot = a === chosen || b === chosen;
+    const sx = a.x + a.w, sy = a.y + a.h / 2, tx = b.x, ty = b.y + b.h / 2;
+    const mx = (sx + tx) / 2, my = (sy + ty) / 2;
+    parts.push(
+      `<g class="link-group"><path class="link ${hot ? 'lit' : ''}" marker-end="url(#arrow)" d="${d}"/><path class="link-hit" data-link="${esc(c.id)}" d="${d}"><title>Связь ${esc(a.title)} → ${esc(b.title)}. Нажмите, чтобы удалить.</title></path><g class="link-del" data-link="${esc(c.id)}"><circle cx="${mx}" cy="${my}" r="10"/><text x="${mx}" y="${my}">×</text><title>Удалить связь</title></g></g>`,
+    );
+  }
+  for (const p of zunPlacements()) parts.push(`<path class="zun-link" d="${edgePath(p.action, p)}"/>`);
+  if (linkDrag) {
+    const a = linkDrag.from,
+      sx = a.x + a.w,
+      sy = a.y + a.h / 2,
+      tx = linkDrag.wx,
+      ty = linkDrag.wy,
+      d = Math.max(30, Math.abs(tx - sx) * 0.45);
+    parts.push(`<path class="link temp" d="M${sx} ${sy} C${sx + d} ${sy},${tx - d} ${ty},${tx} ${ty}"/>`);
+  }
+  $('edges').innerHTML = parts.join('');
+}
+$('edges').addEventListener('click', (e) => {
+  const hit = e.target.closest?.('[data-link]');
+  if (!hit) return;
+  e.stopPropagation();
+  removeConnection(hit.dataset.link);
+});
+function removeConnection(id) {
+  const before = arr(data.connections).length;
+  data.connections = arr(data.connections).filter((c) => c.id !== id);
+  if (data.connections.length === before) return;
+  data.edit_kind = 'edited';
+  dirty = true;
+  edges();
+  inspect();
+  remember();
+  toast('Связь удалена');
 }
 function transform() {
   scene.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`;
@@ -1490,12 +1760,18 @@ function transform() {
 function fit() {
   const w = stage.clientWidth,
     h = stage.clientHeight;
-  const l = Math.min(...visible.map((n) => n.x), 0),
-    r = Math.max(...visible.map((n) => n.x + n.w), 953);
-  const t = Math.min(...visible.map((n) => n.y), 0) - 40,
-    b = Math.max(...visible.map((n) => n.y + n.h));
-  const pad = w < 710 ? 140 : h < 687 ? 94 : 116,
-    foot = w < 710 ? 125 : h < 687 ? 108 : 135;
+  const zs = zunPlacements();
+  const l = Math.min(...visible.map((n) => n.x), ...zs.map((p) => p.x), 0),
+    r = Math.max(...visible.map((n) => n.x + n.w), ...zs.map((p) => p.x + p.w), 953);
+  const t = Math.min(...visible.map((n) => n.y), ...zs.map((p) => p.y), 0) - 40,
+    b = Math.max(...visible.map((n) => n.y + n.h), ...zs.map((p) => p.y + p.h));
+  const sr = stage.getBoundingClientRect();
+  const palette = document.body.dataset.tab === 'map' ? $('palette') : null;
+  const paletteBottom = palette ? palette.getBoundingClientRect().bottom - sr.top + 14 : 0;
+  const bottomBar = document.querySelector('.bottom');
+  const bottomTop = bottomBar ? bottomBar.getBoundingClientRect().top - sr.top - 10 : h;
+  const pad = Math.max(w < 710 ? 140 : h < 687 ? 94 : 116, paletteBottom),
+    foot = Math.max(w < 710 ? 125 : h < 687 ? 108 : 135, h - bottomTop);
   view.z = Math.max(0.08, Math.min(1.15, (w * 0.935) / (r - l), (h - pad - foot) / (b - t)));
   view.x = (w - (r + l) * view.z) / 2;
   view.y = (h + pad - foot - (b + t) * view.z) / 2;
@@ -1552,8 +1828,16 @@ stage.onwheel = (e) => {
 };
 let dragged = false;
 stage.onpointerdown = (e) => {
-  if (e.button !== 0 || e.target.closest('.fold') || !e.isPrimary) return;
+  if (e.button !== 0 || e.target.closest('.fold') || e.target.closest('.link-handle') || !e.isPrimary)
+    return;
   dragged = false;
+  const zc = e.target.closest?.('.zun-node');
+  if (zc) {
+    const p = zunPlacements().find((v) => v.link.id === zc.dataset.zun);
+    if (!p) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, n: null, zn: p.link.id, x0: p.x, y0: p.y, card: zc };
+    return;
+  }
   const card = e.target.closest('.card'),
     n = card && nodes.get(card.dataset.id);
   drag = {
@@ -1574,11 +1858,23 @@ stage.onpointermove = (e) => {
   if (!dragged && Math.hypot(dx, dy) < 4) return;
   dragged = true;
   stage.setPointerCapture(e.pointerId);
+  if (drag.zn) {
+    const p = zunPlacements().find((v) => v.link.id === drag.zn);
+    if (!p) return;
+    p.x = drag.x0 + dx / view.z;
+    p.y = drag.y0 + dy / view.z;
+    (data.zun_positions ??= {})[drag.zn] = { x: p.x, y: p.y };
+    (view.zunPositions ??= {})[drag.zn] = { x: p.x, y: p.y };
+    Object.assign(drag.card.style, { left: p.x + 'px', top: p.y + 'px' });
+    edges();
+    return;
+  }
   const n = drag.n;
   if (n) {
     n.x = drag.x0 + dx / view.z;
     n.y = drag.y0 + dy / view.z;
     Object.assign(drag.card.parentElement.style, { left: n.x + 'px', top: n.y + 'px' });
+    updateReparentPreview(e, n);
     edges();
   } else {
     view.x = drag.x0 + dx;
@@ -1588,17 +1884,409 @@ stage.onpointermove = (e) => {
 };
 window.addEventListener('pointerup', finishDrag);
 window.addEventListener('pointercancel', finishDrag);
-function finishDrag(e) {
-  if (!drag || e.pointerId !== drag.id) return;
-  if (dragged && drag.n) {
-    const n = drag.n,
-      offsets = new Map(view.offsets);
-    offsets.set(n.id, [drag.shift[0] + n.x - drag.x0, drag.shift[1] + n.y - drag.y0]);
-    view.offsets = [...offsets];
+function cardAtPoint(x, y, ignore) {
+  const host = ignore ? ignore.closest('.node') || ignore : null;
+  if (host) host.style.pointerEvents = 'none';
+  const under = document.elementFromPoint(x, y)?.closest('.card');
+  if (host) host.style.pointerEvents = '';
+  return under ? nodes.get(under.dataset.id) : null;
+}
+function pinPositions() {
+  data.positions ??= {};
+  view.positions ??= {};
+  for (const n of visible) {
+    if (!data.positions[n.id] && !view.positions[n.id]) {
+      const pos = { x: n.x, y: n.y };
+      data.positions[n.id] = pos;
+      view.positions[n.id] = { ...pos };
+    }
   }
+}
+function worldPoint(clientX, clientY) {
+  const r = stage.getBoundingClientRect();
+  return { x: (clientX - r.left - view.x) / view.z, y: (clientY - r.top - view.y) / view.z };
+}
+function nearestNodeAtDepth(depth, x, y) {
+  let best = null,
+    score = Infinity;
+  for (const n of nodes.values()) {
+    if (n.depth !== depth || !Number.isFinite(n.x) || !Number.isFinite(n.y)) continue;
+    const d = (n.x + n.w / 2 - x) ** 2 + (n.y + n.h / 2 - y) ** 2;
+    if (d < score) {
+      score = d;
+      best = n;
+    }
+  }
+  return best;
+}
+function nodeEl(id) {
+  return [...document.querySelectorAll('#nodes .node')].find((el) => el.dataset.node === id) || null;
+}
+function validReparentTarget(n, target) {
+  return Boolean(
+    target &&
+      n &&
+      n.depth > 0 &&
+      target.depth === n.depth - 1 &&
+      target.id !== n.id &&
+      (!ancestors(n).includes(target) || target.id === n.parent_id),
+  );
+}
+function clearReparentMarks() {
+  document
+    .querySelectorAll('#nodes .node')
+    .forEach((el) => el.classList.remove('canParent', 'dropTarget', 'dropInvalid'));
+  reparentPreview = null;
+  dropCandidate = null;
+  dropInvalid = null;
+}
+function updateReparentPreview(e, n) {
+  clearReparentMarks();
+  if (!n || n.depth === 0) return;
+  for (const candidate of visible) {
+    if (candidate.depth === n.depth - 1 && (!ancestors(n).includes(candidate) || candidate.id === n.parent_id))
+      nodeEl(candidate.id)?.classList.add('canParent');
+  }
+  const target = cardAtPoint(e.clientX, e.clientY, drag.card);
+  if (!target) return;
+  if (validReparentTarget(n, target)) {
+    nodeEl(target.id)?.classList.add('dropTarget');
+    dropCandidate = target.id;
+    reparentPreview = { from: target.id, to: n.id };
+  } else {
+    nodeEl(target.id)?.classList.add('dropInvalid');
+    dropInvalid = target.id;
+  }
+}
+function invalidDropMessage(n, target) {
+  if (target.id === n.id) return 'Нельзя перенести узел внутрь самого себя.';
+  if (ancestors(n).includes(target)) return 'Нельзя вложить узел в его собственный потомок.';
+  const need = n.depth > 0 ? labels[n.depth - 1] : '—';
+  return `Нельзя вложить ${labels[n.depth].toLowerCase()} «${n.title}» в ${labels[target.depth].toLowerCase()}: нужен родитель уровня «${need}».`;
+}
+function reparentNode(n, target, position = null) {
+  const raw = data.nodes.find((x) => x.id === n.id);
+  if (!raw || !target || target.id === n.id || !validReparentTarget(n, target)) return false;
+  lastStructuralUndo = {
+    nodes: JSON.parse(JSON.stringify(data.nodes)),
+    positions: JSON.parse(JSON.stringify(data.positions || {})),
+    viewPositions: JSON.parse(JSON.stringify(view.positions || {})),
+    selected: chosen.id,
+  };
+  pinPositions();
+  data.positions[n.id] = { x: n.x, y: n.y };
+  view.positions[n.id] = { x: n.x, y: n.y };
+  view.offsets = [];
+  const oldParent = nodes.get(raw.parent_id);
+  if (oldParent) oldParent.children = oldParent.children.filter((c) => c.id !== n.id);
+  raw.parent_id = target.id;
+  const oldIndex = data.nodes.findIndex((x) => x.id === n.id);
+  if (oldIndex >= 0) data.nodes.splice(oldIndex, 1);
+  const siblings = data.nodes.filter((x) => x.parent_id === target.id);
+  let insertAt = data.nodes.length;
+  if (position !== null && position !== undefined && !Number.isNaN(Number(position))) {
+    const pos = Math.max(0, Math.min(siblings.length, Number(position)));
+    if (pos < siblings.length) insertAt = data.nodes.findIndex((x) => x.id === siblings[pos].id);
+  } else if (siblings.length) {
+    insertAt = data.nodes.findIndex((x) => x.id === siblings[siblings.length - 1].id) + 1;
+  }
+  data.nodes.splice(insertAt, 0, raw);
+  n.parent_id = target.id;
+  if (!target.children.some((c) => c.id === n.id)) target.children.push(n);
+  const order = new Map(data.nodes.map((x, i) => [x.id, i]));
+  for (const p of nodes.values()) p.children.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+  view.folded = view.folded.filter((id) => id !== target.id);
+  data.edit_kind = 'edited';
+  dirty = true;
+  chosen = nodes.get(n.id) || n;
+  layout();
+  inspect();
+  remember();
+  return true;
+}
+function undoMove() {
+  if (!lastStructuralUndo) {
+    toast('Нет переноса для отмены');
+    return;
+  }
+  const u = lastStructuralUndo;
+  const selected = chosen.id;
+  const restored = normalize({
+    ...data,
+    nodes: JSON.parse(JSON.stringify(u.nodes)),
+    positions: JSON.parse(JSON.stringify(u.positions)),
+  });
+  data = restored.map;
+  nodes = restored.index;
+  root = restored.top;
+  view.positions = JSON.parse(JSON.stringify(u.viewPositions || {}));
+  view.offsets = [];
+  chosen = nodes.get(selected) || nodes.get(u.selected) || root;
+  lastStructuralUndo = null;
+  data.edit_kind = 'edited';
+  dirty = true;
+  reveal();
+  layout();
+  inspect();
+  remember();
+  toast('Перенос отменён');
+}
+function finishDrag(e) {
+  if (linkDrag) {
+    finishLink(e);
+    return;
+  }
+  if (!drag || e.pointerId !== drag.id) return;
+  if (drag.zn) { drag = null; edges(); remember(); return; }
+  if (!dragged) { drag = null; return; }
+  const n = drag.n;
+  if (dragged && n) {
+    const target = cardAtPoint(e.clientX, e.clientY, drag.card);
+    clearReparentMarks();
+    if (target && n.depth > 0) {
+      if (validReparentTarget(n, target)) {
+        reparentNode(n, target);
+        drag = null;
+        toast(`«${n.title}» перенесён в «${target.title}». Отменить перенос можно кнопкой «Отменить перенос» в инспекторе.`);
+        return;
+      }
+      n.x = drag.x0;
+      n.y = drag.y0;
+      layout();
+      inspect();
+      remember();
+      drag = null;
+      toast(invalidDropMessage(n, target));
+      return;
+    }
+    pinPositions();
+    data.positions[n.id] = { x: n.x, y: n.y };
+    view.positions[n.id] = { x: n.x, y: n.y };
+    view.offsets = [];
+  } else {
+    clearReparentMarks();
+  }
+  edges();
   drag = null;
   remember();
 }
+function finishLink(e) {
+  if (!linkDrag || e.pointerId !== linkDrag.id) return;
+  const { from, target } = linkDrag;
+  linkDrag = null;
+  document.body.classList.remove('linking');
+  document.querySelectorAll('.node.link-target').forEach((el) => el.classList.remove('link-target'));
+  if (target && target.id !== from.id) {
+    data.connections ??= [];
+    if (!data.connections.some((c) => c.from === from.id && c.to === target.id)) {
+      data.connections.push({
+        id: 'c-' + crypto.randomUUID().slice(0, 8),
+        from: from.id,
+        to: target.id,
+        origin: 'manual',
+      });
+      data.edit_kind = 'edited';
+      dirty = true;
+      toast(`Связь: «${from.title}» → «${target.title}»`);
+    } else toast('Такая связь уже есть');
+  }
+  edges();
+  inspect();
+  remember();
+}
+stage.addEventListener('pointerdown', (e) => {
+  const handle = e.target.closest?.('.link-handle');
+  if (!handle || e.button !== 0 || !e.isPrimary) return;
+  const n = nodes.get(handle.dataset.id);
+  if (!n) return;
+  e.preventDefault();
+  e.stopPropagation();
+  dragged = false;
+  const p = worldPoint(e.clientX, e.clientY);
+  linkDrag = { id: e.pointerId, from: n, target: null, wx: p.x, wy: p.y };
+  document.body.classList.add('linking');
+  try {
+    stage.setPointerCapture(e.pointerId);
+  } catch {}
+  edges();
+});
+stage.addEventListener('pointermove', (e) => {
+  if (!linkDrag || e.pointerId !== linkDrag.id) return;
+  const p = worldPoint(e.clientX, e.clientY);
+  linkDrag.wx = p.x;
+  linkDrag.wy = p.y;
+  const over = cardAtPoint(e.clientX, e.clientY, null);
+  const target = over && over.id !== linkDrag.from.id ? over : null;
+  if (linkDrag.target?.id !== target?.id) {
+    linkDrag.target = target;
+    document.querySelectorAll('.node.link-target').forEach((el) => el.classList.remove('link-target'));
+    if (target) {
+      const el = [...document.querySelectorAll('.node')].find((v) => v.dataset.node === target.id);
+      el?.classList.add('link-target');
+    }
+  }
+  edges();
+});
+let pendingBlock = null;
+function validParentFor(kind, targetId) {
+  if (kind === 'zun') {
+    const t = targetId ? nodes.get(targetId) : null;
+    if (t && t.depth === 3) return t;
+    if (chosen.depth === 3) return chosen;
+    return [...nodes.values()].find((n) => n.depth === 3) || null;
+  }
+  const depth = kinds.indexOf(kind) - 1;
+  if (depth < 0) return null;
+  const t = targetId ? nodes.get(targetId) : null;
+  if (t && t.depth === depth) return t;
+  let n = chosen;
+  while (n && n.depth > depth) n = nodes.get(n.parent_id);
+  if (n && n.depth === depth) return n;
+  return [...nodes.values()].find((x) => x.depth === depth) || null;
+}
+function openBlockForm(kind, targetId, point = null) {
+  if (kind === 'zun') {
+    let action = targetId ? nodes.get(targetId) : null;
+    if (!action || action.depth !== 3)
+      action = point ? nearestNodeAtDepth(3, point.x, point.y) : validParentFor('zun', targetId);
+    if (!action) {
+      modal(
+        'Сначала добавьте действие',
+        '<p>ЗУН привязываются к действию. Сейчас в карте нет действий — создайте действие, и оно появится на холсте вместе с будущей ячейкой ЗУН.</p>' +
+          btn('block:action', 'Добавить действие', '', 'primary'),
+      );
+      return;
+    }
+    addZ(action.id);
+    return;
+  }
+  if (kind === 'profession' || !kinds.includes(kind)) return;
+  const needDepth = kinds.indexOf(kind) - 1;
+  let parent = targetId ? nodes.get(targetId) : null;
+  if (!parent || parent.depth !== needDepth)
+    parent = point ? nearestNodeAtDepth(needDepth, point.x, point.y) : null;
+  if (!parent) parent = validParentFor(kind, targetId);
+  if (!parent) {
+    const need = kind === 'function' ? 'профессию' : kind === 'task' ? 'функцию' : 'задачу';
+    toast(`Сначала добавьте ${need}, чтобы добавить новый блок`);
+    return;
+  }
+  pendingBlock = { kind, parent_id: parent.id, point };
+  const label = labels[kinds.indexOf(kind)];
+  const hint =
+    kind === 'function'
+      ? 'Например: Разрабатывать API'
+      : kind === 'task'
+        ? 'Например: Проверить работу сервиса'
+        : 'Например: Сверить ответ API с контрактом';
+  modal(
+    `Новый блок · ${label}`,
+    `<p class="muted">Блок появится на холсте в точке, куда вы его перетащили. Для структуры карты родитель: <b>${esc(parent.title)}</b> (${esc(labels[parent.depth])}). Связи с любыми другими блоками проводите за кружок на правом краю карточки.</p>
+  <label>Название<textarea id="nodeName" placeholder="${esc(hint)}"></textarea></label>
+  <label>Контекст<textarea id="nodeContext" placeholder="Где и когда выполняется"></textarea></label>
+  <label>Ожидаемый результат<input id="nodeResult" placeholder="Что должно получиться"></label>
+  ${btn('createBlock', 'Добавить в карту', '', 'primary')}`,
+  );
+  setTimeout(() => $('nodeName')?.focus(), 0);
+}
+function createBlock() {
+  if (!pendingBlock) throw Error('Не выбран родитель.');
+  const { kind, parent_id, point } = pendingBlock;
+  const title = $('nodeName').value.trim();
+  if (!title) throw Error('Укажите название блока.');
+  const parent = nodes.get(parent_id);
+  if (!parent || parent.depth !== kinds.indexOf(kind) - 1)
+    throw Error('Родитель не подходит для этого типа блока.');
+  const depth = kinds.indexOf(kind),
+    w = [170, 200, 219, 232][depth],
+    h = 88;
+  let pos;
+  if (point) pos = { x: point.x - w / 2, y: point.y - h / 2 };
+  else {
+    const r = stage.getBoundingClientRect();
+    const center = worldPoint(r.left + r.width / 2, r.top + r.height / 2);
+    const shift = (nodes.size % 5) * 26;
+    pos = { x: center.x - w / 2 + shift, y: center.y - h / 2 + (nodes.size % 4) * 24 };
+  }
+  pinPositions();
+  const id = 'u-' + crypto.randomUUID().slice(0, 8);
+  const n = {
+    id,
+    parent_id,
+    title,
+    kind,
+    context: $('nodeContext').value.trim(),
+    expected_result: $('nodeResult').value.trim(),
+    operationality: 'uncertain',
+    review_status: 'needs_evidence',
+    origin: 'manual',
+  };
+  data.nodes.push(n);
+  nodes.set(id, { ...n, depth, children: [] });
+  parent.children.push(nodes.get(id));
+  data.positions ??= {};
+  data.positions[id] = pos;
+  view.positions ??= {};
+  view.positions[id] = { ...pos };
+  view.folded = arr(view.folded).filter((x) => x !== parent.id);
+  pendingBlock = null;
+  data.edit_kind = 'edited';
+  dirty = true;
+  view.branch = null;
+  $('dialog').close();
+  layout();
+  select(id);
+  toast(`Добавлено: ${title}`);
+}
+let paletteBlock = null;
+function clearDropMarks() {
+  document.querySelectorAll('.node.dropTarget,.node.dropInvalid').forEach((el) => el.classList.remove('dropTarget', 'dropInvalid'));
+}
+document.querySelectorAll('.palette-item').forEach((el) => {
+  el.addEventListener('dragstart', (e) => {
+    paletteBlock = el.dataset.block;
+    el.classList.add('dragging');
+    document.body.classList.add('palette-drag');
+    e.dataTransfer.setData('text/plain', paletteBlock);
+    e.dataTransfer.effectAllowed = 'copy';
+  });
+  el.addEventListener('dragend', () => {
+    el.classList.remove('dragging');
+    document.body.classList.remove('palette-drag');
+    paletteBlock = null;
+    clearDropMarks();
+  });
+  el.addEventListener('click', () => openBlockForm(el.dataset.block, chosen?.id));
+});
+$('canvas').addEventListener('dragover', (e) => {
+  if (!paletteBlock || document.body.dataset.tab !== 'map') return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'copy';
+  clearDropMarks();
+  const holder = e.target.closest?.('.node');
+  if (!holder) return;
+  const id = holder.querySelector('.card')?.dataset.id;
+  const want = paletteBlock === 'zun' ? 3 : kinds.indexOf(paletteBlock) - 1;
+  if (id && nodes.get(id)?.depth === want) holder.classList.add('dropTarget');
+});
+$('canvas').addEventListener('dragleave', (e) => {
+  if (!e.relatedTarget) clearDropMarks();
+});
+$('canvas').addEventListener('drop', (e) => {
+  if (!paletteBlock) return;
+  e.preventDefault();
+  const block = paletteBlock;
+  const id = e.target.closest?.('.node')?.querySelector('.card')?.dataset.id || null;
+  const point = worldPoint(e.clientX, e.clientY);
+  paletteBlock = null;
+  document.body.classList.remove('palette-drag');
+  clearDropMarks();
+  try {
+    openBlockForm(block, id, point);
+  } catch (err) {
+    fail(err);
+  }
+});
 stage.addEventListener(
   'click',
   (e) => {
@@ -1671,6 +2359,7 @@ const statusNames = {
   approved: 'Утверждено',
   needs_evidence: 'Нужны источники',
   rejected: 'Отклонено',
+  changes_requested: 'Требует исправления',
   needs_review: 'На проверке',
   stale: 'Устарело',
   disputed: 'Спорно',
@@ -1686,9 +2375,11 @@ function nodeStatus(n) {
   if (n.evidence_status === 'stale' || n.review_status === 'stale')
     return { cls: 'warn', text: 'Данные устарели' };
   if (n.review_status === 'rejected') return { cls: 'warn', text: 'Отклонено' };
-  if (!ids.length || n.review_status === 'needs_evidence' || !ids.some((id) => resolveSource(id)))
-    return { cls: 'warn', text: 'Нужны источники' };
+  if (n.review_status === 'changes_requested') return { cls: 'warn', text: 'Требует исправления' };
+  if (n.review_status === 'needs_evidence') return { cls: 'warn', text: 'Нужны источники' };
   if (n.review_status === 'approved' && !isExample()) return { cls: 'ok', text: 'Утверждено' };
+  if (!ids.length || !ids.some((id) => resolveSource(id)))
+    return { cls: 'warn', text: 'Нужны источники' };
   return { cls: '', text: 'На проверке' };
 }
 function external(url) {
@@ -1781,6 +2472,7 @@ async function verify() {
   const update = { evidence, manual_evidence, review_status: 'needs_review' };
   Object.assign(raw, update);
   Object.assign(chosen, update);
+  data.edit_kind = 'edited';
   dirty = true;
   $('dialog').close();
   draw();
@@ -1817,7 +2509,8 @@ function interviewBlock(n) {
 }
 function zunPanel(n) {
   const rows = links(n.id);
-  return `<section><div class="row between"><h3>${icon('book')} Связанные ЗУН <small>${rows.length}</small></h3>${btn('addZ', '＋ Добавить', '', 'minor')}</div>
+  return `<section><div class="row between"><h3>${icon('book')} Связанные ЗУН <small>${rows.length}</small></h3><div class="row">${!offline ? btn('suggestZun', 'Предложить ЗУН', n.id, 'minor') : ''}${btn('addZ', '＋ Добавить', n.id, 'minor')}</div></div>
+ <p class="muted-note">ЗУН — это знания, умения и навыки, без которых действие не выполнить. Можно добавить вручную или нажать «Предложить ЗУН»: агент подберёт формулировки по фактам снимка, а вы проверите, отредактируете и утвердите их.</p>
  ${rows.length ? '' : '<p class="muted">Связанные ЗУН пока не добавлены</p>'}
  ${rows
    .map((l) => {
@@ -1838,9 +2531,26 @@ function zunPanel(n) {
    ${field('Почему нужно', l.rationale || 'Обоснование не указано')}
    ${field('Как проверить', z.assessment || l.assessment || 'Способ проверки не указан')}
    <small>${origin} · ${esc(statusNames[l.review_status] || 'На проверке')}</small>
-   <div class="row">${btn('jump', 'К действию', n.id, 'minor')}</div>
+   ${field('Предложение агента', l.expert_review?.verdict || l.expert_review?.status || (l.origin === 'agent' ? 'Предложено агентом' : 'Ручная формулировка'))}
+   ${field('Решение методолога', statusNames[l.review_status] || 'На проверке')}
+   ${field('Комментарий методолога', l.review_comment)}
+   ${field('Автор решения', [l.review_author, l.reviewed_at, l.reviewed_version !== undefined ? 'версия ' + l.reviewed_version : ''].filter(Boolean).join(' · '))}
+   <div class="row" style="flex-wrap:wrap">${btn('reviewZun', 'Утвердить', l.id, 'minor')}${btn('changesZun', 'На доработку', l.id, 'minor')}${btn('editZun', 'Редактировать ЗУН', l.id, 'minor')}${btn('unlinkZun', 'Удалить ЗУН', l.id, 'minor')}${btn('jump', 'К действию', n.id, 'minor')}</div>
    ${related.length ? '<span class="sub">Также требуется для</span>' + related.map((r) => btn('select', nodes.get(r.action_id).title, r.action_id, 'item')).join('') : ''}
    </details>`;
+   })
+   .join('')}</section>`;
+}
+function connectionsSection(n) {
+  const list = arr(data.connections).filter((c) => c.from === n.id || c.to === n.id);
+  return `<section><h3>${icon('branch')} Связи · ${list.length}</h3>
+ <p class="muted">Потяните за кружок справа на карточке к любому другому блоку, чтобы провести связь. Нажмите на линию или кнопку, чтобы удалить.</p>
+ ${list
+   .map((c) => {
+     const out = c.from === n.id;
+     const other = nodes.get(out ? c.to : c.from);
+     if (!other) return '';
+     return `<div class="row between"><button class="item" data-do="jump" data-id="${esc(other.id)}">${esc((out ? '→ ' : '← ') + other.title)}</button>${btn('unlink', 'Удалить', c.id, 'minor')}</div>`;
    })
    .join('')}</section>`;
 }
@@ -1864,7 +2574,12 @@ function inspect() {
  ${field('Контекст', n.context || n.situation)}
  ${field('Ожидаемый результат', n.expected_result || n.result)}
  ${field('Инструмент', n.tool || n.tools)}
- ${role ? zunPanel(n) : `<section><h3>${icon('branch')} ${columns[n.depth + 1]} · ${n.children.length}</h3>${n.children.map((c) => btn('jump', c.title, c.id, 'item')).join('') || '<p class="muted">Ветвь пока не заполнена</p>'}</section>`}
+ ${role ? zunPanel(n) : `<section><h3>${icon('branch')} ${columns[n.depth + 1]} · ${n.children.length}</h3>${n.children.map((c) => btn('jump', c.title, c.id, 'item')).join('') || '<p class="muted">Ветвь пока не заполнена. Перетащите блок из панели или нажмите «＋ Узел».</p>'}</section>
+ <section><h3>${icon('book')} ЗУН</h3><p class="muted">ЗУН привязываются к действию. Нажмите кнопку и выберите действие.</p>${btn('addZ', '＋ Добавить ЗУН', '', 'minor')}</section>`}
+ ${btn('editNode', 'Редактировать узел', '', 'minor')}
+ ${n.depth > 0 ? btn('moveNode', 'Переместить…', '', 'minor') : ''}
+ ${lastStructuralUndo ? btn('undoMove', 'Отменить перенос', '', 'minor') : ''}
+ ${connectionsSection(n)}
  <section><h3>${icon('source')} ${role ? 'Почему это действие в карте' : 'Обоснование'}</h3>
  ${ids.length ? ids.map((id, i) => nodeSource(n, id, ids.length > 1 || i > 0)).join('') : '<p class="muted">Источник не указан</p>'}
  ${role && arr(data.sources).some((s) => s.source_version) && data.scout_snapshot_id && !offline ? btn('linkSource', 'Привязать цитату Scout', '', 'minor') : ''}
@@ -1872,8 +2587,10 @@ function inspect() {
  <section><h3>Проверка качества</h3>
  ${field('Оценка эксперта', [typeof expert === 'string' ? expert : expert?.verdict || expert?.status, expert?.reason || n.expert_reason].filter(Boolean).join(' · ') || 'Нет заключения')}
  ${field('Решение методолога', statusNames[n.review_status] || 'Решения пока нет')}
+ ${field('Комментарий методолога', n.review_comment)}
+ ${field('Автор решения', [n.review_author, n.reviewed_at, n.reviewed_version !== undefined ? 'версия ' + n.reviewed_version : ''].filter(Boolean).join(' · '))}
  ${notes.map((t) => field('Замечание', t)).join('')}
- ${btn('center', 'К выбранному')}</section>`;
+ <div class="row">${btn('reviewNode', 'Утвердить', n.id, 'minor')}${btn('requestChanges', 'Требует исправления', n.id, 'minor')}${n.depth > 0 ? btn('deleteNode', 'Удалить узел', '', 'minor') : ''}${btn('center', 'К выбранному')}</div></section>`;
   $('info').scrollTop = 0;
   $('info')
     .querySelectorAll('[data-link]')
@@ -1889,11 +2606,31 @@ function inspect() {
         }),
     );
 }
-function addZ() {
-  if (chosen.kind !== 'action') return;
+function addZ(actionId) {
+  const options = [...nodes.values()].filter((n) => n.depth === 3);
+  if (!options.length) {
+    modal(
+      'Сначала добавьте действие',
+      '<p>ЗУН привязываются к действию. Сейчас в карте нет действий — создайте действие, затем добавьте ЗУН.</p>' +
+        btn('block:action', 'Добавить действие', '', 'primary'),
+    );
+    return;
+  }
+  const wanted = actionId ? nodes.get(actionId) : null;
+  const target =
+    wanted?.depth === 3
+      ? wanted
+      : chosen.depth === 3
+        ? chosen
+        : options.find((a) => links(a.id).length) || options[0];
   modal(
     'Добавить ЗУН',
-    `<p>${esc(chosen.title)}</p>
+    `<label>Действие<select id="zAction">${options
+      .map(
+        (a) =>
+          `<option value="${esc(a.id)}" ${a.id === target.id ? 'selected' : ''}>${esc(a.id)} · ${esc(a.title)}</option>`,
+      )
+      .join('')}</select></label>
  <label>Тип<select id="kind">${Object.entries(zunNames)
    .map(([v, t]) => `<option value="${v}">${t}</option>`)
    .join('')}</select></label>
@@ -1910,25 +2647,146 @@ function attach() {
   );
   if (!description || !rationale || !assessment)
     throw Error('Заполните формулировку, обоснование и способ проверки.');
+  const actionId = $('zAction')?.value || chosen.id;
+  const action = nodes.get(actionId);
+  if (!action || action.depth !== 3) throw Error('ЗУН можно привязать только к действию.');
   const id = crypto.randomUUID().slice(0, 12);
   (data.zun_items ??= []).push({ id: 'Z-' + id, kind: $('kind').value, description, assessment });
   (data.action_zun_links ??= []).push({
     id: 'AZ-' + id,
     zun_id: 'Z-' + id,
-    action_id: chosen.id,
+    action_id: actionId,
     rationale,
     assessment,
     origin: 'manual',
     review_status: 'needs_review',
   });
+  data.edit_kind = 'edited';
   dirty = true;
   view.expanded.push('AZ-' + id);
   remember();
-  inspect();
   $('dialog').close();
-  $('info').querySelectorAll('.zun')[links(chosen.id).length - 1].scrollIntoView({ block: 'nearest' });
+  if (chosen.id !== actionId) select(actionId);
+  else {
+    draw();
+    inspect();
+  }
+  const el = $('info').querySelector(`[data-link="AZ-${id}"]`);
+  if (el) {
+    el.open = true;
+    el.scrollIntoView({ block: 'nearest' });
+  }
+}
+function editNode() {
+  const n = chosen;
+  const lockedRoot = n.depth === 0 && Boolean(data.research_id);
+  modal(
+    'Редактировать · ' + labels[n.depth],
+    `${n.depth === 0 ? `<p class="muted">${lockedRoot ? 'Название профессии задаётся исследованием.' : 'Это ваша карта с нуля — название профессии можно изменить.'}</p>` : ''}
+ <label>Название<textarea id="eTitle" ${lockedRoot ? 'readonly' : ''}>${esc(n.title)}</textarea></label>
+ <label>Контекст<textarea id="eContext">${esc(n.context || '')}</textarea></label>
+ <label>Ожидаемый результат<input id="eResult" value="${esc(n.expected_result || n.result || '')}"></label>
+ <label>Инструмент<input id="eTool" value="${esc(n.tool || n.tools || '')}"></label>
+ ${btn('saveNode', 'Сохранить изменения', '', 'primary')}`,
+  );
+}
+function saveNode() {
+  const title = chosen.depth === 0 && data.research_id ? chosen.title : $('eTitle').value.trim();
+  if (!title) throw Error('Название не может быть пустым.');
+  const update = {
+    title,
+    context: $('eContext').value.trim(),
+    expected_result: $('eResult').value.trim(),
+    tool: $('eTool').value.trim(),
+  };
+  const changed = Object.keys(update).some((k) => (chosen[k] || '') !== update[k]);
+  if (changed && chosen.review_status === 'approved') {
+    update.review_status = 'needs_review';
+    update.review_comment = 'Текст изменён после утверждения — требуется повторная проверка.';
+    update.reviewed_at = new Date().toISOString();
+  } else if (chosen.review_status === 'needs_evidence') update.review_status = 'needs_review';
+  Object.assign(chosen, update);
+  const raw = data.nodes.find((x) => x.id === chosen.id);
+  if (raw) Object.assign(raw, update);
+  if (chosen.depth === 0 && !data.research_id) {
+    data.profession = title;
+    chosen.title = title;
+    if (raw) raw.title = title;
+    $('title').textContent = title;
+    persistBlank();
+  }
+  data.edit_kind = 'edited';
+  dirty = true;
+  $('dialog').close();
+  draw();
+  layout();
+  inspect();
+  fit();
+  toast('Узел обновлён. Не забудьте сохранить карту.');
+}
+function moveNode() {
+  const n = chosen;
+  if (n.depth === 0) throw Error('Профессия — корень карты, её нельзя переместить.');
+  const need = n.depth - 1;
+  const parents = data.nodes.map((x) => nodes.get(x.id)).filter((p) => p && p.depth === need);
+  const current = n.parent_id;
+  modal(
+    'Переместить узел',
+    `<p class="muted">Узел <b>${esc(n.title)}</b> переносится к родителю уровня «${esc(labels[need])}». ID узла, его потомки, ЗУН и связи сохранятся.</p>
+ <label>Новый родитель<select id="moveParent" onchange="moveParentChanged()">${parents
+   .map(
+     (p) =>
+       `<option value="${esc(p.id)}" ${p.id === current ? 'selected' : ''}>${esc(labels[p.depth])} · ${esc(p.title)}</option>`,
+   )
+   .join('')}</select></label>
+ <label>Позиция среди детей<select id="movePos"></select></label>
+ ${btn('applyMove', 'Переместить', '', 'primary')}`,
+  );
+  moveParentChanged();
+}
+function moveParentChanged() {
+  const n = chosen;
+  const parent = nodes.get($('moveParent')?.value);
+  const pos = $('movePos');
+  if (!parent || !pos) return;
+  const kids = parent.children.filter((c) => c.id !== n.id);
+  pos.innerHTML =
+    kids
+      .map(
+        (k, i) =>
+          `<option value="${i}">Перед: ${esc(k.title.length > 46 ? k.title.slice(0, 45) + '…' : k.title)}</option>`,
+      )
+      .join('') + `<option value="${kids.length}" selected>В конец</option>`;
+}
+function applyMove() {
+  const n = chosen;
+  const parent = nodes.get($('moveParent')?.value);
+  if (!parent) throw Error('Выберите родителя.');
+  const position = Number($('movePos')?.value ?? 0);
+  $('dialog').close();
+  if (!reparentNode(n, parent, position)) return;
+  toast(
+    `«${n.title}» перемещён в «${parent.title}». Отменить перенос можно кнопкой «Отменить перенос» в инспекторе.`,
+  );
 }
 function markdown() {
+  const all = [...nodes.values()];
+  const actions = all.filter((n) => n.kind === 'action');
+  const actionsWithZun = actions.filter((n) => links(n.id).length).length;
+  const approved = all.filter((n) => n.review_status === 'approved').length;
+  const changes = all.filter((n) => n.review_status === 'changes_requested').length;
+  const needsReview = all.filter((n) => n.review_status === 'needs_review' || n.review_status === 'needs_evidence').length;
+  const rejected = all.filter((n) => n.review_status === 'rejected').length;
+  const linksAll = arr(data.action_zun_links);
+  const pendingLinks = linksAll.filter((l) => l.review_status !== 'approved').length;
+  const strings = (value) =>
+    arr(value)
+      .map((v) => (typeof v === 'string' ? v : v?.question || v?.text || ''))
+      .map((v) => v.trim())
+      .filter(Boolean);
+  const openQuestions = [
+    ...new Set([...strings(data.methodologist_questions), ...all.flatMap((n) => [...strings(n.gaps), ...strings(n.hypotheses)])]),
+  ];
   const lines = [
     '# ' + data.profession,
     '',
@@ -1936,9 +2794,19 @@ function markdown() {
       data.version +
       ' · ' +
       (isExample() ? 'Учебный пример' : data.interview?.mode || 'Карта деятельности'),
-    data.research_id,
-    data.snapshot_id,
-    data.scout_snapshot_id,
+    'Исследование: ' + (data.research_id || 'не указано'),
+    'Снимок исследования: ' + (data.snapshot_id || 'не указан'),
+    'Снимок Scout: ' + (data.scout_snapshot_id || 'не указан'),
+    '',
+    '## Паспорт качества',
+    `Узлов: ${all.length} (действий: ${actions.length}, из них с ЗУН: ${actionsWithZun})`,
+    `Утверждено: ${approved} · на проверке: ${needsReview} · требует исправления: ${changes} · отклонено: ${rejected}`,
+    `ЗУН: ${arr(data.zun_items).length} · связей действие→ЗУН: ${linksAll.length} (ждут решения: ${pendingLinks})`,
+    `Реплик интервью: ${messages().length} · источников: ${arr(data.sources).length}`,
+    data.edit_kind === 'edited' ? 'Версия отредактирована методологом' : 'Версия собрана автоматически / черновик',
+    data.quality_review
+      ? `Серверная проверка: ${data.quality_review.status || '—'} · замечаний: ${data.quality_review.issues_count ?? arr(data.quality_review.issues).length} · спорных: ${arr(data.quality_review.contested).length}`
+      : '',
   ];
   function visit(n) {
     lines.push(
@@ -1971,11 +2839,646 @@ function markdown() {
         z?.assessment,
         statusNames[l.review_status],
       );
+      if (l.review_comment) lines.push('Комментарий методолога к ЗУН: ' + l.review_comment);
+      if (l.review_author)
+        lines.push(
+          'Автор решения по ЗУН: ' +
+            [l.review_author, l.reviewed_at, l.reviewed_version !== undefined ? 'версия ' + l.reviewed_version : '']
+              .filter(Boolean)
+              .join(' · '),
+        );
     }
+    const expert = n.expert_review ?? n.expert;
+    if (expert)
+      lines.push(
+        'Оценка эксперта: ' +
+          (typeof expert === 'string'
+            ? expert
+            : [expert.verdict || expert.status, expert.reason || expert.summary].filter(Boolean).join(' · ')),
+      );
+    if (n.review_comment) lines.push('Комментарий методолога: ' + n.review_comment);
+    if (n.review_author || n.reviewed_at || n.reviewed_version !== undefined)
+      lines.push(
+        'Автор решения: ' +
+          [n.review_author, n.reviewed_at, n.reviewed_version !== undefined ? 'версия ' + n.reviewed_version : '']
+            .filter(Boolean)
+            .join(' · '),
+      );
     n.children.forEach(visit);
   }
   visit(root);
+  if (openQuestions.length) lines.push('', '## Открытые вопросы', ...openQuestions.map((t) => '- ' + t));
   return lines.filter(Boolean).join('\n\n').replaceAll('<', '&lt;');
+}
+
+let reviewDraft = null;
+const reviewOptions = (current) =>
+  [
+    ['approved', 'Утверждено'],
+    ['changes_requested', 'Требует исправления'],
+    ['needs_review', 'На проверке'],
+  ]
+    .map(
+      ([v, t]) =>
+        `<option value="${v}" ${(current || 'needs_review') === v ? 'selected' : ''}>${t}</option>`,
+    )
+    .join('');
+
+function expertSummary(item) {
+  const e = item?.expert_review ?? item?.expert;
+  if (!e) return '';
+  if (typeof e === 'string') return e;
+  return [e.verdict || e.status, e.reason || e.summary, e.model, e.source]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function rememberAuthor(author) {
+  try {
+    if (author && author !== 'Методолог') localStorage.setItem('modeus:author', author);
+  } catch {}
+}
+
+function openNodeReview(preset) {
+  const n = chosen;
+  reviewDraft = { kind: 'node', id: n.id };
+  modal(
+    'Решение методолога · ' + labels[n.depth],
+    `<p><b>${esc(n.id)} · ${esc(n.title)}</b></p>
+ ${field('Машинная оценка эксперта', expertSummary(n) || 'Нет заключения')}
+ <label>Статус<select id="rStatus">${reviewOptions(preset || n.review_status)}</select></label>
+ <label>Комментарий методолога<textarea id="rComment" placeholder="Что проверить или исправить">${esc(n.review_comment || n.review_notes?.join('; ') || '')}</textarea></label>
+ <label>Автор решения<input id="rAuthor" value="${esc(n.review_author || readLocal('modeus:author') || 'Методолог')}"></label>
+ <p class="muted">Решение попадёт в черновик и сохранится в следующей версии. Формулировка и цитаты не меняются.</p>
+ ${btn('applyNodeReview', 'Сохранить решение', '', 'primary')}`,
+  );
+}
+
+function applyNodeReview() {
+  if (reviewDraft?.kind !== 'node') throw Error('Решение не выбрано.');
+  const raw = data.nodes.find((x) => x.id === reviewDraft.id);
+  if (!raw) throw Error('Узел не найден.');
+  const status = $('rStatus').value;
+  const comment = $('rComment').value.trim();
+  const author = $('rAuthor').value.trim() || 'Методолог';
+  if (status === 'changes_requested' && !comment)
+    throw Error('Опишите, что именно нужно исправить.');
+  if (!raw.expert_review && (raw.expert || raw.expert_reason))
+    raw.expert_review = raw.expert ?? { verdict: raw.expert_reason };
+  Object.assign(raw, {
+    review_status: status,
+    review_comment: comment,
+    review_author: author,
+    reviewed_at: new Date().toISOString(),
+    reviewed_version: data.version || 0,
+  });
+  Object.assign(chosen, raw);
+  data.edit_kind = 'edited';
+  rememberAuthor(author);
+  dirty = true;
+  reviewDraft = null;
+  $('dialog').close();
+  draw();
+  inspect();
+  remember();
+  toast('Решение методолога сохранено. Сохраните версию карты.');
+}
+
+function openLinkReview(linkId, preset) {
+  const l = arr(data.action_zun_links).find((x) => x.id === linkId);
+  if (!l) throw Error('Связь ЗУН не найдена.');
+  const z = arr(data.zun_items).find((x) => x.id === l.zun_id) || {};
+  reviewDraft = { kind: 'link', id: linkId };
+  modal(
+    'Решение по связи ЗУН',
+    `<p><b>${esc(zunNames[z.kind] || z.kind || 'ЗУН')} · ${esc(z.description || l.zun_id)}</b></p>
+ ${field('Предложение агента', l.expert_review?.verdict || l.expert_review?.status || l.expert_review?.reason || (l.origin === 'agent' ? 'Предложено агентом' : 'Внесено вручную'))}
+ ${field('Текущее решение', statusNames[l.review_status] || 'На проверке')}
+ <label>Статус<select id="rStatus">${reviewOptions(preset || l.review_status)}</select></label>
+ <label>Комментарий методолога<textarea id="rComment" placeholder="Что проверить или исправить">${esc(l.review_comment || '')}</textarea></label>
+ <label>Автор решения<input id="rAuthor" value="${esc(l.review_author || readLocal('modeus:author') || 'Методолог')}"></label>
+ <p class="muted">Решение относится только к связи <b>${esc(l.id)}</b> действия «${esc(nodes.get(l.action_id)?.title || l.action_id)}».</p>
+ ${btn('applyLinkReview', 'Сохранить решение', '', 'primary')}`,
+  );
+}
+
+function applyLinkReview() {
+  if (reviewDraft?.kind !== 'link') throw Error('Решение не выбрано.');
+  const l = arr(data.action_zun_links).find((x) => x.id === reviewDraft.id);
+  if (!l) throw Error('Связь ЗУН не найдена.');
+  const status = $('rStatus').value;
+  const comment = $('rComment').value.trim();
+  const author = $('rAuthor').value.trim() || 'Методолог';
+  if (status === 'changes_requested' && !comment)
+    throw Error('Опишите, что именно нужно исправить.');
+  if (!l.expert_review && (l.expert || l.expert_reason))
+    l.expert_review = l.expert ?? { verdict: l.expert_reason };
+  Object.assign(l, {
+    review_status: status,
+    review_comment: comment,
+    review_author: author,
+    reviewed_at: new Date().toISOString(),
+    reviewed_version: data.version || 0,
+  });
+  data.edit_kind = 'edited';
+  rememberAuthor(author);
+  dirty = true;
+  reviewDraft = null;
+  $('dialog').close();
+  draw();
+  inspect();
+  remember();
+  toast('Решение по связи ЗУН сохранено. Сохраните версию карты.');
+}
+
+function editZun(linkId) {
+  const l = arr(data.action_zun_links).find((x) => x.id === linkId);
+  const z = arr(data.zun_items).find((x) => x.id === l?.zun_id);
+  if (!l || !z) throw Error('ЗУН не найден.');
+  reviewDraft = { kind: 'zun', id: linkId };
+  const affected = arr(data.action_zun_links).filter(
+    (x) => x.zun_id === z.id && x.review_status === 'approved',
+  ).length;
+  modal(
+    'Редактировать ЗУН',
+    `<label>Тип<select id="ezKind">${Object.entries(zunNames)
+      .map(
+        ([v, t]) =>
+          `<option value="${v}" ${z.kind === v ? 'selected' : ''}>${t}</option>`,
+      )
+      .join('')}</select></label>
+ <label>Формулировка<textarea id="ezDescription">${esc(z.description || z.title || '')}</textarea></label>
+ <label>Почему нужно для действия<textarea id="ezRationale">${esc(l.rationale || '')}</textarea></label>
+ <label>Как проверить<textarea id="ezAssessment">${esc(z.assessment || l.assessment || '')}</textarea></label>
+ <p class="muted">${affected ? `Изменится ЗУН: ${affected} утверждённых связей вернутся на проверку.` : 'Связь ЗУН останется на проверке.'} Исходная формулировка сохранится в предыдущей версии карты.</p>
+ ${btn('applyZunEdit', 'Сохранить ЗУН', '', 'primary')}`,
+  );
+}
+
+function applyZunEdit() {
+  if (reviewDraft?.kind !== 'zun') throw Error('Редактирование не выбрано.');
+  const l = arr(data.action_zun_links).find((x) => x.id === reviewDraft.id);
+  const z = arr(data.zun_items).find((x) => x.id === l?.zun_id);
+  if (!l || !z) throw Error('ЗУН не найден.');
+  const kind = $('ezKind').value;
+  const description = $('ezDescription').value.trim();
+  const rationale = $('ezRationale').value.trim();
+  const assessment = $('ezAssessment').value.trim();
+  if (!description || !rationale || !assessment)
+    throw Error('Заполните формулировку, обоснование и способ проверки.');
+  const changed =
+    z.kind !== kind ||
+    (z.description || z.title || '') !== description ||
+    (l.rationale || '') !== rationale ||
+    (z.assessment || l.assessment || '') !== assessment;
+  if (!changed) {
+    reviewDraft = null;
+    $('dialog').close();
+    toast('Изменений нет.');
+    return;
+  }
+  z.kind = kind;
+  z.description = description;
+  z.assessment = assessment;
+  l.rationale = rationale;
+  l.assessment = assessment;
+  const now = new Date().toISOString();
+  let reset = 0;
+  for (const link of arr(data.action_zun_links)) {
+    if (link.zun_id !== z.id) continue;
+    if (link.review_status === 'approved' || link.review_status === 'changes_requested') {
+      reset += 1;
+      if (link.review_status === 'approved') {
+        link.review_status = 'needs_review';
+        link.review_comment = 'Изменено после утверждения — требуется повторная проверка.';
+        link.reviewed_at = now;
+        link.reviewed_version = data.version || 0;
+        link.review_comment = 'Изменено после утверждения — требуется повторная проверка.';
+      }
+    }
+  }
+  data.edit_kind = 'edited';
+  dirty = true;
+  reviewDraft = null;
+  $('dialog').close();
+  draw();
+  inspect();
+  remember();
+  toast('ЗУН обновлён.' + (reset ? ` Связей возвращено на проверку: ${reset}.` : ''));
+}
+
+function subtreeIds(n) {
+  const out = [];
+  const walk = (node) => {
+    out.push(node.id);
+    for (const child of node.children) walk(child);
+  };
+  if (n) walk(n);
+  return out;
+}
+
+function deleteNode() {
+  const n = chosen;
+  if (n.depth === 0) throw Error('Нельзя удалить профессию — это корень карты.');
+  const ids = subtreeIds(n);
+  const idSet = new Set(ids);
+  const descendants = ids.filter((id) => id !== n.id);
+  const linksCount = arr(data.action_zun_links).filter((l) => idSet.has(l.action_id)).length;
+  const connCount = arr(data.connections).filter((c) => idSet.has(c.from) || idSet.has(c.to)).length;
+  modal(
+    'Удалить узел',
+    `<p>Будет удалён узел <b>${esc(labels[n.depth])} · ${esc(n.title)}</b>.</p>
+ ${
+   descendants.length
+     ? `<div class="box warn">Вместе с ним удалятся вложенные узлы (${descendants.length}):<ul>${descendants
+         .slice(0, 30)
+         .map((id) => `<li>${esc(labels[nodes.get(id)?.depth ?? 0])} · ${esc(nodes.get(id)?.title || id)}</li>`)
+         .join('')}${descendants.length > 30 ? '<li>…</li>' : ''}</ul></div>`
+     : '<p class="muted">Узел без потомков.</p>'
+ }
+ ${linksCount || connCount ? `<p class="muted">Также будут удалены связи ЗУН: ${linksCount}, произвольные связи: ${connCount}.</p>` : ''}
+ <p class="muted">Удаление попадёт в черновик и станет необратимым после сохранения версии.</p>
+ <div class="row">${btn('confirmDelete', 'Удалить', '', 'primary')}${btn('close', 'Отмена', '', 'minor')}</div>`,
+  );
+}
+
+function confirmDelete() {
+  const n = chosen;
+  if (!n || n.depth === 0) throw Error('Нельзя удалить корень карты.');
+  const idSet = new Set(subtreeIds(n));
+  const parent = nodes.get(n.parent_id) || root;
+  data.nodes = data.nodes.filter((x) => !idSet.has(x.id));
+  data.connections = arr(data.connections).filter(
+    (c) => !idSet.has(c.from) && !idSet.has(c.to),
+  );
+  const removedZun = new Set();
+  data.action_zun_links = arr(data.action_zun_links).filter((l) => {
+    if (!idSet.has(l.action_id)) return true;
+    removedZun.add(l.zun_id);
+    return false;
+  });
+  const stillUsed = new Set(arr(data.action_zun_links).map((l) => l.zun_id));
+  data.zun_items = arr(data.zun_items).filter((z) => !removedZun.has(z.id) || stillUsed.has(z.id));
+  for (const id of idSet) {
+    if (data.positions) delete data.positions[id];
+    if (view.positions) delete view.positions[id];
+  }
+  view.expanded = arr(view.expanded).filter((id) => !idSet.has(id));
+  const parentId = parent?.id || root.id;
+  const rebuilt = normalize({ ...data, nodes: data.nodes });
+  data = rebuilt.map;
+  nodes = rebuilt.index;
+  root = rebuilt.top;
+  lastStructuralUndo = null;
+  data.edit_kind = 'edited';
+  dirty = true;
+  $('dialog').close();
+  select(nodes.get(parentId) ? parentId : root.id);
+  toast(`Удалено узлов: ${idSet.size}. Сохраните карту, чтобы закрепить изменение.`);
+}
+
+let qualityFilter = (() => {
+  try { return localStorage.getItem('modeus:quality') || 'all'; } catch { return 'all'; }
+})();
+let qualityKind = (() => {
+  try { return localStorage.getItem('modeus:quality-kind') || ''; } catch { return ''; }
+})();
+const qualityLabels = {
+  all: 'Все',
+  no_evidence: 'Нет доказательства',
+  no_interview: 'Нет интервью',
+  needs_review: 'На проверке',
+  needs_evidence: 'Нужны источники',
+  changes_requested: 'Требует исправления',
+  rejected: 'Отклонено',
+  uncertain: 'Не подтверждена операциональность',
+  stale: 'Данные устарели',
+  zun_pending: 'Связь ЗУН ждёт решения',
+};
+function qualityItems() {
+  const items = [];
+  if (!data) return items;
+  const all = [...nodes.values()].filter((n) => n.depth >= 2);
+  for (const n of all) {
+    const reasons = [];
+    const src = sourceIds(n).length;
+    const msg = messageIds(n).length;
+    if (!src && !msg) reasons.push('no_evidence');
+    if (!msg) reasons.push('no_interview');
+    if (n.evidence_status === 'stale' || n.review_status === 'stale') reasons.push('stale');
+    if (n.review_status === 'changes_requested') reasons.push('changes_requested');
+    else if (n.review_status === 'rejected') reasons.push('rejected');
+    else if (n.review_status === 'needs_evidence') reasons.push('needs_evidence');
+    else if (n.review_status === 'needs_review' || !n.review_status) reasons.push('needs_review');
+    if ((n.kind === 'task' || n.kind === 'action') && (n.operationality || 'uncertain') === 'uncertain')
+      reasons.push('uncertain');
+    if (reasons.length) items.push({ type: 'node', id: n.id, title: `${n.id} · ${n.title}`, reasons, node: n });
+  }
+  for (const l of arr(data.action_zun_links)) {
+    const action = nodes.get(l.action_id);
+    if (!action) continue;
+    const z = arr(data.zun_items).find((v) => v.id === l.zun_id);
+    const st = l.review_status || 'needs_review';
+    const reasons = [];
+    if (st !== 'approved') {
+      reasons.push('zun_pending');
+      if (st === 'changes_requested') reasons.push('changes_requested');
+      else if (st === 'rejected') reasons.push('rejected');
+      else if (st === 'needs_evidence') reasons.push('needs_evidence');
+      else if (st === 'stale') reasons.push('stale');
+      else reasons.push('needs_review');
+    }
+    if (reasons.length)
+      items.push({
+        type: 'link',
+        id: 'link:' + l.id,
+        title: `ЗУН · ${z ? zunNames[z.kind] || z.kind : '?'} · ${z?.description || l.zun_id} → ${action.id}`,
+        reasons,
+        link: l,
+        zunKind: z?.kind || '',
+        node: action,
+      });
+  }
+  return items;
+}
+function qualityCounts(items) {
+  const counts = { all: items.length };
+  for (const it of items) for (const r of it.reasons) counts[r] = (counts[r] || 0) + 1;
+  return counts;
+}
+function qualityVisible() {
+  const all = qualityItems();
+  return qualityKind ? all.filter((i) => i.type === 'link' && i.zunKind === qualityKind) : all;
+}
+function qualityPanelHtml() {
+  const base = qualityVisible();
+  const counts = qualityCounts(base);
+  const filters = Object.keys(qualityLabels).filter((k) => k === 'all' || counts[k]);
+  const list = qualityFilter === 'all' ? base : base.filter((i) => i.reasons.includes(qualityFilter));
+  const tasks = [...nodes.values()].filter((n) => n.kind === 'task').length;
+  const actions = [...nodes.values()].filter((n) => n.kind === 'action');
+  const withZun = actions.filter((a) => links(a.id).length).length;
+  const approved = [...nodes.values()].filter((n) => n.review_status === 'approved' && !isExample()).length;
+  const qr = data.quality_review;
+  const decided = [...nodes.values()].filter((n) => n.depth >= 2);
+  const pendingNodes = decided.filter((n) => !n.review_status || n.review_status === 'needs_review' || n.review_status === 'needs_evidence').length;
+  const changedNodes = decided.filter((n) => n.review_status === 'changes_requested' || n.review_status === 'rejected' || n.review_status === 'stale').length;
+  const bareNodes = decided.filter((n) => !sourceIds(n).length && !messageIds(n).length).length;
+  const pendingLinks = arr(data.action_zun_links).filter((l) => l.review_status !== 'approved').length;
+  return `<div class="box">
+  <b>Что это такое?</b> Это чек-лист готовности карты к использованию. Он не оценивает «правильность» профессии, а показывает, что уже подтверждено, что ждёт решения методолога и каких данных не хватает.
+  <div class="row" style="flex-wrap:wrap;margin-top:8px">
+    <span class="chip ok">Готово: утверждено ${approved} из ${nodes.size}</span>
+    <span class="chip ${pendingNodes ? 'warn' : ''}">На проверке: ${pendingNodes}</span>
+    <span class="chip ${changedNodes ? 'warn' : ''}">Требует исправления или отклонено: ${changedNodes}</span>
+    <span class="chip ${pendingLinks ? 'warn' : ''}">Решения по ЗУН ждут: ${pendingLinks}</span>
+    <span class="chip ${bareNodes ? 'warn' : ''}">Без доказательств и интервью: ${bareNodes}</span>
+  </div>
+  <p class="muted-note"><b>${esc(data.profession)}</b> · версия ${data.version || 1} · ${isExample() ? 'учебный пример' : data.edit_kind === 'edited' ? 'отредактирована методологом' : 'сборка конвейера'}. Действий: ${actions.length}, из них с ЗУН: ${withZun}. Реплик интервью: ${messages().length}; источников: ${arr(data.sources).length}. ${qr ? `Серверная проверка: ${qr.status === 'passed' ? 'пройдена' : 'есть незакрытые пункты'}, замечаний: ${qr.issues_count ?? 0}.` : ''}</p>
+  <p class="muted-note"><b>Как закрыть очередь:</b> «Нет доказательства / Нет интервью» — добавьте источник или реплику; «На проверке» — откройте узел и нажмите «Утвердить» или «Требует исправления»; «Связь ЗУН ждёт решения» — подтвердите или верните ЗУН в инспекторе действия. Когда очередь пуста — карту можно экспортировать.</p></div>
+  <div class="row" style="flex-wrap:wrap">${filters.map((k) => btn('qualityFilter', `${qualityLabels[k]} (${k === 'all' ? counts.all : counts[k] || 0})`, k, qualityFilter === k ? 'primary' : 'minor')).join('')}</div>
+  <label>Тип ЗУН в очереди<select id="qualityKind" onchange="qualityKindChanged()">
+   <option value="">Все элементы</option>
+   ${Object.entries(zunNames).map(([v, t]) => `<option value="${v}" ${qualityKind === v ? 'selected' : ''}>${t}</option>`).join('')}
+  </select></label>
+  ${list.length ? list.map((i) => `<div class="row between" style="align-items:flex-start"><button class="item" data-do="qualityGo" data-id="${esc(i.id)}">${esc(i.title)}</button><small>${esc(i.reasons.map((r) => qualityLabels[r] || r).join(' · '))}</small></div>`).join('') : `<div class="box">${base.length ? 'В этой категории нет элементов — выберите другой фильтр.' : 'Очередь пуста: всё проверено или нет подходящих элементов.'}</div>`}
+  ${list.length ? '<p class="muted">Нажмите на элемент, чтобы перейти к нему на карте. Решение принимается в инспекторе («Проверка качества» или «Связанные ЗУН»), затем сохраните версию.</p>' : ''}`;
+}
+function qualityRefreshModal() {
+  const host = $('qualityPanel');
+  if (host) host.innerHTML = qualityPanelHtml();
+}
+function qualityKindChanged() {
+  qualityKind = $('qualityKind')?.value || '';
+  try { localStorage.setItem('modeus:quality-kind', qualityKind); } catch {}
+  qualityRefreshModal();
+}
+function setQualityFilter(key) {
+  qualityFilter = qualityLabels[key] ? key : 'all';
+  try { localStorage.setItem('modeus:quality', qualityFilter); } catch {}
+  qualityRefreshModal();
+}
+function openQuality() {
+  modal('Качество анализа', `<div id="qualityPanel">${qualityPanelHtml()}</div>`);
+}
+function qualityGo(rawId) {
+  if (!rawId) return;
+  $('dialog').close();
+  if (rawId.startsWith('link:')) {
+    const link = arr(data.action_zun_links).find((l) => l.id === rawId.slice(5));
+    if (!link) throw Error('Связь ЗУН не найдена.');
+    const action = nodes.get(link.action_id);
+    if (!action) throw Error('Действие для связи ЗУН не найдено.');
+    if (!view.expanded.includes(link.id)) view.expanded = [...view.expanded, link.id];
+    select(action.id, true);
+    const el = $('info').querySelector(`[data-link="${link.id}"]`);
+    if (el) {
+      el.open = true;
+      el.scrollIntoView({ block: 'nearest' });
+    }
+    return;
+  }
+  if (!nodes.has(rawId)) throw Error('Узел не найден.');
+  select(rawId, true);
+}
+let zunSuggestDraft = null;
+let zunSuggestInfo = null;
+function markdownSummary() {
+  const all = [...nodes.values()];
+  const actions = all.filter((n) => n.kind === 'action');
+  const withZun = actions.filter((a) => links(a.id).length).length;
+  const approved = all.filter((n) => n.review_status === 'approved' && !isExample()).length;
+  const pending = all.filter((n) => !n.review_status || n.review_status === 'needs_review' || n.review_status === 'needs_evidence').length;
+  const changed = all.filter((n) => ['changes_requested', 'rejected'].includes(n.review_status)).length;
+  const linksAll = arr(data.action_zun_links);
+  const pendingLinks = linksAll.filter((l) => l.review_status !== 'approved').length;
+  const lines = [
+    '# ' + data.profession + ' — краткий отчёт',
+    '',
+    'Версия ' + data.version + ' · ' + (isExample() ? 'Учебный пример' : data.edit_kind === 'edited' ? 'отредактирована методологом' : 'автоматическая сборка / черновик'),
+    'Исследование: ' + (data.research_id || '—') + ' · Снимок исследования: ' + (data.snapshot_id || '—') + ' · Снимок Scout: ' + (data.scout_snapshot_id || '—'),
+    '',
+    '## Паспорт качества',
+    '- Действий: ' + actions.length + ', из них с ЗУН: ' + withZun,
+    '- Утверждено узлов: ' + approved + ' · на проверке: ' + pending + ' · требует исправления или отклонено: ' + changed,
+    '- ЗУН: ' + arr(data.zun_items).length + ' · связей действие→ЗУН: ' + linksAll.length + ' (ждут решения: ' + pendingLinks + ')',
+    '- Реплик интервью: ' + messages().length + ' · источников: ' + arr(data.sources).length,
+  ];
+  if (data.quality_review) lines.push('- Серверная проверка: ' + (data.quality_review.status === 'passed' ? 'пройдена' : 'требует проверки') + ', замечаний: ' + (data.quality_review.issues_count ?? 0));
+  lines.push('', '## Функции, задачи и действия');
+  const functions = all.filter((n) => n.kind === 'function');
+  if (!functions.length) lines.push('Функции пока не выделены.');
+  for (const fn of functions) {
+    lines.push('', '### ' + fn.title + ' [' + nodeStatus(fn).text + ']');
+    if (!fn.children.length) lines.push('- Задач пока нет');
+    for (const task of fn.children) {
+      const acts = task.children.filter((n) => n.kind === 'action');
+      lines.push('- ' + task.title + ' [' + nodeStatus(task).text + ']' + (acts.length ? ' → ' + acts.map((a) => a.title + ' [' + nodeStatus(a).text + ']').join('; ') : ' → действий пока нет'));
+    }
+  }
+  lines.push('', '## ЗУН');
+  if (!linksAll.length) lines.push('ЗУН пока не добавлены.');
+  for (const l of linksAll) {
+    const z = arr(data.zun_items).find((x) => x.id === l.zun_id);
+    const action = nodes.get(l.action_id);
+    lines.push('- [' + (zunNames[z?.kind] || z?.kind || 'ЗУН') + '] ' + (z?.description || 'ЗУН не найден') + ' — действие «' + (action?.title || 'не найдено') + '»', '  Зачем: ' + (l.rationale || 'не указано') + ' · Как проверить: ' + (z?.assessment || l.assessment || 'не указано') + ' · Статус: ' + (statusNames[l.review_status] || 'На проверке') + (l.review_comment ? ' · Комментарий: ' + l.review_comment : ''));
+  }
+  const nodeDecisions = all.filter((n) => n.review_status === 'approved' || n.review_status === 'changes_requested' || n.review_comment).map((n) => '- Узел «' + n.title + '»: ' + (statusNames[n.review_status] || 'На проверке') + (n.review_comment ? ' — ' + n.review_comment : '') + (n.review_author ? ' (' + n.review_author + ')' : '')).slice(0, 40);
+  const linkDecisions = linksAll.filter((l) => l.review_status === 'approved' || l.review_status === 'changes_requested' || l.review_comment).map((l) => {
+    const z = arr(data.zun_items).find((x) => x.id === l.zun_id);
+    const a = nodes.get(l.action_id);
+    return '- ЗУН «' + (z?.description || l.zun_id) + '» → действие «' + (a?.title || l.action_id) + '»: ' + (statusNames[l.review_status] || 'На проверке') + (l.review_comment ? ' — ' + l.review_comment : '') + (l.review_author ? ' (' + l.review_author + ')' : '');
+  });
+  if (nodeDecisions.length || linkDecisions.length) lines.push('', '## Решения и комментарии методолога', ...nodeDecisions, ...linkDecisions);
+  const questionText = (x) => typeof x === 'string' ? x : (x && (x.question || x.text || x.title)) || '';
+  const questions = [...new Set([...arr(data.methodologist_questions), ...all.flatMap((n) => [...arr(n.gaps), ...arr(n.hypotheses)])].map(questionText).map((s) => s.trim()).filter(Boolean))];
+  if (questions.length) lines.push('', '## Открытые вопросы', ...questions.map((q) => '- ' + q));
+  return lines.filter(Boolean).join('\n\n').replaceAll('<', '&lt;');
+}
+async function suggestZun(actionId) {
+  const action = actionId ? nodes.get(actionId) : chosen;
+  if (!action || action.depth !== 3) throw Error('Выберите действие, для которого нужно предложить ЗУН.');
+  modal('Предложение ЗУН', '<p>Агент анализирует действие и факты снимка… Это может занять несколько секунд.</p>');
+  let res;
+  try {
+    res = await api('/api/ai/zun', {
+      profession: data.profession,
+      research_id: data.research_id || null,
+      snapshot_id: data.snapshot_id || null,
+      scout_snapshot_id: data.scout_snapshot_id || null,
+      action_title: action.title,
+      action_context: action.context || '',
+      expected_result: action.expected_result || action.result || '',
+      persona: data.agent_profile || null,
+    });
+  } catch (error) {
+    modal('Предложение ЗУН', `<div class="box warn">${esc(error.message)}</div><p class="muted">Можно добавить ЗУН вручную или попробовать ещё раз позже.</p><div class="row">${btn('addZ', 'Добавить ЗУН вручную', action.id, 'primary')}${btn('close', 'Закрыть', '', 'minor')}</div>`);
+    return;
+  }
+  const items = arr(res.suggestions);
+  if (!items.length) {
+    modal('Предложение ЗУН', `<div class="box">Модель не предложила ЗУН.</div><div class="row">${btn('addZ', 'Добавить вручную', action.id, 'primary')}${btn('close', 'Закрыть', '', 'minor')}</div>`);
+    return;
+  }
+  zunSuggestDraft = { actionId: action.id, items };
+  zunSuggestInfo = { mode: res.mode, model: res.model };
+  const rows = items.map((s, i) => `<label class="suggest-pick"><input type="checkbox" class="sugPick" data-i="${i}" checked> <span class="tag ${esc(s.kind)}">${esc(zunNames[s.kind] || s.kind)}</span> <b>${esc(s.description)}</b><small>Зачем: ${esc(s.rationale)}</small><small>Как проверить: ${esc(s.assessment)}</small></label>`).join('');
+  modal('Предложение ЗУН для действия', `<p>Действие: <b>${esc(action.title)}</b>. Агент (${esc(res.mode || 'ollama')}${res.model ? ' · ' + esc(res.model) : ''}) предлагает формулировки по фактам снимка. Снимите галочки с лишних; после добавления это будут черновики со статусом «На проверке» — их можно отредактировать и утвердить.</p>${rows}<div class="row">${btn('attachSuggestions', 'Добавить выбранные в карту', '', 'primary')}${btn('addZ', 'Добавить вручную', action.id, 'minor')}${btn('close', 'Отмена', '', 'minor')}</div>`);
+}
+function attachZunItems(target, actionId, items, options = {}) {
+  const addedIds = [];
+  for (const s of arr(items)) {
+    if (!s || !['knowledge', 'ability', 'skill'].includes(s.kind)) continue;
+    const duplicate = arr(target.action_zun_links).some((l) => {
+      if (l.action_id !== actionId) return false;
+      const z = arr(target.zun_items).find((x) => x.id === l.zun_id);
+      return z && z.description === s.description;
+    });
+    if (duplicate) continue;
+    const id = crypto.randomUUID().slice(0, 12);
+    (target.zun_items ??= []).push({ id: 'Z-' + id, kind: s.kind, description: s.description, assessment: s.assessment });
+    (target.action_zun_links ??= []).push({
+      id: 'AZ-' + id,
+      zun_id: 'Z-' + id,
+      action_id: actionId,
+      rationale: s.rationale,
+      assessment: s.assessment,
+      origin: 'agent',
+      review_status: 'needs_review',
+      expert_review: { verdict: 'Предложено агентом', reason: s.rationale, model: options.model || null },
+    });
+    if (options.expanded) options.expanded.push('AZ-' + id);
+    addedIds.push('AZ-' + id);
+  }
+  return addedIds;
+}
+function attachSuggestions() {
+  const draft = zunSuggestDraft;
+  if (!draft) throw Error('Предложение устарело — откройте его заново.');
+  const picked = [...document.querySelectorAll('#dialog .sugPick:checked')].map((el) => Number(el.dataset.i));
+  if (!picked.length) throw Error('Выберите хотя бы один ЗУН.');
+  const action = nodes.get(draft.actionId);
+  if (!action || action.depth !== 3) throw Error('Действие для ЗУН не найдено.');
+  const addedIds = attachZunItems(
+    data,
+    action.id,
+    picked.map((i) => draft.items[i]).filter(Boolean),
+    { model: zunSuggestInfo?.model || null, expanded: view.expanded },
+  );
+  if (!addedIds.length) throw Error('Эти ЗУН уже добавлены к действию.');
+  data.edit_kind = 'edited';
+  dirty = true;
+  zunSuggestDraft = null;
+  $('dialog').close();
+  toast(`Добавлено ЗУН: ${addedIds.length}. Проверьте формулировки и утвердите их.`);
+  if (addedIds.length) qualityGo('link:' + addedIds[addedIds.length - 1]);
+}
+function removeZunLink(linkId) {
+  const link = arr(data.action_zun_links).find((l) => l.id === linkId);
+  if (!link) throw Error('Связь ЗУН не найдена.');
+  const zun = arr(data.zun_items).find((z) => z.id === link.zun_id);
+  const shared = arr(data.action_zun_links).filter((l) => l.zun_id === link.zun_id).length > 1;
+  modal('Удалить ЗУН', `<p>Удалить связь ЗУН «${esc(zun?.description || link.zun_id)}» с этим действием${shared ? '' : ' и сам ЗУН (он больше нигде не используется)'}?</p><div class="row">${btn('confirmUnlinkZun', 'Удалить', linkId, 'primary')}${btn('close', 'Отмена', '', 'minor')}</div>`);
+}
+function confirmUnlinkZun(linkId) {
+  const link = arr(data.action_zun_links).find((l) => l.id === linkId);
+  if (!link) {
+    $('dialog').close();
+    return;
+  }
+  data.action_zun_links = arr(data.action_zun_links).filter((l) => l.id !== linkId);
+  const stillUsed = new Set(arr(data.action_zun_links).map((l) => l.zun_id));
+  if (!stillUsed.has(link.zun_id)) data.zun_items = arr(data.zun_items).filter((z) => z.id !== link.zun_id);
+  view.expanded = arr(view.expanded).filter((id) => id !== linkId);
+  data.edit_kind = 'edited';
+  dirty = true;
+  $('dialog').close();
+  inspect();
+  draw();
+  remember();
+  toast('ЗУН удалён с действия');
+}
+async function autoAttachZun(actionId, answerText = '') {
+  if (offline) return { added: 0 };
+  const action = nodes.get(actionId);
+  if (!action || action.depth !== 3) return { added: 0 };
+  const res = await api('/api/ai/zun', {
+    profession: data.profession,
+    research_id: data.research_id || null,
+    snapshot_id: data.snapshot_id || null,
+    scout_snapshot_id: data.scout_snapshot_id || null,
+    action_title: action.title,
+    action_context: [action.context, answerText].filter(Boolean).join(' ').slice(0, 1200),
+    expected_result: action.expected_result || action.result || '',
+    persona: data.agent_profile || { functions: currentFunctionTitles(), evidence_ids: [] },
+  });
+  if (!nodes.has(actionId)) return { added: 0 };
+  const items = arr(res.suggestions);
+  if (!items.length) return { added: 0 };
+  const addedIds = attachZunItems(data, actionId, items, {
+    model: res.model || null,
+    expanded: view.expanded,
+  });
+  if (!addedIds.length) return { added: 0 };
+  const added = addedIds.length;
+  data.edit_kind = 'edited';
+  dirty = true;
+  const rebuilt = normalize({ ...data, nodes: data.nodes });
+  data = rebuilt.map;
+  nodes = rebuilt.index;
+  root = rebuilt.top;
+  if (nodes.has(actionId)) chosen = nodes.get(actionId);
+  persistBlank();
+  reveal();
+  layout();
+  inspect();
+  remember();
+  toast(`Агент предложил ЗУН: ${added}. Это черновики — проверьте и утвердите.`);
+  if ($('dialog')?.open && $('heading')?.textContent === 'Интервью с экспертом') {
+    interviewDraft.status = `ЗУН предложены агентом (${added}) — проверьте и утвердите.`;
+    renderInterview();
+  }
+  return { added };
 }
 
 let work = null,
@@ -2003,10 +3506,13 @@ async function api(url, body) {
   const result = await res.json().catch(() => null);
   if (!res.ok) {
     const msg = result?.detail;
-    if(url.endsWith('/compose'))throw Error('Ошибка сборщика · '+res.status+' · '+JSON.stringify(msg).slice(0,240));
-    throw Error(
-      `${url.split('?')[0]} · ${res.status}. ${(typeof msg === 'string' ? msg : JSON.stringify(msg || 'Сервис недоступен')).slice(0, 350)}`,
-    );
+    const text = url.endsWith('/compose')
+      ? 'Ошибка сборщика · ' + res.status + ' · ' + JSON.stringify(msg).slice(0, 240)
+      : `${url.split('?')[0]} · ${res.status}. ${(typeof msg === 'string' ? msg : JSON.stringify(msg || 'Сервис недоступен')).slice(0, 350)}`;
+    const err = Error(text);
+    err.status = res.status;
+    err.detail = msg;
+    throw err;
   }
   if (result === null) throw Error('Пустой ответ ' + url);
   return result;
@@ -2017,7 +3523,7 @@ function openMenu() {
   modal(
     'Открыть карту',
     `<p class="muted">Перетащите JSON на холст или выберите файл. Данные не отправляются при открытии.</p>
- <div class="row">${fileAction()}${btn('demo', 'Учебный пример')}</div>
+ <div class="row" style="flex-wrap:wrap">${fileAction()}${btn('demo', 'Учебный пример')}${offline ? '' : btn('newMap', 'Новая карта с нуля', '', 'minor')}</div>
  ${
    offline
      ? ''
@@ -2031,14 +3537,15 @@ function openMenu() {
   if($('library'))$('library').innerHTML='<h3>Сохранённые исследования</h3>'+rows.map(r=>btn('remote',r.profession+' · '+r.level+' · v'+r.version+' · '+r.id,r.map_id,'item')).join('');
  }).catch(()=>{if($('library'))$('library').textContent='Сервер недоступен. Откройте JSON или вернитесь к текущей карте.'});
 }
-function download(format = 'json') {
+function download(format = 'json', full = false) {
   const a = document.createElement('a');
+  const body = format === 'json' ? JSON.stringify(data, null, 2) : full ? markdown() : markdownSummary();
   a.href = URL.createObjectURL(
-    new Blob([format === 'json' ? JSON.stringify(data, null, 2) : markdown()], {
+    new Blob([body], {
       type: format === 'json' ? 'application/json' : 'text/markdown;charset=utf-8',
     }),
   );
-  a.download = `ModeusAristo-v${data.version}.${format}`;
+  a.download = format === 'json' ? `ModeusAristo-v${data.version}.json` : `ModeusAristo-v${data.version}${full ? '-full' : ''}.md`;
   a.click();
   if (format === 'json') dirty = false;
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
@@ -2105,7 +3612,7 @@ function restoreWork(map){
   const q=msgs[i],a=msgs[i+1];
   if(q.speaker!=='interviewer')continue;
   const action=map.nodes.find(n=>n.kind==='action'&&messageIds(n).includes(a.id)&&a.text.includes(n.title));
-  rows.push({question:q.text,answer:a.text,mode:a.speaker==='persona'?'synthetic':'manual',
+  rows.push({inMap:true,question:q.text,answer:a.text,mode:a.speaker==='persona'?'synthetic':'manual',
     proof:{action:action?.title,ids:a.source_ids||[]}});
  }
  return {profession:map.profession,level:map.level||'Junior',rid:map.research_id,
@@ -2140,10 +3647,17 @@ async function remote(id) {
   recent(id);
 }
 async function save() {
-  if (offline || isExample() || !data.research_id || !data.snapshot_id) {
+  if (offline || isExample()) {
     modal(
       'Сохранить на устройстве',
       `<p>Для этой карты доступно сохранение в JSON. В файл войдут узлы, обоснования, реплики и ЗУН. Раскладка хранится в браузере.</p>${btn('json', 'Скачать JSON', '', 'primary')}`,
+    );
+    return;
+  }
+  if (!data.research_id || !data.snapshot_id) {
+    modal(
+      'Сохранить карту',
+      `<p>Карта ещё не привязана к исследованию на сервере. Сохраните её как новую карту — подключим доступные источники по точному названию профессии. Другую подборку можно выбрать в интервью. Дальше версии будут сохраняться в историю.</p><div class="row">${btn('publishMap', 'Сохранить на сервере', '', 'primary')}${btn('json', 'Скачать JSON')}${btn('close', 'Закрыть', '', 'minor')}</div>`,
     );
     return;
   }
@@ -2162,9 +3676,33 @@ async function save() {
   )
     throw Error('Снимок Scout не совпадает с сохранённым.');
   const items = await api(query('/api/maps', { research_id }));
-  const version = Math.max(data.version, ...items.map((m) => m.version + 1));
+  const latest = items[0] || null;
+  const expected_version = activeMapId && data.version ? data.version : latest ? latest.version : 0;
+  const version = expected_version + 1;
   const map = { ...data, version };
-  const saved = await api('/api/maps', { research_id, snapshot_id, version, map });
+  let saved;
+  try {
+    saved = await api('/api/maps', { research_id, snapshot_id, version, expected_version, map });
+  } catch (e) {
+    if (e.status !== 409) throw e;
+    const detail = e.detail && typeof e.detail === 'object' ? e.detail : {};
+    const actual = Number.isFinite(detail.actual_version) ? detail.actual_version : latest?.version;
+    const latestId = detail.map_id || latest?.id || null;
+    try {
+      localStorage.setItem(
+        `modeus:conflict:${research_id}:${data.version || 0}`,
+        JSON.stringify({ saved_at: new Date().toISOString(), map }),
+      );
+    } catch (_) {}
+    dirty = true;
+    modal(
+      'Конфликт версий',
+      `<p>Правки не записаны на сервер: карта устарела. В исследовании уже есть версия ${esc(String(actual ?? '?'))}${latestId ? ' (' + esc(latestId) + ')' : ''}, а вы редактировали версию ${esc(String(expected_version))}.</p>
+ <p>Ваш черновик сохранён в этой вкладке. Скачайте его как JSON или откройте актуальную версию — затем перенесите нужные изменения.</p>
+ <div class="row">${btn('json', 'Скачать мой JSON', '', 'primary')}${latestId ? btn('remote', 'Открыть актуальную версию v' + esc(String(actual ?? '')), latestId, 'minor') : ''}${btn('close', 'Закрыть', '', 'minor')}</div>`,
+    );
+    return;
+  }
   const check = await api('/api/maps/' + enc(saved.map_id));
   const sorted = (v) =>
     JSON.stringify(v, (_, o) =>
@@ -2200,16 +3738,35 @@ async function research(reset = false) {
   screenPage("research");
   $('content').innerHTML='<p>Загружаем список профессий…</p>';
   const list=await api('/api/professions');
+  const scoutProfiles=await api('/scout/professions').catch(()=>({professions:[]}));
   const agentInfo=await api('/api/agents');
   if(document.body.dataset.tab!=='research')return;
-  modeLabel=agentInfo.mode==='extractive'?'Локальный режим · по источникам':'n8n · Ollama';
-  const professions=[...new Set([...list,"Python Developer","Java Developer","Data Analyst"])];
+  agentMode=agentInfo.mode;
+  modeLabel=agentInfo.mode==='ollama'?'Ollama · '+(agentInfo.model||'модель'):agentInfo.mode==='extractive'?'Локальный режим · по источникам':agentInfo.mode==='auto'?'Авто · Ollama или источники':'n8n · Ollama';
+  const professions=[...new Set([...(scoutProfiles.professions||[]).map(p=>p.name),...list,"Python Developer","Java Developer","Data Analyst"])];
+  if(work?.profession && !professions.includes(work.profession))professions.unshift(work.profession);
   renderScout(professions);
   await fetchCorpus();
 }
 const profile = () => ({ profession: $('profession').value, level: $('level').value });
-async function scout(refresh) {
-  const p = profile();
+async function openAgents() {
+  if (work) {
+    interview();
+    return;
+  }
+  if (offline) {
+    modal(
+      'Агенты',
+      '<p>Для работы со Scout и агентами запустите <b>python run_mvp1.py</b> и откройте <a href="http://127.0.0.1:8000/blueprint" target="_blank" rel="noopener">локальный Blueprint</a>.</p>',
+    );
+    return;
+  }
+  const profession = $('profession')?.value || data?.profession || 'Python Developer';
+  const level = $('level')?.value || 'Junior';
+  await scout(false, { profession, level });
+}
+async function scout(refresh, preset) {
+  const p = preset || profile();
   const status = refresh ? await api('/scout/search', {...p,force:true}) : null;
   if (refresh) {
     $('progress').textContent =
@@ -2240,6 +3797,7 @@ async function scout(refresh) {
   interview();
 }
 function interview() {
+  syncInterviewRows(work);
   const w = work,
     sources = w.corpus.sources;
   const count = sources.filter((s) => s.source_type === 'vacancy').length;
@@ -2249,14 +3807,15 @@ function interview() {
  ${field('Снимок', w.corpus.snapshot_id)}${field('Получен', w.corpus.captured_at)}
  ${sources.map((s) => sourceCard(s, s.source_id, true)).join('')}</details>
  <h3>Короткое интервью</h3>
+ ${currentInterviewMap(w)?'<div class="box">Дополняем карту «'+esc(data.profession)+'» · v'+data.version+'. Все прежние ветви и ЗУН сохранятся. В новую версию войдут только новые ответы.</div>':''}
  <p class="muted">Запишите ответ специалиста или запросите синтетический ответ. Данные интервью попадут в карту и её экспорт.</p>
  ${w.rows.map((r, i) => `<details><summary>${i + 1}. ${esc(r.question)}</summary><p>${esc(r.answer)}</p><small>${r.mode === 'manual' ? 'Введено вручную' : 'Синтетический ответ'}</small></details>`).join('')}
  <label>Вопрос<textarea id="question" placeholder="Как вы проверяете результат работы?">${esc(w.question)}</textarea></label>
  <label>Ответ<textarea id="answer" placeholder="Запишите слова специалиста">${esc(w.answer)}</textarea></label>
- <small id="origin">${w.mode === 'manual' ? 'Ручной ввод' : 'Синтетический ответ · ' + esc(w.mode)}</small>
+ <small id="origin">${w.mode === 'manual' ? 'Ручной ввод' : w.mode === 'цитата Scout' ? 'Ответ из источников · цитата Scout' : 'Синтетический ответ · ' + esc(w.mode === 'ollama' ? 'Ollama' : w.mode)}</small>
  <div class="row">${btn('suggest', 'Предложить вопрос') + btn('respond', 'Ответить через Expert')}</div>
- <div class="row">${btn('more', 'Добавить реплику') + btn('compose', 'Собрать карту', '', 'primary')}</div>
- <p class="muted">После сборки выберите действие и добавьте ЗУН в инспекторе.</p></div></div>`;
+ <div class="row">${btn('more', 'Добавить реплику') + btn('compose', currentInterviewMap(w)?'Дополнить карту':'Собрать карту', '', 'primary')}</div>
+ <p class="muted">После сборки агент сам подберёт ЗУН для действий — проверьте и утвердите черновики в инспекторе.</p></div></div>`;
   $('question').oninput = (e) => {
     w.question = e.target.value;
     if (w.mode !== 'manual') {
@@ -2282,6 +3841,34 @@ function addRound() {
   w.answer = '';
   w.mode = 'manual';
   interview();
+}
+function derivedAction(text) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  let first = clean.split(/(?<=[.!?])\s+/)[0].trim();
+  const withoutMe = first.replace(/^Я\s+/i, '').trim();
+  if (withoutMe.length >= 8 && !/^[—–-]/.test(withoutMe)) first = withoutMe;
+  if (first.length > 90) {
+    const cut = first.slice(0, 90);
+    const space = cut.lastIndexOf(' ');
+    first = (space > 30 ? cut.slice(0, space) : cut).trim().replace(/[,;:—–-]+$/, '');
+  }
+  return first.trim();
+}
+function actionPrefixes(text) {
+  return new Set(
+    (String(text || '').toLowerCase().match(/[a-zа-яё0-9+#]+/g) || [])
+      .filter((word) => word.length >= 4)
+      .map((word) => word.slice(0, 4)),
+  );
+}
+function similarActionText(first, second) {
+  const left = actionPrefixes(first),
+    right = actionPrefixes(second);
+  if (!left.size || !right.size) return false;
+  let common = 0;
+  for (const part of left) if (right.has(part)) common += 1;
+  return common / (left.size + right.size - common) >= 0.6;
 }
 const transcript = (w) =>
   w.rows.flatMap((r, i) => [
@@ -2337,8 +3924,8 @@ async function agent(answer) {
       });
       if (typeof r.answer !== 'string' || !r.answer.trim()) throw Error('Пустой ответ Expert.');
       w.answer = r.answer;
-      w.proof = {ids:r.evidence_ids||[],action:r.action};
-      w.mode = [r.mode, w.personaMode].includes('mock') ? 'mock' : r.mode==='extractive'?'цитата Scout':'synthetic';
+      w.proof = {ids:r.evidence_ids||[],action:r.action||derivedAction(r.answer)};
+      w.mode = [r.mode, w.personaMode].includes('mock') ? 'mock' : r.mode==='extractive'?'цитата Scout':r.mode==='ollama'?'ollama':'synthetic';
     } else {
       const r = await api('/api/ai/question', {
         ...common,
@@ -2357,6 +3944,59 @@ async function agent(answer) {
     throw Error(e.message + ' Можно продолжить вручную.');
   }
 }
+const AUTO_ZUN_ACTIONS = 5;
+async function autoAttachForCompose(map, ref, w, list) {
+  const linked = new Set(arr(map.action_zun_links).map((l) => l.action_id));
+  const targets = arr(map.nodes)
+    .filter((n) => n && n.kind === 'action' && !linked.has(n.id))
+    .slice(0, AUTO_ZUN_ACTIONS);
+  if (!targets.length) return { added: 0, failed: 0, actions: 0, lastError: '' };
+  const functionTitles = arr(map.nodes)
+    .filter((n) => n && n.kind === 'function')
+    .map((n) => n.title);
+  const persona = w.persona || map.agent_profile || {
+    functions: functionTitles,
+    evidence_ids: [],
+  };
+  let added = 0,
+    failed = 0,
+    lastError = '';
+  for (const action of targets) {
+    const messageIds = [
+      ...new Set([
+        ...arr(action.evidence?.evidence_message_ids),
+        ...arr(action.evidence_message_ids),
+      ]),
+    ];
+    const quotes = messageIds
+      .map((id) => list.find((m) => m.id === id)?.text || '')
+      .filter(Boolean)
+      .join(' ')
+      .slice(0, 700);
+    const context = [action.context || '', quotes].filter(Boolean).join(' ').slice(0, 1200);
+    toast(`Агент подбирает ЗУН для действия «${action.title.slice(0, 60)}»…`);
+    try {
+      const res = await api('/api/ai/zun', {
+        profession: map.profession,
+        research_id: ref.research_id || null,
+        snapshot_id: ref.snapshot_id || null,
+        scout_snapshot_id: map.scout_snapshot_id || w.corpus.snapshot_id || null,
+        action_title: action.title,
+        action_context: context,
+        expected_result: action.expected_result || action.result || '',
+        persona,
+      });
+      const addedIds = attachZunItems(map, action.id, arr(res.suggestions), {
+        model: res.model || null,
+      });
+      added += addedIds.length;
+    } catch (error) {
+      failed += 1;
+      lastError = error.message || String(error);
+    }
+  }
+  return { added, failed, actions: targets.length, lastError };
+}
 async function reference(w) {
   if (w.ref) return w.ref;
   if (!w.rid)
@@ -2370,12 +4010,102 @@ async function reference(w) {
     throw Error('Проверьте идентификаторы снимка исследования.');
   return (w.ref = { research_id: w.rid, snapshot_id: snap.snapshot_id });
 }
+// Append a synthesized interview delta. Keep the editor's tree and all existing IDs.
+function appendInterviewMap(baseMap, delta, version) {
+  if (!baseMap.research_id || ['research_id','snapshot_id','scout_snapshot_id','profession','level']
+      .some(k=>baseMap[k]!==delta[k])) throw Error('Карта и интервью относятся к разным исследованиям или снимкам.');
+  const out=structuredClone(baseMap);
+  const old=arr(out.interview?.messages ?? out.transcript);
+  let next=old.reduce((max,m)=>Math.max(max,Number(/^M(\d+)$/.exec(m.id)?.[1]||0)),0);
+  const ids=new Map();
+  const added=delta.interview.messages.map(m=>{
+    const id='M'+(++next);
+    ids.set(m.id,id);
+    return {...m,id};
+  });
+  out.interview={...out.interview,mode:out.interview?.mode==='synthetic'?'synthetic':delta.interview.mode,messages:[...old,...added]};
+  if(out.transcript)out.transcript=out.interview.messages;
+  out.available_message_ids=out.interview.messages.map(m=>m.id);
+  out.available_source_ids=out.sources.map(s=>s.source_id||s.id);
+  out.version=version;
+  out.edit_kind='edited';
+  out.agent_profile=delta.agent_profile||out.agent_profile;
+  out.methodologist_questions=[...new Set([...arr(out.methodologist_questions),...arr(delta.methodologist_questions)])];
+  const rootId=out.nodes.find(n=>n.kind==='profession').id;
+  const remap=new Map([[delta.nodes.find(n=>n.kind==='profession').id,rootId]]);
+  const key=s=>s.trim().replace(/\s+/g,' ').toLowerCase();
+  const used=new Set(out.nodes.map(n=>n.id));
+  const fresh=(id,set)=>set.has(id)?'u-'+crypto.randomUUID():id;
+  for(const kind of ['function','task','action']){
+    for(const src of delta.nodes.filter(n=>n.kind===kind)){
+      const parent=remap.get(src.parent_id);
+      if(!parent)throw Error('Не найдена родительская ветвь нового действия.');
+      const n=structuredClone(src);
+      n.parent_id=parent;
+      const refs=messageIds(n).map(mid=>{
+        if(!ids.has(mid))throw Error('У нового узла отсутствует реплика интервью.');
+        return ids.get(mid);
+      });
+      if(n.evidence)n.evidence.evidence_message_ids=refs;
+      if(n.evidence_message_ids)n.evidence_message_ids=refs;
+      const match=out.nodes.find(o=>o.parent_id===parent&&o.kind===kind&&key(o.title)===key(n.title));
+      if(match){
+        remap.set(src.id,match.id);
+        const ev=match.evidence??={};
+        ev.evidence_message_ids=[...new Set([...messageIds(match),...refs])];
+        ev.evidence_source_ids=[...new Set([...sourceIds(match),...sourceIds(n)])];
+        ev.quotes=[...arr(ev.quotes),...arr(n.evidence?.quotes)];
+        if(match.evidence_message_ids)match.evidence_message_ids=ev.evidence_message_ids;
+        if(match.evidence_source_ids)match.evidence_source_ids=ev.evidence_source_ids;
+      }else{
+        n.id=fresh(n.id,used);
+        used.add(n.id);
+        remap.set(src.id,n.id);
+        out.nodes.push(n);
+      }
+    }
+  }
+  const zs=out.zun_items??=[], ls=out.action_zun_links??=[];
+  const zmap=new Map();
+  for(const link of arr(delta.action_zun_links)){
+    const a=remap.get(link.action_id),z=delta.zun_items.find(x=>x.id===link.zun_id);
+    if(!a||!z)throw Error('У нового ЗУН нет действия или описания.');
+    if(ls.some(l=>l.action_id===a&&zs.some(x=>x.id===l.zun_id&&x.kind===z.kind&&key(x.description)===key(z.description))))continue;
+    if(!zmap.has(z.id)){
+      const id=fresh(z.id,new Set(zs.map(x=>x.id)));
+      zmap.set(z.id,id);zs.push({...z,id});
+    }
+    ls.push({...link,id:fresh(link.id,new Set(ls.map(l=>l.id))),action_id:a,zun_id:zmap.get(z.id)});
+  }
+  return normalize(out).map;
+}
+function currentInterviewMap(w){
+  return !!(activeMapId && w?.rid && data.research_id===w.rid && data.snapshot_id===w.ref?.snapshot_id);
+}
+function syncInterviewRows(w){
+  if(!currentInterviewMap(w))return;
+  const prior=messages(),rows=[];
+  for(let i=0;i<prior.length-1;i++){
+    const q=prior[i],a=prior[i+1];
+    if(q.speaker!=='interviewer'||a.speaker==='interviewer')continue;
+    rows.push({question:q.text,answer:a.text,mode:a.speaker==='persona'?'synthetic':'manual',
+      proof:{ids:a.source_ids||[]},inMap:true});
+  }
+  w.rows=[...rows,...w.rows.filter(r=>!r.inMap)];
+}
 async function compose() {
   const w = work;
   if (!w.rows.length || w.question.trim() || w.answer.trim()) addRound();
+  const append=currentInterviewMap(w);
+  if(dirty&&!append)throw Error('Сначала сохраните правки открытой карты.');
+  const pending=w.rows.filter(r=>!r.inMap);
+  if(!pending.length)throw Error('Все реплики уже в карте. Добавьте новый вопрос и ответ.');
   const ref = await reference(w);
   const items = await api(query('/api/maps', { research_id: w.rid }));
-  const version = Math.max(0, w.lastVersion || 0, ...items.map((m) => m.version)) + 1;
+  const expected_version = append ? data.version : 0;
+  if((items[0]?.version||0)!==expected_version || (append&&items[0]?.id!==activeMapId))
+    throw Error('Есть более новая версия карты. Откройте её перед дополнением. Интервью осталось в этой вкладке.');
+  const version = expected_version + 1;
   const sources = w.corpus.sources;
   const records = (kind) =>
     sources
@@ -2394,8 +4124,8 @@ async function compose() {
     forum_discussions: records('discussion'),
     knowledge_base: w.corpus.knowledge_base ?? null,
   };
-  const list = transcript(w);
-  const mode = w.rows.some((r) => r.mode !== 'manual') ? 'synthetic' : 'manual';
+  const list = transcript({rows:pending});
+  const mode = pending.some((r) => r.mode !== 'manual') ? 'synthetic' : 'manual';
   const result = await api('/api/ai/compose', {
     ...ref,
     version,
@@ -2404,13 +4134,20 @@ async function compose() {
     scout,
     scout_snapshot_id: w.corpus.snapshot_id,
     transcript: list,
-    assertions:w.rows.flatMap((r,i)=>r.proof?.action?[{
-     assertion:r.proof.action,question_id:'M'+(2*i+2),evidence_ids:r.proof.ids,status:'needs_review'
-    }]:[]),
+    assertions: pending.flatMap((r, i) => {
+      const assertion = String(r.proof?.action || derivedAction(r.answer) || '').trim();
+      if (!assertion) return [];
+      return [{
+        assertion,
+        question_id: 'M' + (2 * i + 2),
+        evidence_ids: r.proof?.ids || [],
+        status: 'needs_review',
+      }];
+    }),
     persona: w.persona ?? undefined,
   });
   if(!result?.nodes?.length&&!result?.map?.nodes?.length)throw Error('Сборка · пустой результат. Текущая карта сохранена.');
-  const map = normalize(result).map;
+  let map = normalize(result).map;
   if (map.scout_snapshot_id && map.scout_snapshot_id !== w.corpus.snapshot_id)
     throw Error('Ответ относится к другому снимку Scout.');
   if (
@@ -2431,34 +4168,6 @@ async function compose() {
   }
   map.sources = [...registry.values()];
   map.level = w.level;
-  if (data.research_id === w.rid && data.snapshot_id === ref.snapshot_id) {
-    const retained = new Set();
-    for (const n of map.nodes) {
-      const old = nodes.get(n.id);
-      if (n.kind !== 'action' || old?.title !== n.title || old?.parent_id !== n.parent_id) continue;
-      retained.add(n.id);
-      if (old.manual_evidence?.length) {
-        n.manual_evidence = old.manual_evidence;
-        n.evidence = {
-          ...n.evidence,
-          evidence_source_ids: [...new Set([...sourceIds(n), ...n.manual_evidence.map((x) => x.source_id)])],
-        };
-        n.review_status = 'needs_review';
-      }
-    }
-    for (const l of arr(data.action_zun_links)) {
-      const z = arr(data.zun_items).find((z) => z.id === l.zun_id);
-      if (
-        !z ||
-        !retained.has(l.action_id) ||
-        l.origin !== 'manual' ||
-        arr(map.action_zun_links).some((x) => x.id === l.id)
-      )
-        continue;
-      if (!arr(map.zun_items).some((x) => x.id === z.id)) (map.zun_items ??= []).push(z);
-      (map.action_zun_links ??= []).push(l);
-    }
-  }
   const returned = arr(map.interview?.messages ?? map.transcript);
   map.interview = {
     ...map.interview,
@@ -2467,22 +4176,654 @@ async function compose() {
   };
   if (list.some((m) => m.is_mock)) map.data_mode = 'mock';
   map.agent_profile=w.persona;
-  const saved=await api('/api/maps',{...ref,version,map});
+  const zunResult = await autoAttachForCompose(map, ref, w, list);
+  if(append){
+    if(!map.nodes.some(n=>n.kind==='action'))throw Error('Новое действие не выделено. Уточните ответ. Исходная карта сохранена.');
+    map=appendInterviewMap(data,map,version);
+  }
+  const saved=await api('/api/maps',{...ref,version,expected_version,map});
   if(!saved.map_id)throw Error('Запись версии · отсутствует ID карты.');
   const check=await api('/api/maps/'+enc(saved.map_id));
   if(check.id!==saved.map_id||check.version!==version||check.research_id!==ref.research_id||check.snapshot_id!==ref.snapshot_id)
     throw Error('Открытие версии · неверные идентификаторы.');
+  pending.forEach(r=>r.inMap=true);
   w.lastVersion=version;
   load(check,saved.map_id);
   recent(saved.map_id);
-  toast(
-    map.nodes.some((n) => n.kind === 'action')
-      ? 'Карта собрана. Выберите действие для проверки ЗУН.'
-      : 'Карта собрана без действий. Уточните интервью и повторите сборку.',
-  );
+  if(append){
+    const target=data.nodes.find(n=>n.kind==='action'&&messageIds(n).includes(messages().at(-1)?.id));
+    if(target)select(target.id,true);
+    toast('Карта дополнена · версия '+version+'. Новых ответов: '+pending.length+'. Новых ЗУН: '+zunResult.added);
+    return;
+  }
+  const actionCount = map.nodes.filter((n) => n.kind === 'action').length;
+  if (!actionCount) {
+    toast('Карта собрана без действий. Уточните интервью и повторите сборку.');
+  } else if (zunResult.added) {
+    const tail = zunResult.failed || actionCount > zunResult.actions
+      ? ' Для остальных действий нажмите «Предложить ЗУН» в инспекторе.'
+      : '';
+    toast(`Карта собрана. Агент подобрал ЗУН: ${zunResult.added} — проверьте и утвердите.${tail}`);
+  } else if (zunResult.failed) {
+    toast(
+      `Карта собрана, но ЗУН автоматически не подобраны: ${zunResult.lastError.slice(0, 140)}. Нажмите «Предложить ЗУН» в инспекторе.`,
+    );
+  } else {
+    toast('Карта собрана. Выберите действие и нажмите «Предложить ЗУН» в инспекторе.');
+  }
 }
 
-let selectedCorpus,sourceIndex=0,modeLabel='Локальный режим';
+let versionsCache = [];
+let versionsResearch = '';
+function saveTextFile(filename, text, mime) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: mime || 'text/plain;charset=utf-8' }));
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function mapMarkdownFor(map, full = false) {
+  const saved = { data, nodes, root, chosen, view, visible };
+  try {
+    const n = normalize(map);
+    data = n.map;
+    nodes = n.index;
+    root = n.top;
+    chosen = root;
+    view = { z: 1, x: 0, y: 0, folded: [], offsets: [], expanded: [], positions: {} };
+    return full ? markdown() : markdownSummary();
+  } finally {
+    data = saved.data;
+    nodes = saved.nodes;
+    root = saved.root;
+    chosen = saved.chosen;
+    view = saved.view;
+    visible = saved.visible;
+  }
+}
+async function exportVersion(arg) {
+  const [id, fmt = 'json'] = String(arg || '').split('|');
+  if (!id) throw Error('Не указана версия для экспорта.');
+  const pack = await api('/api/maps/' + enc(id));
+  const map = pack.map ?? pack;
+  const version = pack.version ?? map.version ?? 1;
+  if (fmt === 'json') {
+    const filename = `ModeusAristo-v${version}.json`;
+    saveTextFile(filename, JSON.stringify(map, null, 2), 'application/json;charset=utf-8');
+    toast(`Экспорт ${filename}`);
+    return;
+  }
+  const full = fmt === 'mdFull';
+  const filename = `ModeusAristo-v${version}${full ? '-full' : ''}.md`;
+  saveTextFile(filename, mapMarkdownFor(map, full), 'text/markdown;charset=utf-8');
+  toast(`Экспорт ${filename}`);
+}
+function diffMaps(basePack, targetPack) {
+  const base = basePack.map ?? basePack;
+  const target = targetPack.map ?? targetPack;
+  const bn = new Map(arr(base.nodes).map((n) => [n.id, n]));
+  const tn = new Map(arr(target.nodes).map((n) => [n.id, n]));
+  const sections = [];
+  const added = [...tn.keys()].filter((id) => !bn.has(id));
+  const removed = [...bn.keys()].filter((id) => !tn.has(id));
+  if (added.length) sections.push({ title: 'Добавлены узлы', rows: added.map((id) => `${id} · ${tn.get(id).title}`) });
+  if (removed.length) sections.push({ title: 'Удалены узлы', rows: removed.map((id) => `${id} · ${bn.get(id).title}`) });
+  const moved = [];
+  const text = [];
+  const evidence = [];
+  const review = [];
+  for (const [id, b] of bn) {
+    const t = tn.get(id);
+    if (!t) continue;
+    if ((b.parent_id || null) !== (t.parent_id || null)) {
+      const from = b.parent_id ? bn.get(b.parent_id)?.title || b.parent_id : '—';
+      const to = t.parent_id ? tn.get(t.parent_id)?.title || t.parent_id : '—';
+      moved.push(`${id} · ${t.title}: «${from}» → «${to}»`);
+    }
+    if ((b.title || '') !== (t.title || '') || (b.context || '') !== (t.context || '') || (b.expected_result || b.result || '') !== (t.expected_result || t.result || '')) {
+      const what = [];
+      if ((b.title || '') !== (t.title || '')) what.push(`название: «${(b.title || '').slice(0, 80)}» → «${(t.title || '').slice(0, 80)}»`);
+      if ((b.context || '') !== (t.context || '')) what.push('контекст');
+      if ((b.expected_result || b.result || '') !== (t.expected_result || t.result || '')) what.push('ожидаемый результат');
+      text.push(`${id}: ${what.join(', ')}`);
+    }
+    const be = JSON.stringify([b.evidence || {}, b.manual_evidence || []]);
+    const te = JSON.stringify([t.evidence || {}, t.manual_evidence || []]);
+    if (be !== te) evidence.push(`${id}: изменены доказательства`);
+    if ((b.review_status || '') !== (t.review_status || ''))
+      review.push(`${id}: ${statusNames[b.review_status] || b.review_status || 'нет'} → ${statusNames[t.review_status] || t.review_status || 'нет'}`);
+  }
+  if (moved.length) sections.push({ title: 'Изменён родитель (перенос)', rows: moved });
+  if (text.length) sections.push({ title: 'Изменён текст', rows: text });
+  if (evidence.length) sections.push({ title: 'Изменены доказательства', rows: evidence });
+  if (review.length) sections.push({ title: 'Изменены решения по узлам', rows: review });
+  const bz = new Map(arr(base.zun_items).map((z) => [z.id, z]));
+  const tz = new Map(arr(target.zun_items).map((z) => [z.id, z]));
+  const zAdd = [...tz.keys()].filter((id) => !bz.has(id)).map((id) => `${id} · ${tz.get(id).description}`);
+  const zDel = [...bz.keys()].filter((id) => !tz.has(id)).map((id) => `${id} · ${bz.get(id).description}`);
+  const zCh = [];
+  for (const [id, b] of bz) {
+    const t = tz.get(id);
+    if (!t) continue;
+    if ((b.description || '') !== (t.description || '') || (b.kind || '') !== (t.kind || '') || (b.assessment || '') !== (t.assessment || ''))
+      zCh.push(`${id} · ${t.description || b.description}`);
+  }
+  if (zAdd.length) sections.push({ title: 'Добавлены ЗУН', rows: zAdd });
+  if (zDel.length) sections.push({ title: 'Удалены ЗУН', rows: zDel });
+  if (zCh.length) sections.push({ title: 'Изменены ЗУН', rows: zCh });
+  const bl = new Map(arr(base.action_zun_links).map((l) => [l.id, l]));
+  const tl = new Map(arr(target.action_zun_links).map((l) => [l.id, l]));
+  const lAdd = [...tl.keys()].filter((id) => !bl.has(id)).map((id) => {
+    const l = tl.get(id);
+    return `${l.id} · ${l.action_id} → ${l.zun_id} (${statusNames[l.review_status] || l.review_status || 'на проверке'})`;
+  });
+  const lDel = [...bl.keys()].filter((id) => !tl.has(id)).map((id) => {
+    const l = bl.get(id);
+    return `${l.id} · ${l.action_id} → ${l.zun_id}`;
+  });
+  const lCh = [];
+  for (const [id, b] of bl) {
+    const t = tl.get(id);
+    if (!t) continue;
+    if ((b.review_status || '') !== (t.review_status || '') || (b.rationale || '') !== (t.rationale || '') || (b.assessment || '') !== (t.assessment || ''))
+      lCh.push(`${id} · ${t.action_id} → ${t.zun_id}: ${statusNames[b.review_status] || b.review_status || '—'} → ${statusNames[t.review_status] || t.review_status || '—'}${(b.rationale || '') !== (t.rationale || '') ? '; изменено обоснование' : ''}`);
+  }
+  if (lAdd.length) sections.push({ title: 'Добавлены связи ЗУН', rows: lAdd });
+  if (lDel.length) sections.push({ title: 'Удалены связи ЗУН', rows: lDel });
+  if (lCh.length) sections.push({ title: 'Изменены решения по связям ЗУН', rows: lCh });
+  const bc = arr(base.connections);
+  const tc = arr(target.connections);
+  const cAdd = tc.filter((c) => !bc.some((x) => x.from === c.from && x.to === c.to)).map((c) => `+ ${c.from} → ${c.to}`);
+  const cDel = bc.filter((c) => !tc.some((x) => x.from === c.from && x.to === c.to)).map((c) => `− ${c.from} → ${c.to}`);
+  if (cAdd.length || cDel.length) sections.push({ title: 'Изменены произвольные связи', rows: [...cAdd, ...cDel] });
+  return sections;
+}
+async function openVersions() {
+  if (offline) {
+    modal('Версии', '<p>Список версий доступен в запущенной сборке: откройте <b>/blueprint</b>. В автономном файле доступен только экспорт текущей карты.</p>' + btn('export', 'Экспорт текущей карты', '', 'primary'));
+    return;
+  }
+  if (isExample() || !data.research_id) {
+    modal('Версии', '<p>У этой карты нет сохранённых версий: она открыта из файла или является учебным примером. Сохраните карту в исследовании, чтобы появилась история.</p>' + btn('export', 'Экспорт текущей карты', '', 'primary'));
+    return;
+  }
+  modal('Версии исследования', '<p>Загружаем версии…</p>');
+  const items = await api(query('/api/maps', { research_id: data.research_id }));
+  versionsCache = items.map((m) => ({ ...m, id: m.id || m.map_id }));
+  versionsResearch = data.research_id;
+  const sorted = [...versionsCache].sort((a, b) => (b.version || 0) - (a.version || 0));
+  const rows = sorted.map((m, i) => {
+    const prev = sorted[i + 1];
+    return `<div class="row between" style="align-items:flex-start"><div><b>Версия ${m.version}</b> · ${esc(String(m.created_at || '').replace('T', ' ').slice(0, 19))}<br><small>${esc(m.id)}${m.version === data.version ? ' · открыта сейчас' : ''}</small></div><div class="row">${btn('remote', 'Открыть', m.id, 'minor')}${prev ? btn('versionsDiff', 'Сравнить с v' + prev.version, m.id, 'minor') : ''}${btn('exportVersion', 'JSON', m.id + '|json', 'minor')}${btn('exportVersion', 'Кратко MD', m.id + '|md', 'minor')}${btn('exportVersion', 'Полный MD', m.id + '|mdFull', 'minor')}</div></div>`;
+  }).join('');
+  modal('Версии исследования', `<p><b>${esc(data.profession)}</b> · исследование ${esc(data.research_id)}<br>Сравнение идёт по стабильным ID узлов, доказательств, ЗУН и связей; для сравнения с предыдущей версией нажмите «Сравнить с vN».</p>${items.length ? rows : '<div class="box">Сохранённых версий пока нет.</div>'}`);
+}
+async function versionsDiff(targetId) {
+  if (!targetId) throw Error('Не указана версия.');
+  modal('Сравнение версий', '<p>Загружаем версии…</p>');
+  if (!versionsCache.length || versionsResearch !== data.research_id) {
+    const items = await api(query('/api/maps', { research_id: data.research_id }));
+    versionsCache = items.map((m) => ({ ...m, id: m.id || m.map_id }));
+    versionsResearch = data.research_id;
+  }
+  const sorted = [...versionsCache].sort((a, b) => (b.version || 0) - (a.version || 0));
+  const idx = sorted.findIndex((m) => m.id === targetId);
+  if (idx < 0) throw Error('Версия не найдена в списке исследования.');
+  const target = sorted[idx];
+  const prev = sorted[idx + 1];
+  if (!prev) throw Error('У этой версии нет предыдущей для сравнения.');
+  const [basePack, targetPack] = await Promise.all([api('/api/maps/' + enc(prev.id)), api('/api/maps/' + enc(target.id))]);
+  const baseMap = basePack.map ?? basePack;
+  const targetMap = targetPack.map ?? targetPack;
+  const sections = diffMaps(baseMap, targetMap);
+  const kind = (m) => (m.edit_kind === 'edited' ? 'отредактирована методологом' : 'автоматическая сборка / черновик');
+  const html = `<div class="box"><b>База:</b> версия ${baseMap.version} · ${kind(baseMap)}<br><b>Цель:</b> версия ${targetMap.version} · ${kind(targetMap)}<br>Исследование: ${esc(targetMap.research_id || '')}</div>
+  ${sections.length ? sections.map((s) => `<section><h3>${esc(s.title)} · ${s.rows.length}</h3>${s.rows.map((r) => `<p>${esc(r)}</p>`).join('')}</section>`).join('') : '<div class="box">Различий по стабильным ID не найдено.</div>'}
+  <div class="row">${btn('remote', `Открыть версию ${targetMap.version}`, target.id, 'primary')}${btn('exportVersion', 'Экспорт JSON', target.id + '|json', 'minor')}${btn('exportVersion', 'Кратко MD', target.id + '|md', 'minor')}${btn('exportVersion', 'Полный MD', target.id + '|mdFull', 'minor')}</div>`;
+  modal(`Версии ${baseMap.version} → ${targetMap.version}`, html);
+}
+function blankMap(profession = 'Моя профессия', level = 'Junior') {
+  const name = (profession || '').trim() || 'Моя профессия';
+  return {
+    profession: name,
+    level: level || 'Junior',
+    version: 1,
+    data_mode: 'manual',
+    nodes: [
+      {
+        id: 'u-' + crypto.randomUUID().slice(0, 8),
+        parent_id: null,
+        kind: 'profession',
+        title: name,
+        context: '',
+        expected_result: '',
+        operationality: 'uncertain',
+        review_status: 'needs_review',
+        origin: 'manual',
+        is_mock: false,
+        evidence: { evidence_message_ids: [], evidence_source_ids: [], quotes: [] },
+      },
+    ],
+    sources: [],
+    interview: { mode: 'manual', messages: [] },
+    zun_items: [],
+    action_zun_links: [],
+    connections: [],
+    positions: {},
+    methodologist_questions: [],
+    edit_kind: 'edited',
+  };
+}
+function newMapDialog() {
+  modal(
+    'Новая карта с нуля',
+    `<p class="muted">Введите название профессии. Карту можно заполнять вручную блоками, через интервью на экране карты или позже через агентов и парсер.</p>
+     <label>Профессия или роль<input id="newProfession" value="${esc(data && !isExample() && !data.research_id ? data.profession : '')}" placeholder="Например, Аналитик данных"></label>
+     <label>Уровень<select id="newLevel"><option>Junior</option><option>Middle</option><option>Senior</option></select></label>
+     <div class="row">${btn('createBlankMap', 'Создать карту', '', 'primary')}${btn('close', 'Отмена', '', 'minor')}</div>`,
+  );
+  setTimeout(() => $('newProfession')?.focus(), 30);
+}
+function createBlankMap() {
+  const profession = ($('newProfession')?.value || '').trim() || 'Моя профессия';
+  const level = $('newLevel')?.value || 'Junior';
+  $('dialog').close();
+  work = null;
+  selectedCorpus = null;
+  load(blankMap(profession, level));
+  persistBlank();
+  toast(`Создана пустая карта «${profession}». Добавляйте блоки или откройте «Интервью».`);
+}
+function persistBlank() {
+  try {
+    if (data && !data.research_id && !isExample()) {
+      localStorage.setItem('modeus:blank:v1', JSON.stringify({ saved_at: new Date().toISOString(), map: data }));
+    }
+  } catch {}
+}
+function loadBlankDraft() {
+  const saved = readLocal('modeus:blank:v1');
+  if (!saved || !saved.map || !Array.isArray(saved.map.nodes) || !saved.map.nodes.length) return null;
+  return saved.map;
+}
+async function openMapLanding() {
+  try {
+    const rows = await api('/api/researches');
+    const withMap = arr(rows).find((r) => r && r.map_id);
+    if (withMap) {
+      await remote(withMap.map_id);
+      return;
+    }
+  } catch {}
+  const draft = loadBlankDraft();
+  if (draft) {
+    load(draft);
+    toast('Открыт несохранённый черновик карты.');
+    return;
+  }
+  load(blankMap('Моя профессия', 'Junior'));
+  toast('Вы на карте. Создайте новую через «Новая карта» или заполните её через «Интервью».');
+}
+async function publishMap() {
+  if (offline || isExample()) return;
+  modal('Сохранение', '<p>Создаём исследование и снимок…</p>');
+  if (!arr(data.sources).length && (await api('/api/professions')).includes(data.profession)) {
+    const corpus=await api(query('/scout/corpus',{profession:data.profession}));
+    if (validCorpus(corpus,data.profession)) {
+      await saveWithCorpus(corpus);
+      toast('Карта сохранена. Источников — '+corpus.sources.length);
+      return;
+    }
+  }
+  const created = await api('/api/researches', { profession: data.profession, level: data.level || 'Junior' });
+  if (!created || !created.research_id) throw Error('Сервер не вернул ID исследования.');
+  const snap = await api('/api/researches/' + enc(created.research_id) + '/snapshots', { empty: true });
+  if (!snap || !snap.snapshot_id) throw Error('Сервер не вернул ID снимка.');
+  data.research_id = created.research_id;
+  data.snapshot_id = snap.snapshot_id;
+  data.level = created.level || data.level || 'Junior';
+  data.scout_snapshot_id = null;
+  try { localStorage.removeItem('modeus:blank:v1'); } catch {}
+  await save();
+}
+let interviewDraft = { question: '', answer: '', mode: 'manual', proof: null, status: '' };
+function interviewHistory() {
+  return messages().map((m) => ({ id: m.id, role: m.speaker === 'interviewer' ? 'user' : 'assistant', content: m.text }));
+}
+function currentFunctionTitles() {
+  return [...nodes.values()].filter((n) => n.kind === 'function').map((f) => f.title);
+}
+function currentFunctionId() {
+  const fns = [...nodes.values()].filter((n) => n.kind === 'function');
+  let cur = chosen;
+  while (cur && cur.depth > 1) cur = nodes.get(cur.parent_id);
+  if (cur && cur.depth === 1) return cur.id;
+  return fns[0]?.id || null;
+}
+async function sourcePicker(host) {
+  try {
+    const roles = await api('/api/professions');
+    if (!host.isConnected) return;
+    host.innerHTML = '<label>Источники для карты «'+esc(data.profession)+'»<select id="ivRole"><option value="">Выберите профессию из парсера</option>'+
+      roles.map(p=>'<option>'+esc(p)+'</option>').join('')+'</select></label><div id="ivChoice" role="status"></div>';
+    const select=$('ivRole'), choice=$('ivChoice');
+    select.value=roles.find(p=>p.toLowerCase()===data.profession.toLowerCase())||'';
+    select.onchange=async()=>{
+      const role=select.value;
+      choice.textContent=role?'Проверяем материалы…':'Подключите подборку для Expert или введите ответ вручную.';
+      if(!role)return;
+      try{
+        const c=await api(query('/scout/corpus',{profession:role}));
+        if(!choice.isConnected||select.value!==role)return;
+        if(!validCorpus(c,role)){
+          choice.textContent='Для этой профессии нет материалов. Запустите сбор в разделе «Парсер».';
+          return;
+        }
+        const copy=role!==data.profession;
+        choice.innerHTML='<p>Источников — '+c.sources.length+'. '+(copy?'Сохраним копию под названием «'+esc(role)+'». Исходная карта останется без изменений.':'Сохраним карту с этой подборкой.')+'</p>'+
+          btn('attachInterviewSources',copy?'Создать копию с источниками':'Сохранить с источниками',c.snapshot_id,'primary');
+      }catch{if(select.value===role)choice.textContent='Не удалось проверить подборку. Выберите профессию ещё раз.'}
+    };
+    select.onchange();
+  } catch {host.textContent='Не удалось загрузить список профессий. Переоткройте интервью.'}
+}
+function validCorpus(c,role){
+  return c.profession===role && c.snapshot_id && arr(c.sources).length && c.sources.every(s=>
+    s.snapshot_id===c.snapshot_id && s.profession===role && s.source_id && s.source_version &&
+    s.is_mock===false && s.provenance==='real') && c.sources.some(s=>s.text?.trim());
+}
+async function attachInterviewSources(sid){
+  const role=$('ivRole').value;
+  const c=await api(query('/scout/corpus',{profession:role,snapshot_id:sid}));
+  if(!validCorpus(c,role)||c.snapshot_id!==sid)throw Error('Проверьте выбранную подборку.');
+  await saveWithCorpus(c);
+  interviewDraft.status='Источники подключены. Теперь можно запросить ответ Expert.';
+  renderInterview();
+}
+async function saveWithCorpus(c){
+  if(isExample()||arr(data.sources).length)throw Error('Нельзя заменить существующие основания карты.');
+  const level=data.level||'Junior',profession=c.profession;
+  const same=profession===data.profession&&data.research_id&&activeMapId;
+  const rid=same?data.research_id:(await api('/api/researches',{profession,level})).research_id;
+  if(!rid)throw Error('Не удалось создать исследование.');
+  const snap=await api('/api/researches/'+enc(rid)+'/snapshots',{scout_snapshot_id:c.snapshot_id});
+  if(snap.research_id!==rid||snap.snapshot_id!==c.snapshot_id)throw Error('Снимок источников не совпадает.');
+  const expected=same?data.version:0;
+  const map=structuredClone(data);
+  Object.assign(map,{profession,level,research_id:rid,snapshot_id:c.snapshot_id,
+    scout_snapshot_id:c.snapshot_id,sources:c.sources,version:expected+1});
+  map.nodes.find(n=>n.kind==='profession').title=profession;
+  if(!same)delete map.agent_profile;
+  const saved=await api('/api/maps',{research_id:rid,snapshot_id:c.snapshot_id,expected_version:expected,version:map.version,map});
+  const read=await api('/api/maps/'+enc(saved.map_id));
+  if(read.id!==saved.map_id||read.snapshot_id!==c.snapshot_id||read.research_id!==rid||read.map.sources?.length!==c.sources.length)
+    throw Error('Не удалось подтвердить сохранение источников.');
+  const draft=interviewDraft, layoutBefore=view;
+  load(read,saved.map_id);
+  view=layoutBefore;reveal();layout();transform();inspect();remember();
+  interviewDraft=draft;
+  selectedCorpus=c;
+  work=restoreWork(data);
+  recent(saved.map_id);
+}
+function renderInterview() {
+  const historyRows = messages()
+    .slice(-6)
+    .map((m) => `<small>${m.speaker === 'interviewer' ? 'Вопрос' : 'Ответ'} · ${esc(m.text.slice(0, 140))}${m.text.length > 140 ? '…' : ''}</small>`)
+    .join('<br>');
+  const hasServer = Boolean(data.research_id && data.snapshot_id && !offline);
+  const hasSources = arr(data.sources).length > 0;
+  modal(
+    'Интервью с экспертом',
+    `<p class="muted-note">Задайте вопрос, получите ответ и добавьте действие в карту.</p>
+     ${hasSources ? '<details><summary>Источники · '+data.sources.length+' · '+esc(data.profession)+'</summary>'+data.sources.map(s=>sourceCard(s,s.source_id,true)).join('')+'</details>' : '<div class="box" id="ivPicker">Проверяем доступные источники…</div>'}
+     ${historyRows ? `<div class="box">${historyRows}</div>` : ''}
+     <label>Вопрос<textarea id="ivQuestion" placeholder="Например: какими инструментами вы пользуетесь?">${esc(interviewDraft.question)}</textarea></label>
+     <div class="row">${btn('interviewSuggest', 'Предложить вопрос', '', 'minor')}${btn('interviewExpert', 'Ответить через Expert', '', 'minor')}</div>
+     <label>Ответ<textarea id="ivAnswer" placeholder="Запишите слова специалиста">${esc(interviewDraft.answer)}</textarea></label>
+     <small id="ivStatus">${esc(interviewDraft.status || '')}</small>
+     <div class="row">${btn('addInterviewRound', 'Добавить в карту', '', 'primary')}${btn('close', 'Закрыть', '', 'minor')}</div>
+     <p class="muted-note">Реплик в интервью — ${messages().length}</p>`,
+  );
+  if (!hasServer || !hasSources || isExample()) {
+    $('body').querySelector('[data-do=interviewExpert]').disabled=true;
+    if (isExample() || hasSources) $('ivStatus').textContent='Для ответа Expert откройте серверную карту с проверенными источниками.';
+    else sourcePicker($('ivPicker'));
+  }
+  $('ivQuestion').oninput=e=>{
+    interviewDraft.question=e.target.value;
+    clearAnswerProof();
+  };
+  $('ivAnswer').oninput=e=>{
+    interviewDraft.answer=e.target.value;
+    clearAnswerProof();
+  };
+}
+function clearAnswerProof(){
+  if(!interviewDraft.proof)return;
+  interviewDraft.proof=null;
+  interviewDraft.mode='manual';
+  interviewDraft.status='Текст изменён. Ответ будет сохранён без прежних ссылок.';
+  $('ivStatus').textContent=interviewDraft.status;
+}
+function openInterview() {
+  if (offline) {
+    modal('Интервью', '<p>Интервью доступно в запущенной сборке (/blueprint). В автономном файле можно добавлять блоки вручную.</p>' + btn('close', 'Закрыть', '', 'minor'));
+    return;
+  }
+  renderInterview();
+}
+async function interviewSuggest() {
+  if (offline) throw Error('Предложение вопроса доступно в запущенной сборке.');
+  interviewDraft.status = 'Запрашиваем вопрос у Interviewer…';
+  renderInterview();
+  try {
+    const r = await api('/api/ai/question', {
+      message: interviewDraft.question || 'Предложи следующий вопрос о конкретном рабочем действии.',
+      history: interviewHistory(),
+      functions: currentFunctionTitles().length ? currentFunctionTitles() : [data.profession],
+    });
+    clearAnswerProof();
+    interviewDraft.question = r.question || '';
+    interviewDraft.status = `Вопрос предложен Interviewer (${r.mode || 'агент'}).`;
+    renderInterview();
+  } catch (error) {
+    interviewDraft.status = 'Не удалось получить вопрос: ' + error.message;
+    renderInterview();
+  }
+}
+async function interviewExpert() {
+  if (!data.research_id || !data.snapshot_id) throw Error('Сначала сохраните карту на сервере (кнопка «Сохранить»), чтобы Expert мог работать со снимком.');
+  if (!arr(data.sources).length) throw Error('Expert работает по источникам снимка — у этой карты источников нет. Введите ответ вручную.');
+  interviewDraft.question = ($('ivQuestion')?.value || interviewDraft.question || '').trim();
+  if (!interviewDraft.question) throw Error('Сначала введите или предложите вопрос.');
+  interviewDraft.status = 'Спрашиваем Expert…';
+  renderInterview();
+  try {
+    const r = await api('/api/ai/answer', {
+      profession: data.profession,
+      research_id: data.research_id,
+      snapshot_id: data.snapshot_id,
+      scout_snapshot_id: data.scout_snapshot_id || null,
+      question: interviewDraft.question,
+      persona: data.agent_profile || { functions: currentFunctionTitles(), evidence_ids: [] },
+      facts: [],
+      history: interviewHistory(),
+    });
+    if(!r.answer?.trim() || (r.evidence_ids||[]).some(id=>!data.sources.some(s=>s.source_id===id)))throw Error('Проверьте ответ и источники Expert.');
+    interviewDraft.answer = r.answer;
+    interviewDraft.mode = r.mode === 'extractive' ? 'цитата Scout' : r.mode === 'ollama' ? 'ollama' : 'synthetic';
+    interviewDraft.proof = { ids: r.evidence_ids || [], action: r.action || derivedAction(r.answer) };
+    interviewDraft.status = 'Ответ получен от Expert (' + (r.mode || 'агент') + ').';
+    renderInterview();
+  } catch (error) {
+    interviewDraft.status = 'Expert недоступен: ' + error.message + ' Введите ответ вручную.';
+    renderInterview();
+  }
+}
+function addInterviewRound() {
+  const question = ($('ivQuestion')?.value || interviewDraft.question || '').trim();
+  const answer = ($('ivAnswer')?.value || interviewDraft.answer || '').trim();
+  if (!question || !answer) throw Error('Введите вопрос и ответ.');
+  if (!data.interview) data.interview = { mode: 'manual', messages: [] };
+  if (!Array.isArray(data.interview.messages)) data.interview.messages = [];
+  const msgs = data.interview.messages;
+  let maxN = 0;
+  for (const m of msgs) {
+    const match = /^M(\d+)$/.exec(String(m.id || ''));
+    if (match) maxN = Math.max(maxN, Number(match[1]));
+  }
+  const qId = 'M' + (maxN + 1), aId = 'M' + (maxN + 2);
+  const speaker = interviewDraft.mode === 'manual' ? 'specialist' : 'persona';
+  const proofIds = interviewDraft.proof?.ids || [];
+  msgs.push({ id: qId, speaker: 'interviewer', text: question, version: 1, is_mock: false });
+  msgs.push({ id: aId, speaker, text: answer, source_ids: proofIds, version: 1, is_mock: false });
+  const rootId = root.id;
+  let fnRaw = data.nodes.find((n) => n.kind === 'function' && currentFunctionId() === n.id) || data.nodes.find((n) => n.kind === 'function');
+  if (!fnRaw) {
+    fnRaw = {
+      id: 'u-' + crypto.randomUUID().slice(0, 8), parent_id: rootId, kind: 'function', title: 'Основная деятельность', context: '', expected_result: '',
+      operationality: 'uncertain', review_status: 'needs_review', origin: 'manual', is_mock: false,
+      evidence: { evidence_message_ids: [], evidence_source_ids: [], quotes: [] },
+    };
+    data.nodes.push(fnRaw);
+  }
+  let taskRaw = data.nodes.find((n) => n.kind === 'task' && n.parent_id === fnRaw.id && ((chosen.depth === 2 && chosen.id === n.id) || (chosen.depth === 3 && chosen.parent_id === n.id))) || data.nodes.find((n) => n.kind === 'task' && n.parent_id === fnRaw.id);
+  if (!taskRaw) {
+    taskRaw = {
+      id: 'u-' + crypto.randomUUID().slice(0, 8), parent_id: fnRaw.id, kind: 'task', title: 'Задачи из интервью', context: '', expected_result: '',
+      operationality: 'uncertain', review_status: 'needs_review', origin: 'manual', is_mock: false,
+      evidence: { evidence_message_ids: [], evidence_source_ids: [], quotes: [] },
+    };
+    data.nodes.push(taskRaw);
+  }
+  const actionTitle = String(interviewDraft.proof?.action || derivedAction(answer) || answer).trim().slice(0, 220) || 'Действие из интервью';
+  const dup = data.nodes.find((n) => n.kind === 'action' && similarActionText(n.title || '', actionTitle));
+  let actionId;
+  if (dup) {
+    actionId = dup.id;
+    dup.evidence = dup.evidence || { evidence_message_ids: [], evidence_source_ids: [], quotes: [] };
+    dup.evidence.evidence_message_ids = [...new Set([...(dup.evidence.evidence_message_ids || []), aId])];
+    const evidenceSourceIds = proofIds.filter((id) => arr(data.sources).some((s) => (s.source_id ?? s.id) === id));
+    dup.evidence.evidence_source_ids = [...new Set([...(dup.evidence.evidence_source_ids || []), ...evidenceSourceIds])];
+    dup.evidence.quotes = (dup.evidence.evidence_message_ids || []).map((id) => msgs.find((m) => m.id === id)?.text || answer);
+  } else {
+    actionId = 'u-' + crypto.randomUUID().slice(0, 8);
+    const evidenceSourceIds = proofIds.filter((id) => arr(data.sources).some((s) => (s.source_id ?? s.id) === id));
+    data.nodes.push({
+      id: actionId, parent_id: taskRaw.id, kind: 'action', title: actionTitle, context: '', expected_result: '',
+      operationality: 'uncertain', review_status: 'needs_review', origin: 'manual', is_mock: false,
+      evidence: { evidence_message_ids: [aId], evidence_source_ids: evidenceSourceIds, quotes: [answer] },
+    });
+  }
+  data.interview.mode = msgs.some((m) => m.speaker === 'persona') ? 'synthetic' : 'manual';
+  data.edit_kind = 'edited';
+  dirty = true;
+  const rebuilt = normalize({ ...data, nodes: data.nodes });
+  data = rebuilt.map;
+  nodes = rebuilt.index;
+  root = rebuilt.top;
+  chosen = nodes.get(actionId) || root;
+  interviewDraft = { question: '', answer: '', mode: 'manual', proof: null, status: dup ? `Реплика добавлена к существующему действию «${actionTitle}».` : `Действие «${actionTitle}» добавлено в карту.` };
+  persistBlank();
+  reveal();
+  layout();
+  inspect();
+  remember();
+  renderInterview();
+  toast(interviewDraft.status);
+  autoAttachZun(actionId, answer).catch((error) => {
+    toast(
+      `Действие добавлено, но ЗУН не подобраны автоматически: ${error.message}. Нажмите «Предложить ЗУН» в инспекторе.`,
+    );
+  });
+}
+let npSuggestSeq = 0;
+let npSuggestTimer = null;
+let npTouched = { queries: false, tags: false };
+function openAddProfession() {
+  npSuggestSeq++;
+  clearTimeout(npSuggestTimer);
+  npTouched = { queries: false, tags: false };
+  modal(
+    'Новая профессия',
+    `<p class="muted-note">Введите название — поисковые запросы для «Работы России» и теги Habr Q&A подберутся автоматически по названию. При желании их можно поправить.</p>
+     <label>Название профессии<input id="npName" placeholder="Например, DevOps Engineer" autocomplete="off"></label>
+     <small id="npHint" class="muted-note"></small>
+     <details open><summary>Запросы и теги (подбираются автоматически)</summary>
+     <label>Поисковые запросы для Работы России<input id="npQueries" placeholder="Подождите, подберём…"></label>
+     <label>Теги Habr Q&A<input id="npTags" placeholder="Подождите, подберём…"></label>
+     </details>
+     <div class="row" style="flex-wrap:wrap">${btn('suggestProfession', 'Подобрать заново', '', 'minor')}${btn('saveProfession', 'Добавить профессию', '', 'primary')}${btn('close', 'Отмена', '', 'minor')}</div>`,
+  );
+  const name = $('npName');
+  const queries = $('npQueries');
+  const tags = $('npTags');
+  if (name) {
+    name.oninput = () => {
+      clearTimeout(npSuggestTimer);
+      const value = name.value.trim();
+      const hint = $('npHint');
+      if (value.length < 2) {
+        if (hint) hint.textContent = '';
+        return;
+      }
+      if (hint) hint.textContent = 'Подбираем запросы и теги…';
+      npSuggestTimer = setTimeout(() => {
+        if (!document.body.contains(name)) return;
+        suggestProfession().catch((error) => {
+          const note = $('npHint');
+          if (note) note.textContent = 'Не удалось подобрать автоматически: ' + error.message + '. Можно заполнить поля вручную.';
+        });
+      }, 600);
+    };
+  }
+  if (queries) queries.oninput = () => { npTouched.queries = true; };
+  if (tags) tags.oninput = () => { npTouched.tags = true; };
+  setTimeout(() => name?.focus(), 30);
+}
+async function suggestProfession() {
+  if (offline) return;
+  const name = ($('npName')?.value || '').trim();
+  const hint = $('npHint');
+  if (!name || name.length < 2) {
+    if (hint) hint.textContent = 'Введите название профессии (минимум 2 символа).';
+    return;
+  }
+  const seq = ++npSuggestSeq;
+  if (hint) hint.textContent = 'Подбираем запросы и теги…';
+  const r = await api('/scout/professions/suggest', { name });
+  if (seq !== npSuggestSeq || !$('npName') || ($('npName').value || '').trim() !== name) return;
+  if (!npTouched.queries && $('npQueries')) $('npQueries').value = arr(r.queries).join(', ');
+  if (!npTouched.tags && $('npTags')) $('npTags').value = arr(r.tags).join(', ');
+  if (hint) {
+    hint.textContent = r.mode === 'ollama'
+      ? 'Запросы и теги подобраны автоматически (Ollama) — проверьте и при необходимости поправьте.'
+      : 'Запросы и теги подобраны автоматически по названию — проверьте и при необходимости поправьте.';
+  }
+}
+async function saveProfession() {
+  const name = ($('npName')?.value || '').trim();
+  const split = (value) => String(value || '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
+  if (!name) throw Error('Укажите название профессии.');
+  if (!split($('npQueries')?.value).length || !split($('npTags')?.value).length) {
+    await suggestProfession().catch(() => {});
+  }
+  const queries = split($('npQueries')?.value);
+  const tags = split($('npTags')?.value);
+  const saved = await api('/scout/professions', { name, queries, tags });
+  $('dialog').close();
+  toast(`Профессия «${saved.name || name}» добавлена. Выберите её в списке и запустите сбор.`);
+  window._newProfession = saved.name || name;
+  selectedCorpus = null;
+  work = null;
+  await research(true);
+  window._newProfession = null;
+}
+
+let selectedCorpus,sourceIndex=0,modeLabel='Локальный режим',agentMode='';
 function screenPage(name){
  const map=name==='map';
  $('workspace').hidden=map;
@@ -2494,12 +4835,12 @@ function screenPage(name){
  document.body.dataset.tab=name;
 }
 function renderScout(list){
- const current=work?.profession||selectedCorpus?.profession||'Python Developer';
+ const current=window._newProfession||work?.profession||selectedCorpus?.profession||'Python Developer';
  $('content').innerHTML=`<div class="pageHead"><div><small>SCOUT &nbsp; / &nbsp; СБОР ДАННЫХ</small><h1>Источники профессии</h1></div>
  <div class="row">${btn('refresh','Запустить сбор')+btn('status','Статус сбора')}</div></div>
  <div class="surface filters"><label>Профессия<select id="profession">${list.map(p=>`<option ${p===current?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
  <label>Уровень<select id="level">${['Junior','Middle','Senior'].map(p=>`<option ${p===work?.level?'selected':''}>${p}</option>`).join('')}</select></label>
- ${btn('reloadSource','Обновить список')+btn('snapshot','Перейти к агентам →','','primary')}</div>
+ ${btn('reloadSource','Обновить список')+btn('addProfession','＋ Добавить профессию','','minor')+btn('snapshot','Перейти к агентам →','','primary')}</div>
  <div id="progress" role="status"></div><div id="corpus"></div>`;
  $('profession').onchange=()=>fetchCorpus().catch(fail);
 }
@@ -2519,6 +4860,8 @@ async function fetchCorpus(){
  <input id="filter" placeholder="Поиск по тексту и названию"><div id="records"></div></div><div class="surface" id="detail"></div></div>
  <details><summary>База знаний · ${esc(c.profession)}</summary><pre>${esc(JSON.stringify(c.knowledge_base||'База ещё не сформирована',null,2))}</pre></details>`;
  $('type').onchange=corpusPage;$('filter').oninput=corpusPage;corpusPage();
+ const errors=Object.values((c.knowledge_base&&c.knowledge_base.source_errors)||{});
+ if(errors.length&&$('progress'))$('progress').textContent='Часть источников не ответила, использованы данные прошлого снимка: '+errors.join('; ');
 }
 function corpusPage(){
  const q=$('filter').value.toLowerCase(),t=$('type').value;
@@ -2539,16 +4882,13 @@ function agentHeader(w){
  <div class="split"><div class="surface"><div class="row between"><h2>Persona</h2>${btn('persona',w.persona?'Пересобрать профиль':'Создать профиль')}</div>
  ${field('Снимок Scout',w.corpus.snapshot_id)}${field('Исследование',w.rid)}
  ${w.persona?field('Роль',w.persona.role_boundaries?.join(', '))+field('Функции',w.persona.functions.join('\n'))+field('Что уточнить',w.persona.gaps?.join('\n'))+`<details><summary>Факты и источники · ${w.facts.length}</summary>${w.facts.map(f=>field(f.fact_id,f.fragment)).join('')}</details>`:'<p>Соберите профиль из выбранных записей или введите реплики специалиста вручную.</p>'}
- <div class="box"><h3>Interviewer → Expert</h3><p>Запросите вопрос, проверьте формулировку и получите ответ. В локальном режиме Expert выбирает фрагмент вакансии.</p></div>
+ <div class="box"><h3>Interviewer → Expert</h3><p>Запросите вопрос, проверьте формулировку и получите ответ. ${agentMode==='ollama'?'Агенты отвечают через Ollama по фактам снимка.':agentMode==='extractive'?'В локальном режиме Expert выбирает фрагмент вакансии.':'Ответы формируют агенты n8n.'}</p></div>
  <div class="box"><h3>Synthesizer</h3><p>Соберите карту после первого ответа. Реплик в интервью — ${w.rows.length*2}.</p></div>
  ${w.proof?field('Источники ответа',w.proof.ids.join(', ')):''}
  <details><summary>Пакет интервью</summary><pre>${esc(JSON.stringify(transcript(w),null,2))}</pre></details></div>`;
 }
 function addNode(){
- const parent=chosen.depth<3?chosen:nodes.get(chosen.parent_id);
- const options=[...nodes.values()].filter(n=>n.depth<3);
- modal('Добавить узел',`<label>Родитель<select id="parent">${options.map(n=>`<option value="${esc(n.id)}" ${parent===n?'selected':''}>${labels[n.depth]} · ${esc(n.title)}</option>`).join('')}</select></label><label id="newType"></label><label>Название<input id="nodeName"></label><label>Контекст<textarea id="context"></textarea></label><label>Ожидаемый результат<input id="result"></label>${btn('createNode','Добавить','','primary')}`);
- $('parent').onchange=()=>$('newType').textContent='Тип узла · '+labels[nodes.get($('parent').value).depth+1];$('parent').onchange();
+ modal('Добавить блок','<p>Выберите готовый блок. Он появится на холсте. Блоки можно перетаскивать из панели «Блоки» в любое место чертежа, свободно двигать и соединять: за кружок на правом краю карточки протяните нитку к любому другому блоку.</p><div class="row">'+btn('block:function','Функция','','minor')+btn('block:task','Задача','','minor')+btn('block:action','Действие','','minor')+btn('block:zun','ЗУН','','minor')+'</div><p class="muted">Сейчас выбран: '+esc(chosen.id+' · '+labels[chosen.depth]+' · '+chosen.title)+'</p>');
 }
 function createNode(){
  const parent=nodes.get($('parent').value),title=$('nodeName').value.trim();
@@ -2562,10 +4902,13 @@ function createNode(){
 function help() {
   modal(
     'Навигация по карте',
-    `<p>Потяните свободное поле, чтобы переместить карту. Колесо меняет масштаб. За карточку можно перетащить узел, сохранив родительскую связь.</p>
+    `<p>Потяните свободное поле, чтобы переместить карту. Колесо меняет масштаб. Карточку можно свободно перетащить в любое место холста — координаты сохранятся.</p>
+ <p>Чтобы изменить структуру, перетащите задачу на карточку другой функции, а действие — на карточку задачи. Допустимые родители подсвечиваются, пунктир показывает будущую связь. Перенос сохраняет ID, потомков, ЗУН и связи; отменить его можно кнопкой «Отменить перенос» в инспекторе или через меню «Переместить…».</p>
+ <p>Панель «Блоки» над картой: перетащите Функцию, Задачу, Действие или ЗУН в любое место чертежа — или нажмите на блок. Кнопка «＋ Узел» предлагает тот же выбор.</p>
+ <p>Чтобы связать блоки, схватите за кружок на правом краю карточки и протяните нитку к любому другому блоку. Связь можно удалить щелчком по линии или кнопкой в инспекторе. Структурные линии показывают вложенность, а связи — произвольные отношения между блоками.</p>
  <p>Плюс или минус на карточке раскрывает и сворачивает ветвь. Поиск по названию или ID открывает даже скрытый узел. Путь под картой ведёт к родителям.</p>
  <p>Нажмите / для поиска, Enter для перехода, + или − для масштаба, 0 для обзора. Стрелки перемещают холст.</p>
- <p>В инспекторе действия можно раскрыть обоснования и добавить знания, умения и навыки. Сохраните изменения перед сменой карты. Раскладка хранится в браузере отдельно для каждой версии.</p>
+ <p>В инспекторе любого узла доступны кнопки «Редактировать узел» и «＋ ЗУН». ЗУН можно добавлять к любому действию, в том числе несколько подряд. Сохраните изменения перед сменой карты. Раскладка хранится в браузере отдельно для каждой версии.</p>
  ${btn('arrange', 'Восстановить раскладку')}`,
   );
 }
@@ -2587,6 +4930,7 @@ $('file').onchange = (e) => {
   e.target.value = '';
 };
 window.ondragover = (e) => {
+  if (paletteBlock) return;
   e.preventDefault();
   if (!$('dialog').open) document.body.classList.add('drop');
 };
@@ -2594,6 +4938,7 @@ window.ondragleave = (e) => {
   if (!e.relatedTarget) document.body.classList.remove('drop');
 };
 window.ondrop = (e) => {
+  if (paletteBlock) return;
   e.preventDefault();
   document.body.classList.remove('drop');
   if (!$('dialog').open) fromFile(e.dataTransfer.files[0]).catch(fail);
@@ -2608,8 +4953,18 @@ window.addEventListener('beforeunload', (e) => {
   }
 });
 const actions = {
-  map:()=>{screenPage('map');if(view.w!==stage.clientWidth||view.h!==stage.clientHeight)fit()},agents:()=>work?interview():research(true),
-  persona:()=>agent("persona"),addNode,createNode,corpusPage,record:showRecord,
+  map:()=>{screenPage('map');if(view.w!==stage.clientWidth||view.h!==stage.clientHeight)fit()},agents:()=>openAgents(),
+  persona:()=>agent("persona"),addNode,createNode,createBlock,editNode,saveNode,moveNode,applyMove,undoMove,
+  reviewNode:()=>openNodeReview('approved'),requestChanges:()=>openNodeReview('changes_requested'),applyNodeReview,
+  reviewZun:(id)=>openLinkReview(id,'approved'),changesZun:(id)=>openLinkReview(id,'changes_requested'),applyLinkReview,
+  editZun,applyZunEdit,deleteNode,confirmDelete,
+  quality:openQuality,qualityFilter:setQualityFilter,qualityKindChanged,qualityGo,
+  versions:openVersions,versionsDiff,exportVersion,
+  newMap:newMapDialog,createBlankMap,publishMap,interview:openInterview,attachInterviewSources,addInterviewRound,interviewSuggest,interviewExpert,
+  addProfession:openAddProfession,suggestProfession,saveProfession,
+  unlink:(id)=>removeConnection(id),corpusPage,record:showRecord,
+  'block:function':()=>openBlockForm('function',chosen.id),'block:task':()=>openBlockForm('task',chosen.id),
+  'block:action':()=>openBlockForm('action',chosen.id),'block:zun':()=>openBlockForm('zun',chosen.id),
   reloadSource:()=>fetchCorpus(),preview:()=>showRecord(0),
   linkSource,
   verify,
@@ -2629,8 +4984,14 @@ const actions = {
   plus: () => zoom(view.z + 0.125),
   reset: () => zoom(1),
   arrange: () => {
+    data.positions = {};
+    view.positions = {};
     view.offsets = [];
+    dirty = true;
     overview();
+    inspect();
+    remember();
+    toast('Раскладка восстановлена. Сохраните карту, если она сохранена на сервере.');
     $('dialog').close();
   },
   open: openMenu,
@@ -2640,13 +5001,15 @@ const actions = {
   export: () =>
     modal(
       'Экспорт карты',
-      '<p>Скачайте текущую карту с обоснованиями и связанными ЗУН.</p><div class="row">' +
-        btn('json', 'JSON для редактора', '', 'primary') +
-        btn('md', 'Отчёт Markdown') +
+      '<p><b>Краткий отчёт</b> — для чтения и обсуждения: паспорт качества, функции/задачи/действия, таблица ЗУН, решения методолога и открытые вопросы. <b>Полный отчёт</b> дополнительно содержит все источники, цитаты и реплики интервью.</p><div class="row" style="flex-wrap:wrap">' +
+        btn('md', 'Краткий отчёт (Markdown)', '', 'primary') +
+        btn('mdFull', 'Полный отчёт (Markdown)') +
+        btn('json', 'JSON для редактора') +
         '</div>',
     ),
   json: () => download(),
   md: () => download('md'),
+  mdFull: () => download('md', true),
   meta: metadata,
   save,
   lookup,
@@ -2654,6 +5017,10 @@ const actions = {
   help,
   addZ,
   attach,
+  suggestZun,
+  attachSuggestions,
+  unlinkZun: removeZunLink,
+  confirmUnlinkZun,
   research: () => research(true),
   new: () => research(true),
   snapshot: () => scout(false),
@@ -2686,7 +5053,7 @@ document.addEventListener('click', async (e) => {
     if(target.dataset.do==='map'){screenPage('map');fit()}
     return;
   }
-  if (['remote', 'demo', 'compose', 'lookup'].includes(target.dataset.do) && !canReplace()) return;
+  if (['remote', 'demo', 'lookup'].includes(target.dataset.do) && !canReplace()) return;
   $('problem').hidden=true;
   if(target.dataset.do==='remote'){
     const token=opening+1;
@@ -2724,7 +5091,7 @@ document.addEventListener('click', async (e) => {
 load(demo());
 if (!offline) {
   const id = new URLSearchParams(location.search).get('map');
-  if (id) remote(id).catch(fail);else research(true).catch(fail);
+  if (id) remote(id).catch(fail);else openMapLanding().catch(fail);
 }
 
 </script></body></html>

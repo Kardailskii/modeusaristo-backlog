@@ -53,6 +53,118 @@ def _clean_strings(values):
     return result
 
 
+TASK_TITLE_LIMIT = 110
+MAX_TASKS_PER_FUNCTION = 12
+
+
+def _short_title(text, limit: int = TASK_TITLE_LIMIT) -> str:
+    """Короткий заголовок задачи из длинной обязанности вакансии."""
+    text = re.sub(r"\s+", " ", str(text or "")).strip(" •-–—;:.")
+    # Сначала пробуем взять первую фразу/пункт списка.
+    head = re.split(r"(?<=[.!?;])\s+|\s*[•·]\s*", text, maxsplit=1)[0].strip(" -–—;:.")
+    if 8 <= len(head) <= limit:
+        return head
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    if " " in cut:
+        cut = cut.rsplit(" ", 1)[0]
+    return cut.rstrip(" ,;:-–—") + "…"
+
+
+def _prefixes(text) -> set:
+    """Грубый стемминг для сопоставления русских слов."""
+    return {
+        word[:4]
+        for word in re.findall(r"[a-zа-яё0-9+#]{4,}", str(text or "").lower())
+    }
+
+
+def _similar_actions(first, second) -> bool:
+    """Похожи ли формулировки действий (с учётом морфологии глаголов)."""
+    left, right = _prefixes(first), _prefixes(second)
+    if not left or not right:
+        return False
+    return len(left & right) / len(left | right) >= 0.6
+
+
+def _dedupe_assertions(assertions) -> list:
+    """Объединяет дублирующиеся утверждения интервью в одно действие."""
+    merged = []
+    for assertion in assertions or []:
+        title = str(getattr(assertion, "assertion", "") or "").strip()
+        question_id = getattr(assertion, "question_id", None)
+        evidence_ids = [
+            str(item) for item in (getattr(assertion, "evidence_ids", []) or [])
+        ]
+        status = str(getattr(assertion, "status", "needs_review") or "needs_review")
+        match = next(
+            (item for item in merged if _similar_actions(item["title"], title)),
+            None,
+        )
+        if match is None:
+            merged.append({
+                "title": title,
+                "question_ids": [question_id] if question_id else [],
+                "evidence_ids": list(dict.fromkeys(evidence_ids)),
+                "statuses": [status],
+            })
+            continue
+        if question_id and question_id not in match["question_ids"]:
+            match["question_ids"].append(question_id)
+        for evidence_id in evidence_ids:
+            if evidence_id not in match["evidence_ids"]:
+                match["evidence_ids"].append(evidence_id)
+        match["statuses"].append(status)
+    for item in merged:
+        statuses = list(dict.fromkeys(item.pop("statuses")))
+        item["status"] = statuses[0] if len(statuses) == 1 else "needs_review"
+    return merged
+
+
+def _assertion_task_title(items, limit: int = TASK_TITLE_LIMIT) -> str:
+    """Осмысленный заголовок задачи из действий, полученных в интервью."""
+    titles = []
+    seen = set()
+    for item in items:
+        text = re.sub(r"\s+", " ", str(item.get("title", ""))).strip(
+            " •-–—;:."
+        )
+        key = text.casefold()
+        if text and key not in seen:
+            seen.add(key)
+            titles.append(text)
+    if not titles:
+        return "Задачи из интервью"
+    title = titles[0]
+    title = title[0].upper() + title[1:]
+    if len(title) > limit:
+        cut = title[:limit]
+        if " " in cut:
+            cut = cut.rsplit(" ", 1)[0]
+        title = cut.rstrip(" ,;:-–—") + "…"
+    return title
+
+
+def _assign_function(title, function_ids, function_titles, counts):
+    """Подбирает функцию для задачи/действия: по словам, иначе балансируя."""
+    if not function_ids:
+        return None
+    if len(function_ids) == 1:
+        return function_ids[0]
+    words = _prefixes(title)
+    best = None
+    best_score = 0
+    for fid, ftitle in zip(function_ids, function_titles):
+        score = len(words & _prefixes(ftitle))
+        if score > best_score:
+            best, best_score = fid, score
+    if best is not None:
+        return best
+    # Нет совпадений — отдаём функции с наименьшим числом задач.
+    return min(function_ids, key=lambda fid: counts.get(fid, 0))
+
+
 def compose_map(
     profession: str,
     scout: dict,
@@ -142,6 +254,9 @@ def compose_map(
     )
 
     data_mode = scout.get("data_mode", "unknown")
+    if data_mode == "cached":
+        # Scout отдаёт сохранённый реальный снимок как cached (P1-6).
+        data_mode = "real"
     if data_mode not in {"mock", "real", "unknown"}:
         data_mode = "unknown"
 
@@ -203,11 +318,15 @@ def compose_map(
     seen_responsibilities = set()
 
     for item in responsibilities:
-        normalized = item["title"].casefold()
+        # Заголовок задачи — короткая формулировка, а не полотно текста вакансии.
+        short = _short_title(item["title"])
+        if not short:
+            continue
+        normalized = short.casefold()
 
         if normalized not in seen_responsibilities:
             seen_responsibilities.add(normalized)
-            unique_responsibilities.append(item)
+            unique_responsibilities.append({**item, "title": short})
 
     # 7. Навыки и требования из вакансий
     skills = []
@@ -447,9 +566,55 @@ def compose_map(
                 "Какие основные функции выполняет специалист?"
             )
 
-    # 15. Задачи и действия
-    for function_id in function_ids[:1]:
-        for idx, responsibility in enumerate(unique_responsibilities):
+    # 15. Задачи и действия (по всем функциям Persona, а не только по первой)
+    function_titles = []
+    for fid in function_ids:
+        function_titles.append(
+            next(item["title"] for item in nodes if item["id"] == fid)
+        )
+
+    task_counts = {fid: 0 for fid in function_ids}
+    responsibilities_by_function = {fid: [] for fid in function_ids}
+    for item in unique_responsibilities:
+        fid = _assign_function(item["title"], function_ids, function_titles, task_counts)
+        responsibilities_by_function[fid].append(item)
+        task_counts[fid] += 1
+
+    detected_actions = []
+    structured = {a.question_id for a in assertions or []}
+    for message_id, message in messages.items():
+        if message_id in structured or message.get("speaker") in ("user", "interviewer"):
+            continue
+        for pattern in ACTION_PATTERNS:
+            if re.search(
+                pattern["pattern"],
+                message["text"],
+                re.IGNORECASE,
+            ):
+                detected_actions.append({
+                    "title": pattern["title"],
+                    "message_id": message_id,
+                })
+
+    actions_by_function = {fid: [] for fid in function_ids}
+    for action in detected_actions:
+        counts = {fid: len(items) for fid, items in actions_by_function.items()}
+        fid = _assign_function(action["title"], function_ids, function_titles, counts)
+        actions_by_function[fid].append(action)
+
+    assertions_by_function = {fid: [] for fid in function_ids}
+    for assertion in _dedupe_assertions(assertions):
+        counts = {fid: len(items) for fid, items in assertions_by_function.items()}
+        fid = _assign_function(
+            assertion["title"], function_ids, function_titles, counts
+        )
+        assertions_by_function[fid].append(assertion)
+
+    for function_id in function_ids:
+        # Задачи из обязанностей вакансий и примеров базы знаний.
+        for idx, responsibility in enumerate(
+            responsibilities_by_function[function_id][:MAX_TASKS_PER_FUNCTION]
+        ):
             is_example = (
                 responsibility["source_type"] == "knowledge_base_example"
             )
@@ -479,30 +644,14 @@ def compose_map(
                 ],
             })
 
-        detected_actions = []
-
-        structured = {a.question_id for a in assertions or []}
-        for message_id, message in messages.items():
-            if message_id in structured or message.get("speaker") in ("user","interviewer"):
-                continue
-            for pattern in ACTION_PATTERNS:
-                if re.search(
-                    pattern["pattern"],
-                    message["text"],
-                    re.IGNORECASE,
-                ):
-                    detected_actions.append({
-                        "title": pattern["title"],
-                        "message_id": message_id,
-                    })
-
-        if detected_actions:
+        function_actions = actions_by_function.get(function_id) or []
+        if function_actions:
             task_id = _stable_id(
                 "task", function_id, "diagnose"
             )
 
             action_message_ids = list(dict.fromkeys(
-                item["message_id"] for item in detected_actions
+                item["message_id"] for item in function_actions
             ))
 
             nodes.append({
@@ -519,7 +668,7 @@ def compose_map(
                 "review_notes": [],
             })
 
-            for idx, action in enumerate(detected_actions):
+            for idx, action in enumerate(function_actions):
                 nodes.append({
                     "id": _stable_id(
                         "action", task_id, idx, action["title"],
@@ -537,42 +686,55 @@ def compose_map(
                     "review_notes": [],
                 })
 
-    # 16. Проверенные утверждения интервью (AGENTS-05/06/08)
-    if assertions:
-        for function_id in function_ids[:1]:
+        # 16. Проверенные утверждения интервью (AGENTS-05/06/08)
+        function_assertions = assertions_by_function.get(function_id) or []
+        if function_assertions:
             task_id = _stable_id(
                 "task", function_id, "assertions"
             )
+            message_ids = [
+                question_id
+                for a in function_assertions
+                for question_id in a["question_ids"]
+            ]
+            source_ids = [
+                source_id
+                for a in function_assertions
+                for source_id in a["evidence_ids"]
+            ]
             nodes.append({
                 "id": task_id,
                 "parent_id": function_id,
                 "kind": "task",
-                "title": "Выполнять задачи из интервью",
+                "title": _assertion_task_title(function_assertions),
                 "operationality": "uncertain",
-                "evidence": make_evidence(message_ids=[a.question_id for a in assertions],
-                    evidence_source_ids=[i for a in assertions for i in a.evidence_ids]),
+                "evidence": make_evidence(
+                    message_ids=message_ids,
+                    evidence_source_ids=source_ids,
+                ),
                 "review_status": "needs_review",
                 "is_mock": is_mock,
                 "review_notes": [
-                    "Сформировано из утверждений Interviewer/Expert."
+                    "Сформировано из утверждений Interviewer/Expert "
+                    f"(действий: {len(function_assertions)})."
                 ],
             })
-            for idx, assertion in enumerate(assertions):
+            for idx, assertion in enumerate(function_assertions):
                 nodes.append({
                     "id": _stable_id(
-                        "action", task_id, idx, assertion.assertion,
-                        assertion.question_id or "",
+                        "action", task_id, idx, assertion["title"],
+                        assertion["question_ids"][0]
+                        if assertion["question_ids"] else "",
                     ),
                     "parent_id": task_id,
                     "kind": "action",
-                    "title": assertion.assertion,
+                    "title": assertion["title"],
                     "operationality": "uncertain",
                     "evidence": make_evidence(
-                        message_ids=[assertion.question_id]
-                        if assertion.question_id else [],
-                        evidence_source_ids=assertion.evidence_ids,
+                        message_ids=assertion["question_ids"],
+                        evidence_source_ids=assertion["evidence_ids"],
                     ),
-                    "review_status": assertion.status,
+                    "review_status": assertion["status"],
                     "is_mock": is_mock,
                     "review_notes": [],
                 })

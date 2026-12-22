@@ -153,7 +153,10 @@ main {
   right: 3%;
   pointer-events: none;
 }
-.top > *,
+.top button,
+.top input,
+.top .find,
+.top .find *,
 .bottom > * {
   pointer-events: auto;
 }
@@ -928,3 +931,132 @@ body.drop #canvas:after {
 
 
 button[aria-busy=true]{background:var(--tint);opacity:.7}
+
+#palette{position:absolute;left:3%;top:112px;z-index:3;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 10px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-width:min(880px,94%)}
+#palette b{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+#palette small{font-size:11px;color:var(--muted)}
+.palette-item{cursor:grab;user-select:none;padding:7px 12px;border-radius:9px;border:1px dashed #b9c6ea;background:#f4f7ff;color:#22315b;font-size:13px;font-weight:600;white-space:nowrap}
+.palette-item:hover{border-color:var(--primary);background:#eaf0ff}
+.palette-item:active{cursor:grabbing}
+.palette-item.palette-zun{border-color:#9fd3c1;background:#f0faf6}
+.palette-item.dragging{opacity:.55}
+body:not([data-tab="map"]) #palette{display:none}
+.node.dropTarget .card{outline:3px solid #4b64d8;outline-offset:2px}
+.node.dropInvalid .card{outline:3px dashed #e3a442;outline-offset:2px}
+.node.canParent .card{outline:2px dashed #7a86e8;outline-offset:2px}
+#edges .tree.preview{stroke:#2f9b80;stroke-width:2.4;stroke-dasharray:7 5;opacity:.95}
+body.palette-drag #viewport{cursor:copy}
+@media(max-width:710px){#palette{top:108px;max-width:94%;gap:6px;padding:6px 8px}#palette small{display:none}.palette-item{padding:6px 9px;font-size:12px}}
+
+/* Свободные связи и перемещение блоков */
+.node.selected { z-index: 2; }
+.link-handle {
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 17px;
+  height: 17px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #7a86e8;
+  box-shadow: 0 1px 5px #24377133;
+  z-index: 4;
+  cursor: crosshair;
+}
+.link-handle:hover,
+.selected .link-handle {
+  background: var(--primary);
+  border-color: var(--primary);
+  transform: translateY(-50%) scale(1.12);
+}
+body.linking #viewport { cursor: crosshair; }
+.node.link-target .card {
+  outline: 3px solid #2f9b80;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #2f9b8022;
+}
+#edges .tree { opacity: 0.55; }
+#edges .link {
+  stroke: var(--primary);
+  stroke-width: 2.4;
+  pointer-events: none;
+}
+#edges .link.temp {
+  stroke: #7b86e0;
+  stroke-width: 2.2;
+  stroke-dasharray: 7 5;
+}
+#edges .link-hit {
+  stroke: transparent;
+  stroke-width: 16;
+  fill: none;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+#edges marker path {
+  fill: #535ccc;
+  stroke: none;
+}
+.zun-node {
+  position: absolute;
+  z-index: 1;
+}
+.zcard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 58px;
+  padding: 6px 9px;
+  border: 1px solid #9fd3c1;
+  border-radius: 12px;
+  background: #f0faf6;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+.zcard:hover {
+  border-color: #2f9b80;
+}
+.zcard .ztag {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #1f7a62;
+  font-weight: 700;
+}
+.zcard .zname {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.zcard small {
+  font-size: 10px;
+  color: #64748b;
+}
+#edges .zun-link {
+  fill: none;
+  stroke: #7fb9a7;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  opacity: 0.9;
+}
+
+#edges .link-del{cursor:pointer;pointer-events:all}
+#edges .link-del circle{fill:#535ccc;stroke:#fff;stroke-width:1.5}
+#edges .link-del:hover circle{fill:#3944b8}
+#edges .link-del text{fill:#fff;font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#edges .link-group:hover .link{stroke-width:3}
+.muted-note{font-size:12px;line-height:1.45;color:#475569;margin:6px 0 10px}
+.suggest-pick{display:block;border:1px solid #dbe3f5;border-radius:10px;padding:8px 10px;margin:8px 0;cursor:pointer}
+.suggest-pick input{margin-right:6px}
+.suggest-pick small{display:block;color:#475569;margin-top:3px}

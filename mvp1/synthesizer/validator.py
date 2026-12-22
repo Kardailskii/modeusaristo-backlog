@@ -12,6 +12,7 @@ REVIEW_STATUSES = {
     "needs_evidence",
     "approved",
     "rejected",
+    "changes_requested",
 }
 
 EXPECTED_PARENT = {

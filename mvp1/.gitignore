@@ -14,3 +14,8 @@ venv/
 results/
 synthesizer/data/maps/
 synthesizer/data/map.json
+
+.idea/
+Boyscout/data/snapshots/
+Boyscout/data/habr_rss_cache.json
+Boyscout/data/smart_update_status.json

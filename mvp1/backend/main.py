@@ -2,7 +2,7 @@
 import os
 import httpx
 from .snapshot import context,attach_snapshot,bind_corpus
-from . import local_agents
+from . import local_agents, ollama_agents
 from synthesizer.schemas import ComposeRequest
 from synthesizer.contracts import normalized_map,require
 from synthesizer.quality_review import quality_review
@@ -33,6 +33,7 @@ from database.db_manager import (
     save_activity_map,
     list_maps,
     get_map,
+    VersionConflict,
 )
 
 from backend.n8n_client import N8NClient
@@ -65,7 +66,7 @@ app = FastAPI(
 n8n_client = N8NClient()
 
 # Адрес сервиса Synthesizer (AGENTS-08/09: композиция идёт через Backend).
-SYNTHESIZER_URL = "http://127.0.0.1:8001"
+SYNTHESIZER_URL = os.getenv("SYNTHESIZER_URL", "http://127.0.0.1:8001").rstrip("/")
 
 
 # Модели запросов
@@ -76,8 +77,28 @@ class Scope(BaseModel):
     scout_snapshot_id:str|None=None
 
 
+def agents_mode():
+    """Режим агентов: local (extractive) | ollama | n8n | auto."""
+    return os.environ.get("MODEUS_AGENTS", "n8n").strip().lower() or "n8n"
+
+
 def local():
-    return os.environ.get("MODEUS_AGENTS","n8n")=="local"
+    return agents_mode() in ("local", "extractive")
+
+
+def ollama_mode():
+    return agents_mode() == "ollama"
+
+
+def auto_mode():
+    return agents_mode() == "auto"
+
+
+def mode_label():
+    mode = agents_mode()
+    if mode in ("local", "extractive"):
+        return "extractive"
+    return mode
 
 
 class PersonaRequest(Scope):
@@ -138,13 +159,96 @@ def home():
     }
 
 
+@app.get("/health")
+def health():
+    mode = mode_label()
+    return {
+        "status": "ok",
+        "service": "backend",
+        "agents": mode,
+        "model": ollama_agents.model_name() if mode in ("ollama", "auto") else None,
+    }
+
+
 @app.get("/api/agents")
 def agent_mode():
-    return {"mode":"extractive" if local() else "n8n","agents":["Persona","Interviewer","Expert","Synthesizer"]}
+    mode = mode_label()
+    info = {
+        "mode": mode,
+        "agents": ["Persona", "Interviewer", "Expert", "Synthesizer"],
+    }
+    if mode in ("ollama", "auto"):
+        info["model"] = ollama_agents.model_name()
+        info["ollama_url"] = os.getenv("OLLAMA_URL", ollama_agents.DEFAULT_URL)
+        info["ollama_available"] = ollama_agents.available()
+        info["models"] = ollama_agents.models()
+    return info
 
 @app.get("/api/professions")
 def professions():
     return get_available_professions()
+
+
+class ProfessionProfileRequest(BaseModel):
+    name: str
+    queries: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)
+
+
+class ProfessionSuggestRequest(BaseModel):
+    name: str
+
+
+def _suggest_profession_profile(name: str) -> dict:
+    from Boyscout.professions import suggest_profile
+    clean = " ".join(str(name or "").strip().split())
+    if len(clean) < 2 or len(clean) > 80:
+        raise HTTPException(status_code=422, detail="Название профессии должно быть от 2 до 80 символов")
+    try:
+        ai = ollama_agents.suggest_profession(clean)
+        return {
+            "name": clean,
+            "queries": list(ai.get("queries") or []),
+            "tags": list(ai.get("tags") or []),
+            "mode": "ollama",
+            "model": ai.get("model"),
+        }
+    except Exception:
+        fallback = suggest_profile(clean)
+        return {
+            "name": fallback["name"],
+            "queries": fallback["queries"],
+            "tags": fallback["tags"],
+            "mode": "heuristic",
+        }
+
+
+@app.get("/scout/professions")
+def scout_professions():
+    from Boyscout.professions import profiles
+    return {"professions": profiles()}
+
+
+@app.post("/scout/professions/suggest")
+def suggest_scout_profession(request: ProfessionSuggestRequest):
+    return _suggest_profession_profile(request.name)
+
+
+@app.post("/scout/professions")
+def add_scout_profession(request: ProfessionProfileRequest):
+    from Boyscout.professions import register_profession
+    queries = list(request.queries or [])
+    tags = list(request.tags or [])
+    if not queries or not tags:
+        suggested = _suggest_profession_profile(request.name)
+        queries = queries or suggested["queries"]
+        tags = tags or suggested["tags"]
+    try:
+        return register_profession(request.name, queries, tags)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
 
 
 # Получение полной карточки профессии
@@ -280,7 +384,17 @@ def build_persona(request: PersonaRequest):
         context(request)
         facts = n8n_client.get_facts(request.profession, request.research_id, request.snapshot_id)
         packet = build_persona_request(request.profession, facts)
-        result = local_agents.persona(request.profession,facts) if local() else n8n_client.build_persona(packet)
+        if local():
+            result = local_agents.persona(request.profession, facts)
+        elif ollama_mode():
+            result = ollama_agents.persona(request.profession, facts)
+        elif auto_mode():
+            try:
+                result = ollama_agents.persona(request.profession, facts)
+            except ollama_agents.OllamaError:
+                result = local_agents.persona(request.profession, facts)
+        else:
+            result = n8n_client.build_persona(packet)
 
         raw_persona = n8n_client._extract(result, "persona")
         try:
@@ -321,7 +435,17 @@ def get_question(request: QuestionRequest):
         prompt=packet["message"]
         if packet["functions"]:
             prompt+="\nФункции: "+", ".join(packet["functions"])
-        result = local_agents.question(packet["functions"],request.history) if local() else n8n_client.get_question(prompt,packet["history"])
+        if local():
+            result = local_agents.question(packet["functions"], request.history)
+        elif ollama_mode():
+            result = ollama_agents.question(packet["functions"], request.history)
+        elif auto_mode():
+            try:
+                result = ollama_agents.question(packet["functions"], request.history)
+            except ollama_agents.OllamaError:
+                result = local_agents.question(packet["functions"], request.history)
+        else:
+            result = n8n_client.get_question(prompt, packet["history"])
 
         question = output(result, "question")
         question_id = (
@@ -357,8 +481,23 @@ def ask_expert(request: ExpertRequest):
         research,_=context(request)
         facts=n8n_client.get_facts(research["profession"],request.research_id,request.snapshot_id) if research else request.facts
         check_ids(request.persona.get("evidence_ids",[]),facts)
-        result = (local_agents.answer(request.question,facts,request.history) if local()
-                  else n8n_client.ask_expert(request.question,request.persona,facts,request.history))
+        if local():
+            result = local_agents.answer(request.question, facts, request.history)
+        elif ollama_mode():
+            result = ollama_agents.answer(
+                request.question, facts, request.history, request.persona
+            )
+        elif auto_mode():
+            try:
+                result = ollama_agents.answer(
+                    request.question, facts, request.history, request.persona
+                )
+            except ollama_agents.OllamaError:
+                result = local_agents.answer(request.question, facts, request.history)
+        else:
+            result = n8n_client.ask_expert(
+                request.question, request.persona, facts, request.history
+            )
         answer=output(result,"answer")
         body=result.get("data",result) if isinstance(result,dict) else {}
         body=body if isinstance(body,dict) else {}
@@ -374,6 +513,87 @@ def ask_expert(request: ExpertRequest):
             status_code=502,
             detail=str(error)
         )
+
+
+class ZunSuggestRequest(Scope):
+    profession: str
+    action_title: str
+    action_context: str = ""
+    expected_result: str = ""
+    persona: Optional[dict] = None
+
+
+@app.post("/api/ai/zun")
+def suggest_zun(request: ZunSuggestRequest):
+    try:
+        research, _ = context(request)
+        if research:
+            profession = research["profession"]
+            facts = n8n_client.get_facts(profession, request.research_id, request.snapshot_id)
+        else:
+            profession = request.profession
+            facts = n8n_client.get_facts(profession)
+        facts = facts or []
+        persona_data = request.persona if isinstance(request.persona, dict) else None
+        if local():
+            result = local_agents.suggest_zun(
+                request.action_title, request.action_context, request.expected_result, facts
+            )
+        elif ollama_mode():
+            try:
+                result = ollama_agents.suggest_zun(
+                    request.action_title, facts, request.action_context,
+                    request.expected_result, persona_data,
+                )
+            except ollama_agents.OllamaError:
+                result = local_agents.suggest_zun(
+                    request.action_title, request.action_context, request.expected_result, facts
+                )
+        elif auto_mode():
+            try:
+                result = ollama_agents.suggest_zun(
+                    request.action_title, facts, request.action_context,
+                    request.expected_result, persona_data,
+                )
+            except ollama_agents.OllamaError:
+                result = local_agents.suggest_zun(
+                    request.action_title, request.action_context, request.expected_result, facts
+                )
+        else:
+            raise HTTPException(503, "Предложение ЗУН доступно в режимах ollama, auto или extractive.")
+        raw_items = result.get("suggestions") if isinstance(result, dict) else None
+        if not isinstance(raw_items, list) or not raw_items:
+            raise HTTPException(502, "Агент не предложил ЗУН.")
+        valid = {sid for f in facts for sid in (f.get("evidence_ids") or [])}
+        cleaned = []
+        for item in raw_items:
+            if not isinstance(item, dict):
+                continue
+            kind = item.get("kind")
+            description = item.get("description")
+            rationale = item.get("rationale")
+            assessment = item.get("assessment")
+            if kind not in ("knowledge", "ability", "skill"):
+                continue
+            if not all(isinstance(v, str) and v.strip() for v in (description, rationale, assessment)):
+                continue
+            ids = [i for i in (item.get("evidence_ids") or []) if isinstance(i, str) and i in valid]
+            cleaned.append({
+                "kind": kind,
+                "description": description.strip(),
+                "rationale": rationale.strip(),
+                "assessment": assessment.strip(),
+                "evidence_ids": ids,
+            })
+        if not cleaned:
+            raise HTTPException(502, "Агент не предложил корректных ЗУН.")
+        return {
+            "suggestions": cleaned,
+            "mode": result.get("mode", "synthetic"),
+            "model": result.get("model"),
+        }
+    except RuntimeError as error:
+        raise HTTPException(status_code=502, detail=str(error))
 
 
 # Synthesizer: композиция карты деятельности (AGENTS-08/09)
@@ -437,12 +657,14 @@ class ResearchCreate(BaseModel):
 class SnapshotCreate(BaseModel):
     scout_snapshot_id: str | None = None
     sources: Optional[dict] = None
+    empty: bool = False
 
 
 class MapSaveRequest(BaseModel):
     research_id: str
     snapshot_id: str
     version: int = 1
+    expected_version: Optional[int] = None
     map: dict
 
 
@@ -497,6 +719,15 @@ def create_snapshot_endpoint(research_id: str, request: SnapshotCreate):
     research = get_research(research_id)
     if research is None:
         raise HTTPException(status_code=404, detail="Исследование не найдено")
+
+    if request.empty:
+        snapshot_id = f"snapshot-{uuid.uuid4().hex[:12]}"
+        create_snapshot(
+            research_id,
+            snapshot_id,
+            {"vacancies": [], "forum_discussions": [], "knowledge_base": None},
+        )
+        return {"research_id": research_id, "snapshot_id": snapshot_id}
 
     ref=attach_snapshot(research_id,request.sources,request.scout_snapshot_id)
     if ref:
@@ -558,15 +789,32 @@ def save_map_endpoint(request: MapSaveRequest):
             status_code=422, detail="В карте отсутствует название профессии"
         )
 
+    require(
+        request.expected_version is None or request.expected_version >= 0,
+        "Некорректная ожидаемая версия",
+    )
+
     try:
         map_id = save_activity_map(
             request.research_id,
             request.snapshot_id,
             request.version,
             map_data,
+            expected_version=request.expected_version,
+        )
+    except VersionConflict as error:
+        raise HTTPException(
+            status_code=409,
+            detail={
+                "message": "Карта устарела: в исследовании уже есть более новая версия.",
+                "expected_version": error.expected_version,
+                "actual_version": error.actual_version,
+                "map_id": error.map_id,
+            },
         )
     except sqlite3.IntegrityError as error:
-        # Нарушение внешнего ключа: нет suchого исследования/снимка.
+        # Нарушение внешнего ключа: нет такого исследования/снимка
+        # или версия с таким номером уже существует.
         raise HTTPException(
             status_code=422,
             detail=f"Не удалось сохранить карту (проверьте research_id/snapshot_id): {error}",

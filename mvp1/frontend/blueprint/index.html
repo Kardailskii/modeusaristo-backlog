@@ -11,6 +11,9 @@
  <button data-do="map"><i data-icon="branch"></i>Карта</button>
  </nav>
  <div class="tools">
+ <button data-do="newMap" title="Создать карту с нуля"><i data-icon="layers"></i><span>Новая карта</span></button>
+ <button data-do="quality" title="Качество анализа и очередь проверки"><i data-icon="book"></i><span>Качество</span></button>
+ <button data-do="versions" title="Версии исследования и сравнение"><i data-icon="branch"></i><span>Версии</span></button>
  <button data-do="open" title="Открыть карту"><i data-icon="folder"></i><span>Открыть</span></button>
  <button data-do="export" title="Экспорт"><i data-icon="down"></i><span>Экспорт</span></button>
  <button data-do="save" class="primary" title="Сохранить карту"><i data-icon="save"></i><span>Сохранить</span></button>
@@ -21,8 +24,16 @@
  <section id="canvas" aria-label="Редактор карты">
   <div class="top">
    <div><h1 id="title"></h1><div id="subtitle"></div></div>
-   <button class="secondary plusNode" data-do="addNode" title="Добавить узел">＋ Узел</button><div class="find"><i data-icon="search"></i><input id="search" aria-label="Поиск по карте" placeholder="Найти узел" autocomplete="off"><kbd>/</kbd><div id="matches" hidden></div></div>
+   <button class="secondary plusNode" data-do="addNode" title="Добавить узел">＋ Узел</button><button class="secondary plusNode" data-do="addZ" title="Добавить ЗУН к действию">＋ ЗУН</button><button class="secondary" data-do="interview" title="Заполнить карту через интервью">Интервью</button><div class="find"><i data-icon="search"></i><input id="search" aria-label="Поиск по карте" placeholder="Найти узел" autocomplete="off"><kbd>/</kbd><div id="matches" hidden></div></div>
    <button id="panel" title="Открыть инспектор" data-do="panel"><i data-icon="panel"></i></button>
+  </div>
+  <div id="palette" aria-label="Готовые блоки">
+   <b>Блоки</b>
+   <div class="palette-item" draggable="true" data-block="function" title="Функция — перетащите в любое место холста или нажмите">Функция</div>
+   <div class="palette-item" draggable="true" data-block="task" title="Задача — перетащите в любое место холста или нажмите">Задача</div>
+   <div class="palette-item" draggable="true" data-block="action" title="Действие — перетащите в любое место холста или нажмите">Действие</div>
+   <div class="palette-item palette-zun" draggable="true" data-block="zun" title="ЗУН — перетащите на действие или нажмите">ЗУН</div>
+   <small>Перетащите блок на чертёж. Тяните за кружок справа на карточке к любому блоку, чтобы провести связь.</small>
   </div>
   <div id="viewport" tabindex="0" aria-label="Холст. Стрелки перемещают карту, плюс и минус меняют масштаб.">
     <div id="scene"><svg id="edges" aria-hidden="true"></svg><div id="nodes"></div></div>
