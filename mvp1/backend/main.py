@@ -31,6 +31,7 @@ from database.db_manager import (
     create_snapshot,
     get_snapshot,
     save_activity_map,
+    VersionConflict,
     list_maps,
     get_map,
 )
@@ -443,6 +444,7 @@ class MapSaveRequest(BaseModel):
     research_id: str
     snapshot_id: str
     version: int = 1
+    expected_version: int | None = None
     map: dict
 
 
@@ -527,6 +529,30 @@ def get_snapshot_endpoint(research_id: str, snapshot_id: str):
     return snapshot
 
 
+def validate_decisions(payload, version):
+    statuses = ("approved", "rejected", "needs_review")
+    for key in ("nodes", "action_zun_links"):
+        for item in payload.get(key, []):
+            link = key == "action_zun_links"
+            if link:
+                require(item.get("review_status", "needs_review") in (*statuses, "needs_evidence", "stale", "disputed"),
+                        "Неизвестный статус связи")
+            history = item.get("review_history", [])
+            require(isinstance(history, list), "Некорректная история решений")
+            previous = 1
+            for row in history:
+                require(isinstance(row, dict) and row.get("status") in statuses, "Неизвестный статус решения")
+                require(type(row.get("version")) is int and previous <= row["version"] <= version,
+                        "Неверная версия решения")
+                previous = row["version"]
+                require(row.get("node_id") == item["action_id" if link else "id"]
+                        and row.get("link_id") == (item["id"] if link else None), "Решение относится к другому элементу")
+                require(all(isinstance(row.get(k), str) and row[k].strip() for k in ("author", "at"))
+                        and isinstance(row.get("comment", ""), str), "Проверьте автора, время и комментарий")
+                if row["status"] == "rejected":
+                    require(row.get("comment", "").strip(), "Укажите причину возврата")
+
+
 @app.post("/api/maps")
 def save_map_endpoint(request: MapSaveRequest):
     """Валидирует и сохраняет карту как новую версию исследования (AGENTS-09)."""
@@ -541,6 +567,7 @@ def save_map_endpoint(request: MapSaveRequest):
         require(map_data.get("scout_snapshot_id",archive["snapshot_id"])==archive["snapshot_id"],"Неверный снимок Scout")
         require(map_data.get("sources",archive["sources"])==archive["sources"],"Изменены источники снимка")
     checked=normalized_map(map_data)
+    validate_decisions(checked, request.version)
     if "quality_review" in map_data:
         map_data["quality_review"]=quality_review(checked)
 
@@ -564,7 +591,10 @@ def save_map_endpoint(request: MapSaveRequest):
             request.snapshot_id,
             request.version,
             map_data,
+            expected_version=request.expected_version,
         )
+    except VersionConflict as error:
+        raise HTTPException(409, detail={"current_version": error.args[0]}) from error
     except sqlite3.IntegrityError as error:
         # Нарушение внешнего ключа: нет suchого исследования/снимка.
         raise HTTPException(

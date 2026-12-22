@@ -23,7 +23,13 @@ async function api(url, body) {
   const result = await res.json().catch(() => null);
   if (!res.ok) {
     const msg = result?.detail;
-    if(url.endsWith('/compose'))throw Error('Ошибка сборщика · '+res.status+' · '+JSON.stringify(msg).slice(0,240));
+    if (res.status === 409 && url === '/api/maps')
+      throw Error(
+        'Конфликт версий. На сервере уже версия ' +
+          msg.current_version +
+          '. Ваши правки остались в этой вкладке. Скачайте JSON и откройте последнюю версию.',
+      );
+    if (url.endsWith('/compose')) throw Error('Ошибка сборщика · HTTP ' + res.status);
     throw Error(
       `${url.split('?')[0]} · ${res.status}. ${(typeof msg === 'string' ? msg : JSON.stringify(msg || 'Сервис недоступен')).slice(0, 350)}`,
     );
@@ -47,9 +53,27 @@ function openMenu() {
  ${recent.map((r) => btn('remote', r.title + ' · v' + r.version + ' · ' + r.id, r.id, 'item')).join('')}`
  }`,
   );
- if(!offline)api('/api/researches').then(rows=>{
-  if($('library'))$('library').innerHTML='<h3>Сохранённые исследования</h3>'+rows.map(r=>btn('remote',r.profession+' · '+r.level+' · v'+r.version+' · '+r.id,r.map_id,'item')).join('');
- }).catch(()=>{if($('library'))$('library').textContent='Сервер недоступен. Откройте JSON или вернитесь к текущей карте.'});
+  if (!offline)
+    api('/api/researches')
+      .then((rows) => {
+        if ($('library'))
+          $('library').innerHTML =
+            '<h3>Сохранённые исследования</h3>' +
+            rows
+              .map((r) =>
+                btn(
+                  'remote',
+                  r.profession + ' · ' + r.level + ' · v' + r.version + ' · ' + r.id,
+                  r.map_id,
+                  'item',
+                ),
+              )
+              .join('');
+      })
+      .catch(() => {
+        if ($('library'))
+          $('library').textContent = 'Сервер недоступен. Откройте JSON или вернитесь к текущей карте.';
+      });
 }
 function download(format = 'json') {
   const a = document.createElement('a');
@@ -60,7 +84,7 @@ function download(format = 'json') {
   );
   a.download = `ModeusAristo-v${data.version}.${format}`;
   a.click();
-  if (format === 'json') dirty = false;
+  if (format === 'json' && (offline || isExample())) markDirty(false);
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   $('dialog').close();
 }
@@ -96,48 +120,75 @@ function recent(id) {
     );
   } catch {}
 }
-async function lookup() {
-  const id = $('ref').value.trim();
+async function lookup(id) {
   if (!id) throw Error('Введите идентификатор.');
   if (id.startsWith('map-')) return remote(id);
-  const ticket=++opening;
+  const ticket = ++opening;
   const items = await api(query('/api/maps', { research_id: id }));
-  if(ticket!==opening||!$('versions'))return;
+  if (ticket !== opening || !$('versions')) return;
   $('versions').innerHTML =
     items
       .map((m) => btn('remote', `Версия ${m.version} · ${m.created_at}`, m.id ?? m.map_id, 'item'))
       .join('') || '<p>Сохранённых версий нет</p>';
 }
-let opening=0;
-const drafts=new Map();
-const draftKey=m=>JSON.stringify([m.research_id,m.snapshot_id,m.version]);
-function keepDraft(){
- if(data?.research_id&&work?.rid===data.research_id&&work.ref?.snapshot_id===data.snapshot_id){
-  drafts.set(draftKey(data),structuredClone(work));
- }
+let opening = 0;
+const drafts = new Map();
+const draftKey = (m) => JSON.stringify([m.research_id, m.snapshot_id, m.version]);
+function keepDraft() {
+  if (data?.research_id && work?.rid === data.research_id && work.ref?.snapshot_id === data.snapshot_id) {
+    const draft = structuredClone(work);
+    draft.running = null;
+    draft.pending = null;
+    drafts.set(draftKey(data), draft);
+  }
 }
-function restoreWork(map){
- const saved=drafts.get(draftKey(map));
- if(saved)return structuredClone(saved);
- if(!map.research_id||!map.snapshot_id||!map.scout_snapshot_id||!map.sources?.length)return null;
- const rows=[],msgs=arr(map.interview?.messages);
- for(let i=0;i<msgs.length-1;i++){
-  const q=msgs[i],a=msgs[i+1];
-  if(q.speaker!=='interviewer')continue;
-  const action=map.nodes.find(n=>n.kind==='action'&&messageIds(n).includes(a.id)&&a.text.includes(n.title));
-  rows.push({question:q.text,answer:a.text,mode:a.speaker==='persona'?'synthetic':'manual',
-    proof:{action:action?.title,ids:a.source_ids||[]}});
- }
- return {profession:map.profession,level:map.level||'Junior',rid:map.research_id,
- ref:{research_id:map.research_id,snapshot_id:map.snapshot_id},corpus:{sources:map.sources,snapshot_id:map.scout_snapshot_id,profession:map.profession},
- lastVersion:map.version,rows,question:'',answer:'',mode:'manual',persona:null};
+function restoreWork(map) {
+  const saved = drafts.get(draftKey(map));
+  if (saved) return structuredClone(saved);
+  if (!map.research_id || !map.snapshot_id || !map.scout_snapshot_id || !map.sources?.length) return null;
+  const rows = [],
+    msgs = arr(map.interview?.messages);
+  for (let i = 0; i < msgs.length - 1; i++) {
+    const q = msgs[i],
+      a = msgs[i + 1];
+    if (q.speaker !== 'interviewer') continue;
+    const action = map.nodes.find(
+      (n) => n.kind === 'action' && messageIds(n).includes(a.id) && a.text.includes(n.title),
+    );
+    rows.push({
+      question: q.text,
+      answer: a.text,
+      mode: a.speaker === 'persona' ? 'synthetic' : 'manual',
+      proof: { action: action?.title, ids: a.source_ids || [] },
+    });
+  }
+  return {
+    profession: map.profession,
+    level: map.level || 'Junior',
+    rid: map.research_id,
+    ref: { research_id: map.research_id, snapshot_id: map.snapshot_id },
+    corpus: { sources: map.sources, snapshot_id: map.scout_snapshot_id, profession: map.profession },
+    lastVersion: map.version,
+    rows,
+    question: '',
+    answer: '',
+    mode: 'manual',
+    persona: map.agent_profile || null,
+    resultId: map.id,
+  };
 }
 async function remote(id) {
-  const token=++opening;
+  const token = ++opening;
   let pack;
-  try{pack=await api('/api/maps/'+enc(id))}catch(e){if(token!==opening)return;throw e}
-  if(token!==opening)return;
-  if(pack.id!==id)throw Error('Получена другая карта.');
+  try {
+    pack = await api('/api/maps/' + enc(id));
+  } catch (e) {
+    if (token !== opening) return;
+    throw e;
+  }
+  if (token !== opening) return;
+  if (pack.id !== id || (pack.profession && pack.map?.profession !== pack.profession))
+    throw Error('Получена другая карта.');
   const m = normalize(pack).map;
   if (!m.sources?.length && m.research_id && m.snapshot_id) {
     try {
@@ -151,11 +202,12 @@ async function remote(id) {
       toast('Не удалось получить архив источников. Открыта только карта.');
     }
   }
-  if(token!==opening)return;
+  if (token !== opening) return;
   keepDraft();
-  const next=restoreWork(m);
-  load(m,id);
-  work=next;selectedCorpus=null;
+  const next = restoreWork(m);
+  load(m, id);
+  work = next;
+  selectedCorpus = null;
   $('content').replaceChildren();
   recent(id);
 }
@@ -181,11 +233,23 @@ async function save() {
     data.scout_snapshot_id !== snap.sources.snapshot_id
   )
     throw Error('Снимок Scout не совпадает с сохранённым.');
-  const items = await api(query('/api/maps', { research_id }));
-  const version = Math.max(data.version, ...items.map((m) => m.version + 1));
+  const version = data.version + 1;
   const map = { ...data, version };
-  const saved = await api('/api/maps', { research_id, snapshot_id, version, map });
+  const saved = await api('/api/maps', {
+    research_id,
+    snapshot_id,
+    expected_version: data.version,
+    version,
+    map,
+  });
   const check = await api('/api/maps/' + enc(saved.map_id));
+  if (
+    check.id !== saved.map_id ||
+    check.version !== version ||
+    check.research_id !== research_id ||
+    check.snapshot_id !== snapshot_id
+  )
+    throw Error('Сервер вернул другую версию карты.');
   const sorted = (v) =>
     JSON.stringify(v, (_, o) =>
       o && typeof o === 'object' && !Array.isArray(o)
@@ -196,9 +260,10 @@ async function save() {
           )
         : o,
     );
-  if (sorted({...map,quality_review:check.map.quality_review}) !== sorted(check.map))
+  if (sorted({ ...map, quality_review: check.map.quality_review }) !== sorted(check.map))
     throw Error('Записанная версия отличается от исходной. Сохраните локальную копию.');
   keepDraft();
+  if (work?.rid === research_id && work.ref?.snapshot_id === snapshot_id) work.lastVersion = version;
   const oldView = view;
   load(check, saved.map_id);
   view = oldView;
@@ -217,29 +282,59 @@ async function research(reset = false) {
     );
     return;
   }
-  screenPage("research");
-  $('content').innerHTML='<p>Загружаем список профессий…</p>';
-  const list=await api('/api/professions');
-  const agentInfo=await api('/api/agents');
-  if(document.body.dataset.tab!=='research')return;
-  modeLabel=agentInfo.mode==='extractive'?'Локальный режим · по источникам':'n8n · Ollama';
-  const professions=[...new Set([...list,"Python Developer","Java Developer","Data Analyst"])];
+  screenPage('research');
+  $('content').innerHTML = '<p>Загружаем список профессий…</p>';
+  const list = await api('/api/professions');
+  const agentInfo = await api('/api/agents').catch(() => ({}));
+  modeLabel =
+    agentInfo.mode === 'extractive'
+      ? 'Цитаты из источников'
+      : agentInfo.mode === 'n8n'
+        ? 'n8n'
+        : 'Режим не определён';
+  if (document.body.dataset.tab !== 'research') return;
+  const professions = [...new Set([...list, 'Python Developer', 'Java Developer', 'Data Analyst'])];
   renderScout(professions);
-  await fetchCorpus();
+  fetchCorpus().catch(fail);
 }
 const profile = () => ({ profession: $('profession').value, level: $('level').value });
-async function scout(refresh) {
-  const p = profile();
-  const status = refresh ? await api('/scout/search', {...p,force:true}) : null;
-  if (refresh) {
-    $('progress').textContent =
-      'Обновление запрошено. Проверьте статус, затем загрузите снимок.' +
-      (status.error ? ' ' + status.error : '');
+async function openAgents(useSelection = false) {
+  const fromParser = document.body.dataset.tab === 'research' && $('profession');
+  const p = fromParser ? profile() : lastProfile;
+  if (!useSelection && work && (!fromParser || (work.profession === p.profession && work.level === p.level))) {
+    interview();
     return;
   }
-  const corpus = selectedCorpus?.profession===p.profession?selectedCorpus:await api(query('/scout/corpus', { profession: p.profession }));
-  if (!corpus.snapshot_id || !corpus.sources?.length)
-    throw Error('Нет сохранённых источников для этой профессии. Запросите обновление через Scout.');
+  screenPage('agents');
+  const epoch = corpusEpoch;
+  function showState(message, retry = false) {
+    $('content').innerHTML = `<div class="pageHead"><h1>Агенты и интервью</h1></div>
+      <section class="surface"><h2>${esc(p.profession)} · ${esc(p.level)}</h2>
+      <p role="status">${esc(message)}</p>
+      <div class="row">${offline ? '<a href="http://127.0.0.1:8000/blueprint">Открыть локальную сборку</a>' : btn('research', 'К источникам', '', 'primary')}
+      ${retry ? btn('snapshot', 'Повторить') : ''}
+      ${work ? btn('resumeInterview', 'Продолжить интервью · '+work.profession+' · '+work.level) : ''}</div></section>`;
+  }
+  if (offline) {
+    showState('Для интервью запустите python run_mvp1.py и откройте серверную версию.');
+    return;
+  }
+  showState('Загружаем источники для интервью…');
+  try {
+    const corpus = fromParser && selectedCorpus?.profession === p.profession
+      ? selectedCorpus
+      : await api(query('/scout/corpus', { profession: p.profession }));
+    if (epoch !== corpusEpoch) return;
+    if (!corpus.snapshot_id || !corpus.sources?.length) {
+      showState('Для интервью пока нет источников. Запустите сбор в разделе «Парсер» или выберите другую профессию.', true);
+      return;
+    }
+    startInterview(p, corpus);
+  } catch (error) {
+    if (epoch === corpusEpoch) showState(error.message, true);
+  }
+}
+function startInterview(p, corpus) {
   if (
     corpus.profession !== p.profession ||
     corpus.sources.some(
@@ -253,8 +348,20 @@ async function scout(refresh) {
     )
   )
     throw Error('В корпусе есть неподтверждённые или чужие записи. Проверьте снимок Scout.');
-  if(work&&work.corpus.snapshot_id===corpus.snapshot_id&&work.level===p.level){interview();return}
-  if(work&&(work.rows.length||work.question||work.answer)&&!confirm('Сменить исследование? Для сохранённых версий черновик останется в этой вкладке. Несобранный диалог будет сброшен.'))return;
+  if (work && work.profession === p.profession && work.corpus.snapshot_id === corpus.snapshot_id && work.level === p.level) {
+    interview();
+    return;
+  }
+  if (
+    work &&
+    (work.rows.length || work.question || work.answer) &&
+    !confirm(
+      'Сменить исследование? Для сохранённых версий черновик останется в этой вкладке. Несобранный диалог будет сброшен.',
+    )
+  ) {
+    interview();
+    return;
+  }
   keepDraft();
   work = { ...p, corpus, rows: [], question: '', answer: '', mode: 'manual', persona: null };
   interview();
@@ -264,40 +371,60 @@ function interview() {
     sources = w.corpus.sources;
   const count = sources.filter((s) => s.source_type === 'vacancy').length;
   screenPage('agents');
-  $('content').innerHTML=agentHeader(w)+`<div class="surface"><div class="row between"><h3>${esc(w.profession)} · ${esc(w.level)}</h3>${btn('new', 'Сменить снимок', '', 'minor')}</div>
+  lastProfile = { profession: w.profession, level: w.level };
+  $('content').innerHTML =
+    agentHeader(w) +
+    `<div class="surface"><div class="row between"><h3>${esc(w.profession)} · ${esc(w.level)}</h3>${btn('new', 'Сменить снимок', '', 'minor')}</div>
  <details><summary>Источники Scout · ${count} вакансий, ${sources.length - count} обсуждений</summary>
  ${field('Снимок', w.corpus.snapshot_id)}${field('Получен', w.corpus.captured_at)}
  ${sources.map((s) => sourceCard(s, s.source_id, true)).join('')}</details>
  <h3>Короткое интервью</h3>
  <p class="muted">Запишите ответ специалиста или запросите синтетический ответ. Данные интервью попадут в карту и её экспорт.</p>
- ${w.rows.map((r, i) => `<details><summary>${i + 1}. ${esc(r.question)}</summary><p>${esc(r.answer)}</p><small>${r.mode === 'manual' ? 'Введено вручную' : 'Синтетический ответ'}</small></details>`).join('')}
+ ${pairs(w)}
  <label>Вопрос<textarea id="question" placeholder="Как вы проверяете результат работы?">${esc(w.question)}</textarea></label>
  <label>Ответ<textarea id="answer" placeholder="Запишите слова специалиста">${esc(w.answer)}</textarea></label>
- <small id="origin">${w.mode === 'manual' ? 'Ручной ввод' : 'Синтетический ответ · ' + esc(w.mode)}</small>
+ <small id="origin">${esc(originLabel(w))}</small><div id="proofs">${proofButtons(w.proof?.ids)}</div>
  <div class="row">${btn('suggest', 'Предложить вопрос') + btn('respond', 'Ответить через Expert')}</div>
  <div class="row">${btn('more', 'Добавить реплику') + btn('compose', 'Собрать карту', '', 'primary')}</div>
  <p class="muted">После сборки выберите действие и добавьте ЗУН в инспекторе.</p></div></div>`;
   $('question').oninput = (e) => {
     w.question = e.target.value;
+    w.askedBy = 'Ручной ввод';
+    w.proof = null;
+    $('proofs').replaceChildren();
     if (w.mode !== 'manual') {
       w.answer = '';
       $('answer').value = '';
       w.mode = 'manual';
       $('origin').textContent = 'Ручной ввод';
+      w.edited = false;
     }
+    updateSteps(w);
   };
   $('answer').oninput = (e) => {
     w.answer = e.target.value;
     w.proof = null;
     if (!w.answer.trim()) w.mode = 'manual';
-    $('origin').textContent = w.mode === 'manual' ? 'Ручной ввод' : 'Синтетический ответ · отредактирован';
+    w.edited = w.mode !== 'manual';
+    $('origin').textContent = originLabel(w);
+    $('proofs').replaceChildren();
+    updateSteps(w);
   };
 }
 function addRound() {
   const w = work;
   if (!w.question.trim() || !w.answer.trim()) throw Error('Для сборки нужны вопрос и ответ.');
-  w.rows.push({ question: w.question.trim(), answer: w.answer.trim(), mode: w.mode, proof: w.mode==='manual'?null:w.proof });
-  w.proof=null;
+  w.rows.push({
+    question: w.question.trim(),
+    answer: w.answer.trim(),
+    mode: w.mode,
+    edited: w.edited,
+    askedBy: w.askedBy || 'Ручной ввод',
+    proof: w.mode === 'manual' ? null : w.proof,
+  });
+  w.proof = null;
+  w.edited = false;
+  w.askedBy = null;
   w.question = '';
   w.answer = '';
   w.mode = 'manual';
@@ -316,21 +443,22 @@ const transcript = (w) =>
       speaker: r.mode === 'manual' ? 'specialist' : 'persona',
       id: 'M' + (2 * i + 2),
       text: r.answer,
-      source_ids:r.proof?.ids||[],
+      source_ids: r.proof?.ids || [],
       version: 1,
       is_mock: r.mode === 'mock',
     },
   ]);
 async function agent(answer) {
   const w = work;
-  if (answer===true && !w.question.trim()) throw Error('Введите вопрос эксперту.');
+  if (answer === true && !w.question.trim()) throw Error('Введите вопрос эксперту.');
   const history = transcript(w).map((m) => ({
     id: m.id,
     role: m.speaker === 'interviewer' ? 'user' : 'assistant',
     content: m.text,
   }));
   try {
-    if (!w.persona||answer==='persona') {
+    if (!w.persona || !w.facts || answer === 'persona') {
+      startStage(w, 'Persona');
       const r = await api('/api/ai/persona', {
         profession: w.profession,
         ...(await reference(w)),
@@ -345,10 +473,15 @@ async function agent(answer) {
       w.persona = r.persona;
       w.facts = r.facts;
       w.personaMode = r.mode;
-      if(answer==='persona'){interview();return}
+      w.running = null;
+      if (answer === 'persona') {
+        interview();
+        return;
+      }
     }
     const common = { history, ...w.ref, scout_snapshot_id: w.corpus.snapshot_id };
     if (answer) {
+      startStage(w, 'Expert');
       const r = await api('/api/ai/answer', {
         ...common,
         question: w.question,
@@ -357,9 +490,16 @@ async function agent(answer) {
       });
       if (typeof r.answer !== 'string' || !r.answer.trim()) throw Error('Пустой ответ Expert.');
       w.answer = r.answer;
-      w.proof = {ids:r.evidence_ids||[],action:r.action};
-      w.mode = [r.mode, w.personaMode].includes('mock') ? 'mock' : r.mode==='extractive'?'цитата Scout':'synthetic';
+      w.proof = { ids: r.evidence_ids || [], action: r.action };
+      w.mode = [r.mode, w.personaMode].includes('mock')
+        ? 'mock'
+        : r.mode === 'extractive'
+          ? 'extractive'
+          : modeLabel === 'n8n'
+            ? 'n8n'
+            : 'synthetic';
     } else {
+      startStage(w, 'Interviewer');
       const r = await api('/api/ai/question', {
         ...common,
         message:
@@ -367,14 +507,33 @@ async function agent(answer) {
         functions: w.persona.functions,
       });
       if (typeof r.question !== 'string' || !r.question.trim()) throw Error('Пустой вопрос Interviewer.');
-      w.proof=null;
+      w.proof = null;
+      w.askedBy =
+        r.mode === 'extractive'
+          ? 'Interviewer · шаблон'
+          : modeLabel === 'n8n'
+            ? 'Interviewer · n8n'
+            : 'Interviewer';
       w.question = r.question;
       w.answer = '';
       w.mode = 'manual';
     }
+    w.running = null;
+    w.edited = false;
     interview();
   } catch (e) {
-    throw Error(e.message + ' Можно продолжить вручную.');
+    const code = e.message.match(/· (\d{3})/)?.[1];
+    const reason =
+      code === '422'
+        ? 'Не хватает подтверждённых данных.'
+        : code
+          ? 'Сервис недоступен (HTTP ' + code + ').'
+          : 'Проверьте соединение и формат ответа.';
+    throw failedStage(
+      w,
+      w.running === 'Persona' ? 'persona' : answer ? 'respond' : 'suggest',
+      reason + ' Можно продолжить вручную.',
+    );
   }
 }
 async function reference(w) {
@@ -393,9 +552,25 @@ async function reference(w) {
 async function compose() {
   const w = work;
   if (!w.rows.length || w.question.trim() || w.answer.trim()) addRound();
+  startStage(w, 'Synthesizer');
+  try {
+    await composeMap(w);
+    w.running = null;
+    w.resultId = activeMapId;
+  } catch (e) {
+    throw failedStage(w, 'compose', e.message);
+  }
+}
+async function composeMap(w) {
   const ref = await reference(w);
-  const items = await api(query('/api/maps', { research_id: w.rid }));
-  const version = Math.max(0, w.lastVersion || 0, ...items.map((m) => m.version)) + 1;
+  if (w.pending) {
+    if (w.pending.messages !== JSON.stringify(transcript(w)))
+      throw Error(
+        'Предыдущая версия уже записана. Откройте её по ID ' + w.pending.id + ' перед новой сборкой.',
+      );
+    return openComposed(w, ref);
+  }
+  const version = (w.lastVersion || 0) + 1;
   const sources = w.corpus.sources;
   const records = (kind) =>
     sources
@@ -424,12 +599,22 @@ async function compose() {
     scout,
     scout_snapshot_id: w.corpus.snapshot_id,
     transcript: list,
-    assertions:w.rows.flatMap((r,i)=>r.proof?.action?[{
-     assertion:r.proof.action,question_id:'M'+(2*i+2),evidence_ids:r.proof.ids,status:'needs_review'
-    }]:[]),
+    assertions: w.rows.flatMap((r, i) =>
+      r.proof?.action
+        ? [
+            {
+              assertion: r.proof.action,
+              question_id: 'M' + (2 * i + 2),
+              evidence_ids: r.proof.ids,
+              status: 'needs_review',
+            },
+          ]
+        : [],
+    ),
     persona: w.persona ?? undefined,
   });
-  if(!result?.nodes?.length&&!result?.map?.nodes?.length)throw Error('Сборка · пустой результат. Текущая карта сохранена.');
+  if (!result?.nodes?.length && !result?.map?.nodes?.length)
+    throw Error('Сборка · пустой результат. Текущая карта сохранена.');
   const map = normalize(result).map;
   if (map.scout_snapshot_id && map.scout_snapshot_id !== w.corpus.snapshot_id)
     throw Error('Ответ относится к другому снимку Scout.');
@@ -457,6 +642,11 @@ async function compose() {
       const old = nodes.get(n.id);
       if (n.kind !== 'action' || old?.title !== n.title || old?.parent_id !== n.parent_id) continue;
       retained.add(n.id);
+      if (old.review_history?.length) {
+        n.review_history = old.review_history;
+        n.review_status = 'needs_review';
+        n.evidence_recheck = true;
+      }
       if (old.manual_evidence?.length) {
         n.manual_evidence = old.manual_evidence;
         n.evidence = {
@@ -486,15 +676,30 @@ async function compose() {
     messages: list.map((m) => ({ ...returned.find((r) => r.id === m.id), ...m })),
   };
   if (list.some((m) => m.is_mock)) map.data_mode = 'mock';
-  map.agent_profile=w.persona;
-  const saved=await api('/api/maps',{...ref,version,map});
-  if(!saved.map_id)throw Error('Запись версии · отсутствует ID карты.');
-  const check=await api('/api/maps/'+enc(saved.map_id));
-  if(check.id!==saved.map_id||check.version!==version||check.research_id!==ref.research_id||check.snapshot_id!==ref.snapshot_id)
+  map.agent_profile = w.persona;
+  const saved = await api('/api/maps', { ...ref, expected_version: version - 1, version, map });
+  if (!saved.map_id) throw Error('Запись версии · отсутствует ID карты.');
+  w.pending = { id: saved.map_id, version, messages: JSON.stringify(list) };
+  await openComposed(w, ref);
+}
+async function openComposed(w, ref) {
+  const { id, version } = w.pending;
+  const check = await api('/api/maps/' + enc(id));
+  const map = normalize(check).map;
+  if (map.profession !== w.profession || map.scout_snapshot_id !== w.corpus.snapshot_id)
+    throw Error('При чтении версии изменились профессия или снимок Scout.');
+  if (
+    check.id !== id ||
+    check.version !== version ||
+    check.research_id !== ref.research_id ||
+    check.snapshot_id !== ref.snapshot_id
+  )
     throw Error('Открытие версии · неверные идентификаторы.');
-  w.lastVersion=version;
-  load(check,saved.map_id);
-  recent(saved.map_id);
+  keepDraft();
+  load(check, id);
+  w.pending = null;
+  w.lastVersion = version;
+  recent(id);
   toast(
     map.nodes.some((n) => n.kind === 'action')
       ? 'Карта собрана. Выберите действие для проверки ЗУН.'

@@ -17,6 +17,10 @@
 }
 body {
   margin: 0;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   color: var(--ink);
   font:
     14px/1.48 'Segoe UI',
@@ -137,9 +141,12 @@ nav {
 }
 main {
   display: flex;
-  height: calc(100dvh - 74px);
+  min-height: 0;
+  position: relative;
 }
 #canvas {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   flex: 1;
   min-width: 0;
   position: relative;
@@ -150,18 +157,18 @@ main {
 }
 .top,
 .bottom {
-  position: absolute;
+  position: relative;
   z-index: 2;
-  left: 3%;
-  right: 3%;
-  pointer-events: none;
+  padding-inline: 3%;
+  background: #f9faff;
 }
 .top > *,
 .bottom > * {
   pointer-events: auto;
 }
 .top {
-  top: 26px;
+  padding-block: 18px 12px;
+  border-bottom: 1px solid var(--line);
   align-items: flex-start;
   justify-content: space-between;
 }
@@ -277,11 +284,10 @@ kbd {
   display: block;
 }
 #viewport {
-  clip-path: inset(104px 0 124px);
-  position: absolute;
-  inset: 0;
+  position: relative;
+  min-height: 0;
+  overflow: clip;
   cursor: grab;
-  overflow: hidden;
   touch-action: none;
   user-select: none;
   outline: none;
@@ -305,15 +311,6 @@ kbd {
 #edges .lit {
   stroke: var(--primary);
   stroke-width: 3;
-}
-.column {
-  position: absolute;
-  font-size: 12px;
-  font-weight: 650;
-  color: #677ca7;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  pointer-events: none;
 }
 .node {
   position: absolute;
@@ -433,7 +430,8 @@ kbd {
   background: #389b80;
 }
 .bottom {
-  bottom: 20px;
+  padding-block: 11px 15px;
+  border-top: 1px solid var(--line);
 }
 #trail {
   width: fit-content;
@@ -751,14 +749,11 @@ body.drop #canvas:after {
   z-index: 6;
 }
 @media (max-height: 760px) {
-  #viewport {
-    clip-path: inset(81px 0 98px);
-  }
   .top {
-    top: 14px;
+    padding-block: 10px 8px;
   }
   .bottom {
-    bottom: 10px;
+    padding-block: 7px;
   }
   #trail {
     margin-bottom: 8px;
@@ -798,7 +793,7 @@ body.drop #canvas:after {
   aside {
     position: absolute;
     right: 0;
-    top: 74px;
+    top: 0;
     bottom: 0;
     box-shadow: -10px 0 50px #26345b1a;
     width: min(410px, 95vw);
@@ -821,9 +816,6 @@ body.drop #canvas:after {
   }
 }
 @media (max-width: 710px) {
-  #viewport {
-    clip-path: inset(127px 0 116px);
-  }
   .brand {
     font-size: 0;
     gap: 0;
@@ -842,35 +834,33 @@ body.drop #canvas:after {
   .tools .primary {
     margin-left: 0;
   }
-  main {
-    height: calc(100dvh - 60px);
-  }
-  aside {
-    top: 60px;
-  }
+
   .top {
-    top: 18px;
+    padding-block: 10px;
+    flex-wrap: wrap;
     gap: 6px;
   }
   h1 {
     font-size: 20px;
   }
   .find {
-    position: absolute;
-    right: 0;
-    top: 68px;
+    position: relative;
+    flex: 1;
+    min-width: 115px;
   }
   .find input {
     width: 90px;
   }
   #matches {
     max-height: 42vh;
+    left: auto;
+    right: -34px;
   }
   #subtitle {
     font-size: 12px;
   }
   .bottom {
-    bottom: 12px;
+    padding-block: 8px;
   }
   #trail {
     margin-bottom: 10px;
@@ -896,52 +886,529 @@ body.drop #canvas:after {
     padding: 0 16px 16px;
   }
   .top > div:first-child {
-    max-width: 85%;
+    flex: 1 0 100%;
   }
 }
 
+#workspace {
+  min-height: 0;
+  overflow: auto;
+  background: #f6f8ff;
+}
+.page {
+  max-width: 1280px;
+  margin: auto;
+  padding: 32px 4% 80px;
+}
+.pageHead,
+.filters,
+.metrics,
+.split {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+  justify-content: space-between;
+}
+.pageHead small {
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: var(--primary);
+}
+.pageHead h1 {
+  margin-top: 5px;
+}
+.surface {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: var(--shadow);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.filters {
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.filters label,
+.metrics .surface {
+  flex: 1;
+}
+#workspace select,
+#workspace input,
+#workspace textarea {
+  font: inherit;
+  background: white;
+  border: 1px solid #d6ddf3;
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--ink);
+  max-width: 100%;
+}
+#workspace label {
+  display: block;
+  font-weight: 550;
+  margin-top: 8px;
+}
+#workspace label > *,
+#filter {
+  width: 100%;
+  margin-top: 6px;
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+}
+#workspace textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+#workspace p {
+  margin: 10px 0;
+  color: #526486;
+  white-space: pre-line;
+}
+#workspace .row {
+  margin: 12px 0;
+}
+#workspace pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+#records,
+#detail {
+  max-height: 56vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#records .active {
+  border-color: var(--primary);
+  background: var(--tint);
+}
+#records small {
+  display: block;
+  margin-bottom: 5px;
+}
+#problem {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+  margin-bottom: 12px;
+}
+#progress:not(:empty) {
+  padding: 12px;
+  margin-bottom: 15px;
+  background: #e9edff;
+  border-radius: 10px;
+}
+.metrics b {
+  font-size: 26px;
+  margin-left: auto;
+}
+.metrics .surface {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 20px;
+}
+.metrics span {
+  color: var(--muted);
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+}
+.plusNode {
+  margin-top: 4px;
+  background: white;
+  border: 1px solid var(--line);
+}
+@media (max-width: 930px) {
+  .split {
+    display: block;
+  }
+  .surface {
+    margin-bottom: 10px;
+  }
+  .metrics,
+  .pageHead {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .metrics .surface {
+    min-width: 130px;
+    padding: 8px;
+  }
+  .metrics b {
+    font-size: 18px;
+  }
+  .metrics span {
+    font-size: 12px;
+  }
+  nav button.active {
+    display: flex;
+  }
+  .page {
+    padding: 18px 12px 65px;
+  }
+}
+@media (max-width: 710px) {
+  nav button svg,
+  header .brand {
+    display: none;
+  }
+  header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 60px;
+  }
+  nav button {
+    font-size: 12px;
+    padding: 8px 5px;
+  }
+  nav {
+    gap: 0;
+  }
+  #workspace {
+    min-height: 0;
+  }
+  .tools button {
+    padding: 7px;
+  }
+  .plusNode {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .filters label {
+    flex-basis: 100%;
+  }
+}
 
-#workspace{height:calc(100dvh - 74px);overflow:auto;background:#f6f8ff}
-.page{max-width:1280px;margin:auto;padding:32px 4% 80px}
-.pageHead,.filters,.metrics,.split{display:flex;align-items:center;gap:18px;margin-bottom:20px;justify-content:space-between}
-.pageHead small{font-weight:600;letter-spacing:1px;color:var(--primary)}
-.pageHead h1{margin-top:5px}
-.surface{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);overflow-wrap:anywhere;min-width:0}
-.filters{align-items:flex-end;flex-wrap:wrap}
-.filters label,.metrics .surface{flex:1}
-#workspace select,#workspace input,#workspace textarea{font:inherit;background:white;border:1px solid #d6ddf3;border-radius:9px;padding:10px 12px;color:var(--ink);max-width:100%}
-#workspace label{display:block;font-weight:550;margin-top:8px}
-#workspace label>* ,#filter{width:100%;margin-top:6px;display:block;font-size:14px;font-weight:400}
-#workspace textarea{min-height:84px;resize:vertical}
-#workspace p{margin:10px 0;color:#526486;white-space:pre-line}
-#workspace .row{margin:12px 0}
-#workspace pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
-#records,#detail{max-height:56vh;overflow:auto;scrollbar-width:thin}
-#records .active{border-color:var(--primary);background:var(--tint)}
-#records small{display:block;margin-bottom:5px}
-#problem{position:sticky;top:8px;z-index:5;margin-bottom:12px}
-#progress:not(:empty){padding:12px;margin-bottom:15px;background:#e9edff;border-radius:10px}
-.metrics b{font-size:26px;margin-left:auto}
-.metrics .surface{display:flex;align-items:center;gap:8px;padding:15px 20px}
-.metrics span{color:var(--muted)}
-.split{display:grid;grid-template-columns: minmax(0,2fr) minmax(0,3fr);align-items:start}
-.plusNode{margin-top:4px;background:white;border:1px solid var(--line)}
-@media(max-width:930px){.split{display:block}.surface{margin-bottom:10px}.metrics,.pageHead{flex-wrap:wrap;gap:6px}.metrics .surface{min-width:130px;padding:8px}.metrics b{font-size:18px}.metrics span{font-size:12px}nav button.active{display:flex}.page{padding:18px 12px 65px}}
-@media(max-width:710px){nav button svg,header .brand{display:none}header{flex-wrap:wrap;height:auto;min-height:60px}nav button{font-size:12px;padding:8px 5px}nav{gap:0}#workspace{height:calc(100dvh - 60px)}.tools button{padding:7px}.plusNode{font-size:12px;padding:7px}.filters label{flex-basis:100%}}
+button[aria-busy='true'] {
+  background: var(--tint);
+  opacity: 0.7;
+}
 
+@media (max-height: 520px) {
+  #trail,
+  #subtitle {
+    display: none;
+  }
+  .top,
+  .bottom {
+    padding-block: 4px;
+  }
+  .top h1 {
+    font-size: 17px;
+  }
+}
 
-button[aria-busy=true]{background:var(--tint);opacity:.7}
+.node-add,
+.fold {
+  position: absolute;
+  top: 5px;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  line-height: 1;
+  font-size: 17px;
+  border-radius: 7px;
+}
+.node-add {
+  right: 6px;
+  color: var(--primary);
+  background: #f1f3ff;
+}
+.node-add:hover,
+.node-add:focus-visible {
+  background: var(--primary);
+  color: white;
+}
+.fold {
+  right: 32px;
+}
+.type {
+  padding-right: 21px;
+  overflow: hidden;
+}
+.node:has(.fold) .type {
+  padding-right: 44px;
+}
+.type small {
+  flex-shrink: 1;
+  min-width: 12px;
+}
+.unsaved:before {
+  content: '';
+  background: #ffcb78;
+  box-shadow: 0 0 0 1px #fff;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+}
+#nodePath {
+  overflow-wrap: anywhere;
+}
+#body select {
+  max-width: 100%;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#progress:not(:empty) {
+  padding: 16px 20px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  color: #394884;
+}
+#progress.alert {
+  background: #fff3dd;
+  color: #835015;
+}
+#progress div {
+  margin-top: 4px;
+  font-size: 14px;
+}
+#progress button {
+  margin-top: 10px;
+}
+#corpus > details {
+  margin: 12px 0 20px;
+}
+
+#steps {
+  margin-bottom: 20px;
+}
+#steps .step {
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid #e8ebfa;
+  border-radius: 0;
+  padding: 13px 0;
+}
+#steps summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+#steps summary:after {
+  content: '⌄';
+  color: #808fc3;
+}
+#steps [open] summary:after {
+  transform: rotate(180deg);
+}
+#steps summary span {
+  background: #eff1ff;
+  text-align: center;
+  line-height: 26px;
+  width: 26px;
+  color: var(--primary);
+  border-radius: 8px;
+}
+#steps summary small {
+  margin-left: auto;
+  font-weight: 500;
+  color: #68789a;
+}
+#steps .done {
+  color: #237268;
+}
+#steps .fault {
+  color: #b64437;
+}
+.turn {
+  background: #f5f7ff;
+  border: 1px solid #e0e6ff;
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin: 12px 0;
+}
+.turn small,
+#origin {
+  color: #4d5ba1;
+  font-weight: 600;
+}
+[data-do='evidence'] {
+  word-break: break-all;
+  text-align: left;
+  white-space: normal;
+  max-width: 100%;
+  margin: 4px 0;
+}
+
+.leave form {
+  padding: 24px;
+}
+.leave p {
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 16px 0;
+}
+.leave .row {
+  flex-wrap: wrap;
+}
+
+.carrying {
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0.72;
+}
+.allowed .card {
+  border: 2px dashed #737df0;
+}
+.receiving .card {
+  background: #dde4ff;
+  box-shadow: 0 0 0 5px #6978ff24;
+}
+.denied .card {
+  border-color: #ce655c;
+  background: #fff2ef;
+}
+#edges .preview {
+  stroke: #4657dc;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+#undoMove {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+.bar:has(#undoMove:not([hidden])) .legend {
+  display: none;
+}
+
+.diff {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.diff del,
+.diff ins {
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+.diff del {
+  background: #fff1ee;
+  color: #903e3b;
+}
+.diff ins {
+  background: #e8f7f5;
+  color: #1b645d;
+  text-decoration: none;
+}
+#body ul {
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#info [data-do='removeNode'] {
+  color: #a94c52;
+}
+
+#body .recheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#body #rechecked {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+/* Research workspace */
+:root{--ink:#1d2947;--primary:#5059cf;--muted:#607092;--line:#dde3f1;--tint:#eef0ff}
+header{height:72px;padding-inline:3.1%;gap:16px}
+.brand{padding:0;background:none!important;color:var(--ink)!important;font-size:21px;font-weight:650;letter-spacing:-.7px}
+.brand b{background:var(--primary);border:none;box-shadow:0 3px 6px #4652a21c}
+nav{gap:5px;border:0;padding:0}
+nav button{font-size:14px;font-weight:500;min-height:40px}
+nav button.active{font-weight:600;background:#eef0ff;color:#424abc}
+.tools [data-do=open]{border:1px solid var(--line);font-size:14px}
+#workspace{background:#f7f8fd}
+body:is([data-tab=home],[data-tab=result]) .page{max-width:1230px;padding:clamp(28px,5vh,58px) 4% 80px}
+.studyHero{position:relative;display:grid;grid-template-columns:53% 47%;align-items:center;overflow:hidden;
+ background:linear-gradient(100deg,#fff 35%,#f0f3ff 88%);border-radius:23px;border:1px solid #dce1f4;
+ box-shadow:0 5px 16px #2b3c7810}
+.studyHero:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(#bac7f6 1.05px,transparent 1.25px) 0 0/19px 19px;mask-image:linear-gradient(90deg,transparent 39%,black 75%);opacity:.84}
+.studyForm{position:relative;padding:43px 15px 40px clamp(28px,3.3vw,54px)}
+.studyForm h1,.resultTop h1{font-size:clamp(28px,2.7vw,39px);line-height:1.16;letter-spacing:-1.25px;font-weight:650;white-space:normal}
+#workspace .studyForm p{font-size:16px;line-height:1.55;max-width:440px;margin:12px 0 24px;color:#596888}
+.studyFields{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;max-width:485px}
+#workspace .studyFields label{font-size:14px;margin:0;color:#3b4a69;font-weight:600;min-width:0}
+#workspace .studyFields select{appearance:none;min-height:47px;font-size:15px;padding:10px 32px 10px 15px;
+ background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' width='18' height='18' fill='none'%3E%3Cpath d='M5 8l5 5 5-5' stroke='%23556689' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center no-repeat;cursor:pointer;box-shadow:0 2px 3px #16276606}
+#workspace .studyFields select:hover{border-color:#999fea}
+.studyLaunch,.resultTop,.historyTop,.resume{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.studyLaunch{margin:22px 0 15px}
+.studyLaunch .primary,.resultTop .primary{min-height:47px;font-weight:600;padding:11px 20px;gap:16px;font-size:15px;box-shadow:0 4px 8px #535ccc1a}
+.plain{padding:9px;color:#4956be;background:transparent}
+#homeHint{color:#5d6e8c;line-height:1.5;font-size:13px;max-width:470px}
+.sample{position:relative;margin:0 6% 0 0;display:flex;flex-direction:column;justify-content:center;height:100%;padding:0 5px}
+.sample:hover{background:none}
+.sample svg{width:100%;height:auto;overflow:visible}
+.sample rect.paper{filter:drop-shadow(0 6px 6px #3948770e)}
+.sample span{display:inline-flex;align-items:center;gap:8px;color:#4858ba;font-size:14px;line-height:1.45;margin:-4px 0 6px}
+.sample span svg{width:17px}
+.sample:hover span{text-decoration:underline;text-underline-offset:4px}
+.sample:focus-visible{outline-offset:-6px}
+.studyHistory{margin-top:42px}
+.historyTop,.resultTop,.resume{justify-content:space-between;margin-bottom:18px}
+.historyTop h2{font-size:24px;letter-spacing:-.65px}
+.studySearch{position:relative;color:#66759b}
+.studySearch svg{position:absolute;left:13px;top:50%;transform:translateY(-50%)}
+#workspace .studySearch input{width:248px;padding:10px 10px 10px 40px;font-size:14px}
+#history,.resume{background:white;border:1px solid var(--line);box-shadow:0 2px 6px #26356005;border-radius:16px;overflow:hidden}
+.resume{padding:12px 20px;margin-top:18px}
+.studyEntry{display:grid;width:100%;grid-template-columns:44px minmax(0,1.35fr) minmax(84px,.6fr) .55fr minmax(162px,.75fr) 20px;gap:18px;text-align:left;align-items:center;padding:20px 24px;border-radius:0;color:#596989;font-weight:400}
+.studyEntry+.studyEntry{border-top:1px solid #e8ebf6}
+.studyEntry:hover{background:#f8f9ff}
+.studyEntry:focus-visible{outline-offset:-4px}
+.studyEntry strong{font-size:16px;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.entryIcon{width:43px;height:43px;display:grid;place-items:center;background:var(--tint);border-radius:12px;color:#525ccf}
+.entryIcon svg{width:22px;height:22px}
+.studyEntry:nth-child(3n+2) .entryIcon{background:#e5f6f1;color:#207b73}
+.grade{color:#405377;background:#f1f4fa;padding:4px 10px;border-radius:8px;width:fit-content;font-size:13px;font-weight:550}
+.vacant{padding:32px;text-align:center;color:#5c6e8d}
+.studyProgress{max-width:600px;margin:6vh auto;padding:36px}
+.studyProgress h1{white-space:normal}
+.phase{display:flex;align-items:center;gap:14px;margin-top:15px;color:#697999;font-size:16px}
+.phase span{width:33px;height:33px;border-radius:50%;display:grid;place-items:center;background:#f0f3fa}
+.phase.done span{color:#157569;background:#e0f6ee}
+.phase.now{font-weight:600;color:var(--primary)}
+.phase.now span{background:var(--primary);color:white;box-shadow:0 0 0 5px #f0f1ff}
+#resultView>.plain{margin:0 0 18px -8px}
+.resultTop{margin-bottom:22px}
+.resultGrid{display:grid;grid-template-columns:2fr 3fr;gap:20px;align-items:start}
+.resultGrid .surface{padding:26px}
+.resultGrid h2{font-size:22px;margin-bottom:18px}
+.resultGrid h3{margin:22px 0 8px;padding-top:18px;border-top:1px solid var(--line);font-size:16px}
+#actionDetails>.chip{display:inline-block;margin-bottom:12px}
+#actionList button{width:100%;padding:13px 15px;margin-bottom:8px;text-align:left;justify-content:space-between}
+#actionList [aria-pressed=true]{color:#424abc;background:var(--tint)}
+#workspace .missing{background:#fff7e8;color:#825418;border-radius:8px;padding:12px 14px}
+@media(max-width:1130px){header{gap:7px;padding-inline:16px}nav{gap:2px}nav button{padding-inline:9px}.studyForm{padding:32px 0 32px 28px}.sample{margin:0 3%}.studyLaunch{gap:7px}.studyLaunch .primary{padding:10px 14px}.studyHero{grid-template-columns:56% 44%}}
+@media(max-width:940px){.brand{font-size:0;gap:0}nav button{font-size:13px}.studyForm h1{font-size:29px}.studyFields{grid-template-columns:minmax(0,1.55fr) minmax(105px,1fr)}.studyHero{grid-template-columns:58% 42%}.studyLaunch .primary{font-size:14px}.studyEntry{gap:12px;padding:16px}.studyEntry .version{display:none}.studyEntry{grid-template-columns:42px 1.3fr .65fr 164px 18px}}
+@media(max-width:760px){header{height:auto;min-height:58px;gap:6px;flex-wrap:wrap;justify-content:center;padding:8px 10px}nav{gap:1px}nav button,nav button.active{display:inline-flex;padding:7px;font-size:12px;min-height:34px}nav button svg,header .brand{display:none}.tools button{padding:6px}.tools{margin-left:auto}body:is([data-tab=home],[data-tab=result]) .page{padding:20px 14px 60px}.studyHero{display:block;background:white;border-radius:17px}.studyHero:before{display:none}.studyForm{padding:24px 20px 18px}.studyFields{gap:10px}#workspace .studyForm p{font-size:15px;margin-bottom:18px}.sample{height:auto;margin:0;width:100%;padding:13px;background:#f2f5ff radial-gradient(#cfd9fe 1px,transparent 1.2px) 0 0/16px 16px}.sample>svg{display:none}.sample span{margin:0}.studyHistory{margin-top:28px}.historyTop{gap:13px}.historyTop h2{font-size:21px}.studySearch,#workspace .studySearch input{width:100%}.studyEntry{grid-template-columns:38px minmax(0,1fr) auto 15px;gap:3px 10px;padding:14px}.entryIcon{grid-row:1/3;width:36px;height:36px}.studyEntry strong{font-size:15px}.studyEntry time{grid-row:2;grid-column:2/4;font-size:12px}.studyEntry>svg{grid-column:4;grid-row:1/3}.grade{font-size:12px}.resultGrid{grid-template-columns:1fr}.resultGrid .surface,.studyProgress{padding:18px}.resultTop{gap:5px}}
+@media(max-width:520px){header{gap:0;justify-content:space-between}nav{width:100%;justify-content:space-between;order:2}.tools{order:1}header .brand{display:flex;font-size:16px;gap:8px}.brand b{width:29px;height:29px;border-radius:8px}.brand b svg{width:21px}.tools [data-do=open] span{display:inline;font-size:12px}body[data-tab=map] .tools span{display:none}nav button{padding-inline:5px}.studyLaunch{display:grid;margin:18px 0 6px}.studyFields{grid-template-columns:minmax(0,1.5fr) minmax(98px,1fr)}#workspace .studyFields select{font-size:14px;padding-left:9px;background-position:right 6px center}.studyForm h1{font-size:26px}.studyForm{padding:20px 16px 16px}}
 </style>
 </head><body>
 <header>
- <div class="brand"><b>M</b>ModeusAristo</div>
- <nav>
- <button data-do="research"><i data-icon="layers"></i>Парсер</button>
- <button data-do="agents"><i data-icon="chat"></i>Агенты</button>
+ <button class="brand" data-do="home" aria-label="ModeusAristo — на главную"><b><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"><path d="M5 21V7l9 9 9-9v14"/><circle cx="5" cy="7" r="2" fill="white"/><circle cx="23" cy="7" r="2" fill="white"/><circle cx="14" cy="16" r="2" fill="white"/></svg></b>ModeusAristo</button>
+ <nav aria-label="Основные разделы">
+ <button data-do="home"><i data-icon="home"></i>Исследования</button>
+ <button data-do="research"><i data-icon="layers"></i>Источники</button>
+ <button data-do="agents"><i data-icon="chat"></i>Интервью</button>
  <button data-do="map"><i data-icon="branch"></i>Карта</button>
  </nav>
  <div class="tools">
- <button data-do="open" title="Открыть карту"><i data-icon="folder"></i><span>Открыть</span></button>
+ <button data-do="open" title="Открыть карту"><i data-icon="folder"></i><span>Открыть карту</span></button>
  <button data-do="export" title="Экспорт"><i data-icon="down"></i><span>Экспорт</span></button>
  <button data-do="save" class="primary" title="Сохранить карту"><i data-icon="save"></i><span>Сохранить</span></button>
  </div>
@@ -965,6 +1432,7 @@ button[aria-busy=true]{background:var(--tint);opacity:.7}
      <button data-do="plus" title="Увеличить">+</button><button data-do="overview" title="Вся карта"><i data-icon="fit"></i></button>
      <button data-do="center" title="К выбранному"><i data-icon="target"></i></button>
     </div>
+    <button id="undoMove" data-do="undoMove" class="secondary" hidden>Отменить перенос</button>
     <div class="legend"><span>На проверке</span><span>Нужны источники</span></div>
     <button class="help" data-do="help" title="Как пользоваться картой">?</button>
    </div>
@@ -1198,6 +1666,14 @@ const esc = (value) =>
   );
 const arr = (x) => (Array.isArray(x) ? x : []);
 const paths = {
+  home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  arrow:'M4 12h16m-6-6 6 6-6 6',
+  code:'M7 6l-6 6 6 6m10-12 6 6-6 6M14 3l-4 18',
+  check:'M5 12l5 5L20 6',
+  history:'M3 4v6h6 M3 10a9 9 0 1 1 2 8 M12 7v5l3 2',
+  next:'m9 6 6 6-6 6',
+  bars:'M5 19v-5m7 5V9m7 10V4',
+  star:'m12 3 2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z',
   branch: 'M4 5h6v5H4z M14 14h6v5h-6z M7 10v6h7 M10 7h8v4',
   layers: 'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',
   folder: 'M3 19V5h7l2 3h9v3 M3 19l3-8h16l-3 8z',
@@ -1223,6 +1699,26 @@ const offline = location.protocol === 'file:';
 const stage = $('viewport'),
   scene = $('scene');
 let dirty = false;
+const edits = [];
+function rememberEdit(label) {
+  const { nodes, zun_items, action_zun_links } = data;
+  edits.push({
+    label,
+    dirty,
+    selected: chosen.id,
+    offsets: view.offsets,
+    content: structuredClone({ nodes, zun_items, action_zun_links }),
+  });
+  if (edits.length > 20) edits.shift();
+}
+function markDirty(value = true) {
+  dirty = value;
+  if (!value) edits.length = 0;
+  $('undoMove').hidden = !edits.length;
+  $('undoMove').textContent = 'Отменить ' + (edits.at(-1)?.label || 'правку');
+  document.querySelector('[data-do=save]').classList.toggle('unsaved', value);
+  document.querySelector('[data-do=save]').title = value ? 'Есть несохранённые изменения' : 'Сохранить карту';
+}
 let data, nodes, root, chosen, view, key, visible, activeMapId, toastTimer, drag;
 const btn = (action, text, id = '', cls = 'secondary') =>
   `<button type="button" class="${cls}" data-do="${action}" data-id="${esc(id)}">${esc(text)}</button>`;
@@ -1244,9 +1740,9 @@ function fail(error) {
     el.hidden = false;
     el.textContent = error.message;
     el.scrollIntoView({ block: 'nearest' });
-  } else if(!$("workspace").hidden){
-    $("problem").textContent=error.message;
-    $("problem").hidden=false;
+  } else if (!$('workspace').hidden) {
+    $('problem').textContent = error.message;
+    $('problem').hidden = false;
   } else toast(error.message);
 }
 function readLocal(k) {
@@ -1343,21 +1839,36 @@ const isExample = () =>
   data.interview?.example_only;
 function load(input, mapId = null) {
   const { map, index, top } = normalize(input);
-  screenPage("map");
-  const same = data?.research_id && data.research_id === map.research_id && data.snapshot_id===map.snapshot_id;
+  screenPage('map');
+  const same =
+    data?.research_id && data.research_id === map.research_id && data.snapshot_id === map.snapshot_id;
   const previous = same
     ? ancestors(chosen)
         .reverse()
         .find((n) => index.has(n.id))
     : null;
   remember();
-  dirty = false;
+  markDirty(false);
   data = map;
   nodes = index;
   root = top;
   activeMapId = mapId;
   key = 'modeus:layout3:' + JSON.stringify([map.research_id || root.title, map.snapshot_id, map.version]);
-  const saved = readLocal(key);
+  let saved = readLocal(key);
+  if (
+    saved &&
+    (!['folded', 'offsets', 'expanded'].every((k) => Array.isArray(saved[k])) ||
+      ![saved.x, saved.y, saved.z].every(Number.isFinite) ||
+      saved.z <= 0 ||
+      saved.offsets.some(
+        (pair) =>
+          !Array.isArray(pair) ||
+          !Array.isArray(pair[1]) ||
+          pair[1].length !== 2 ||
+          pair[1].some((v) => !Number.isFinite(v) || Math.abs(v) > 100000),
+      ))
+  )
+    saved = null;
   view = saved || { z: 1, x: 0, y: 0, folded: [], offsets: [], expanded: [] };
   const all = [...nodes.values()];
   chosen =
@@ -1388,18 +1899,20 @@ function load(input, mapId = null) {
   $('dialog').close();
   layout();
   inspect();
-  if (saved && saved.w === stage.clientWidth && saved.h === stage.clientHeight && nodes.has(view.selected))
-    transform();
-  else fit();
-  if (!saved && view.z < 0.64) {
-    view.z = Math.min(1, Math.max(0.82, (stage.clientWidth * 0.93) / 953));
-    center();
-    if (stage.clientWidth >= 800) {
-      view.x = (stage.clientWidth - 953 * view.z) / 2;
-      const lower = Math.max(...visible.map((n) => n.y + n.h));
-      view.y = Math.min(150, Math.max(view.y, stage.clientHeight - 135 - lower * view.z));
-      transform();
-      remember();
+  if (
+    saved &&
+    saved.w === stage.clientWidth &&
+    saved.h === stage.clientHeight &&
+    nodes.has(view.selected) &&
+    [view.x, view.y, view.z].every(Number.isFinite) &&
+    view.z > 0
+  ) {
+    keepInFrame();
+  } else {
+    fit();
+    if (view.z < 0.64) {
+      view.z = 0.86;
+      center();
     }
   }
 }
@@ -1450,20 +1963,23 @@ function layout() {
   draw();
 }
 function draw() {
+  const plus = document.querySelector('.plusNode');
+  plus.title = addLabel(chosen) + ' (Insert)';
+  plus.textContent = '＋ ' + addLabel(chosen).slice(9);
   const route = ancestors(chosen);
-  $('nodes').innerHTML =
-    visible
-      .map((n) => {
-        const folded = view.folded.includes(n.id),
-          status = nodeStatus(n);
-        return `<div class="node ${n === chosen ? 'selected' : route.includes(n) ? 'path' : ''} ${n === root ? 'root' : ''}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
+  $('nodes').innerHTML = visible
+    .map((n) => {
+      const folded = view.folded.includes(n.id),
+        status = nodeStatus(n);
+      return `<div class="node ${n === chosen ? 'selected' : route.includes(n) ? 'path' : ''} ${n === root ? 'root' : ''}" style="left:${n.x}px;top:${n.y}px;width:${n.w}px;height:${n.h}px">
   <button class="card" data-do="select" data-id="${esc(n.id)}" aria-pressed="${n === chosen}" title="${esc(n.id + ' · ' + n.title + ' — ' + status.text)}">
   <span class="type"><small>${esc(n.id)}</small> · ${labels[n.depth].toLowerCase()}${n.depth === 3 ? `<span class="dot ${status.cls}"></span>` : ''}</span>
   <span class="name">${esc(n.title)}</span></button>
+  <button class="node-add" data-do="child" data-id="${esc(n.id)}" title="${addLabel(n)}" aria-label="${esc(addLabel(n) + ' · ' + n.title)}">+</button>
   ${n.depth ? '<i class="port"></i>' : ''}
-  ${n.children.length ? `<i class="port out"></i><button class="fold ${folded ? 'closed' : ''}" data-id="${esc(n.id)}" data-do="fold" aria-expanded="${!folded}" title="${folded ? 'Раскрыть' : 'Свернуть'} ветвь">${folded ? '+' + n.children.length : '−'}</button>` : ''}</div>`;
-      })
-      .join('');
+  ${n.children.length ? `<i class="port out"></i><button class="fold ${folded ? 'closed' : ''}" data-id="${esc(n.id)}" data-do="fold" aria-expanded="${!folded}" title="${folded ? 'Раскрыть' : 'Свернуть'} ветвь">${folded ? '›' : '⌄'}</button>` : ''}</div>`;
+    })
+    .join('');
   edges();
   $('trail').innerHTML = route
     .map((n, i) => btn('jump', i === 3 && n.id.length < 9 ? n.id : n.title, n.id, ''))
@@ -1474,12 +1990,13 @@ function edges() {
   $('edges').innerHTML = visible
     .slice(1)
     .map((n) => {
-      const p = nodes.get(n.parent_id),
+      const preview = drag?.n === n && drag.target?.kind === 'function' && drag.target.id !== n.parent_id;
+      const p = preview ? drag.target : nodes.get(n.parent_id),
         x = p.x + p.w,
         y = p.y + p.h / 2,
         t = n.y + n.h / 2,
         d = Math.max(26, (n.x - x) * 0.55);
-      return `<path class="${route.includes(n) ? 'lit' : ''}" d="M${x} ${y} C${x + d} ${y},${n.x - d} ${t},${n.x} ${t}"/>`;
+      return `<path class="${preview ? 'preview' : route.includes(n) ? 'lit' : ''}" d="M${x} ${y} C${x + d} ${y},${n.x - d} ${t},${n.x} ${t}"/>`;
     })
     .join('');
 }
@@ -1487,36 +2004,53 @@ function transform() {
   scene.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})`;
   $('percent').textContent = Math.round(view.z * 100) + '%';
 }
-function fit() {
-  const w = stage.clientWidth,
-    h = stage.clientHeight;
-  const l = Math.min(...visible.map((n) => n.x), 0),
-    r = Math.max(...visible.map((n) => n.x + n.w), 953);
-  const t = Math.min(...visible.map((n) => n.y), 0) - 40,
-    b = Math.max(...visible.map((n) => n.y + n.h));
-  const pad = w < 710 ? 140 : h < 687 ? 94 : 116,
-    foot = w < 710 ? 125 : h < 687 ? 108 : 135;
-  view.z = Math.max(0.08, Math.min(1.15, (w * 0.935) / (r - l), (h - pad - foot) / (b - t)));
-  view.x = (w - (r + l) * view.z) / 2;
-  view.y = (h + pad - foot - (b + t) * view.z) / 2;
-  view.w = w;
-  view.h = h;
+// Camera coordinates are relative to the visible graph, never to the page.
+function frame() {
+  const { clientWidth: w, clientHeight: h } = stage;
+  return { w, h, gap: Math.min(18, w * 0.04, h * 0.04) };
+}
+function commitView() {
+  view.w = stage.clientWidth;
+  view.h = stage.clientHeight;
   transform();
   remember();
+}
+function fit() {
+  const { w, h, gap } = frame();
+  if (!w || !h || !visible.length) return;
+  const left = Math.min(...visible.map((n) => n.x)),
+    right = Math.max(...visible.map((n) => n.x + n.w));
+  const top = Math.min(...visible.map((n) => n.y)),
+    bottom = Math.max(...visible.map((n) => n.y + n.h));
+  view.z = Math.min(1.15, (w - 2 * gap) / (right - left), (h - 2 * gap) / (bottom - top));
+  view.x = (w - (left + right) * view.z) / 2;
+  view.y = (h - (top + bottom) * view.z) / 2;
+  commitView();
+}
+function keepInFrame(focus = false) {
+  const { w, h, gap } = frame();
+  if (!w || !h || !chosen) return;
+  const n = chosen;
+  view.z = Math.min(view.z, (w - 2 * gap) / n.w, (h - 2 * gap) / n.h);
+  const position = (origin, at, size, limit) =>
+    focus
+      ? limit / 2 - (at + size / 2) * view.z
+      : Math.max(gap - at * view.z, Math.min(origin, limit - gap - (at + size) * view.z));
+  view.x = position(view.x, n.x, n.w, w);
+  view.y = position(view.y, n.y, n.h, h);
+  commitView();
 }
 function center() {
-  view.x = stage.clientWidth / 2 - (chosen.x + chosen.w / 2) * view.z;
-  view.y = stage.clientHeight / 2 - (chosen.y + chosen.h / 2) * view.z;
-  transform();
-  remember();
+  keepInFrame(true);
 }
 function zoom(z, x = stage.clientWidth / 2, y = stage.clientHeight / 2) {
+  const wheel = arguments.length > 1;
   z = Math.max(0.08, Math.min(z, 2.6));
   view.x = x - ((x - view.x) * z) / view.z;
   view.y = y - ((y - view.y) * z) / view.z;
   view.z = z;
-  transform();
-  remember();
+  if (wheel) commitView();
+  else keepInFrame();
 }
 function select(id, focus = false) {
   if (!nodes.has(id)) return;
@@ -1530,7 +2064,7 @@ function select(id, focus = false) {
   if (focus && view.z < 0.72) view.z = 0.9;
   if (!small.matches || !focus) document.body.classList.remove('hide');
   else document.body.classList.add('hide');
-  if (focus) center();
+  keepInFrame(focus);
 }
 function fold(id) {
   const n = nodes.get(id);
@@ -1552,7 +2086,7 @@ stage.onwheel = (e) => {
 };
 let dragged = false;
 stage.onpointerdown = (e) => {
-  if (e.button !== 0 || e.target.closest('.fold') || !e.isPrimary) return;
+  if (e.button !== 0 || e.target.closest('.fold,.node-add') || !e.isPrimary) return;
   dragged = false;
   const card = e.target.closest('.card'),
     n = card && nodes.get(card.dataset.id);
@@ -1579,6 +2113,7 @@ stage.onpointermove = (e) => {
     n.x = drag.x0 + dx / view.z;
     n.y = drag.y0 + dy / view.z;
     Object.assign(drag.card.parentElement.style, { left: n.x + 'px', top: n.y + 'px' });
+    if (n.kind === 'task') highlightFunctions(e);
     edges();
   } else {
     view.x = drag.x0 + dx;
@@ -1590,12 +2125,29 @@ window.addEventListener('pointerup', finishDrag);
 window.addEventListener('pointercancel', finishDrag);
 function finishDrag(e) {
   if (!drag || e.pointerId !== drag.id) return;
+  if (dragged && (e.type === 'pointercancel' || (drag.n?.kind === 'task' && drag.target))) {
+    const { n, target, x0, y0 } = drag;
+    drag = null;
+    if (!n) {
+      view.x = x0;
+      view.y = y0;
+      transform();
+      return;
+    }
+    layout();
+    if (e.type === 'pointercancel') return;
+    if (target.kind !== 'function' || target.id === n.parent_id) {
+      toast(target.id === n.parent_id ? 'Задача уже в этой функции' : 'Перенесите задачу на другую функцию');
+    } else moveTask(n.id, target.id);
+    return;
+  }
   if (dragged && drag.n) {
     const n = drag.n,
       offsets = new Map(view.offsets);
     offsets.set(n.id, [drag.shift[0] + n.x - drag.x0, drag.shift[1] + n.y - drag.y0]);
     view.offsets = [...offsets];
   }
+  if (dragged && drag.n === chosen) keepInFrame();
   drag = null;
   remember();
 }
@@ -1626,6 +2178,10 @@ $('search').onfocus = search;
 document.addEventListener('keydown', (e) => {
   if (!$('workspace').hidden || $('dialog').open || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Escape') {
+    if (drag) {
+      finishDrag({ pointerId: drag.id, type: 'pointercancel' });
+      return;
+    }
     $('matches').hidden = true;
     $('search').blur();
     return;
@@ -1633,6 +2189,11 @@ document.addEventListener('keydown', (e) => {
   if (e.target === $('search')) {
     if (e.key === 'Enter') $('matches').querySelector('button')?.click();
     if (e.key === 'ArrowDown') $('matches').querySelector('button')?.focus();
+    return;
+  }
+  if (e.key === 'Insert' && !busy) {
+    e.preventDefault();
+    addNode();
     return;
   }
   if (e.key === '/') {
@@ -1650,19 +2211,96 @@ document.addEventListener('keydown', (e) => {
     remember();
   }
 });
-small.addEventListener('change', () => {
-  document.body.classList.toggle('hide', small.matches);
-  if (view && $('workspace').hidden) fit();
-});
-window.addEventListener('resize', () => {
-  if (!view || !$('workspace').hidden) return;
-  fit();
-  if (stage.clientWidth < 710) {
-    view.z = 0.86;
-    center();
-  }
-});
+small.addEventListener('change', () => document.body.classList.toggle('hide', small.matches));
+new ResizeObserver(() => {
+  if (!view || !stage.clientWidth || !stage.clientHeight) return;
+  if (view.w === stage.clientWidth && view.h === stage.clientHeight) return;
+  view.x += (stage.clientWidth - view.w) / 2;
+  view.y += (stage.clientHeight - view.h) / 2;
+  keepInFrame();
+}).observe(stage);
 window.addEventListener('pagehide', remember);
+
+function highlightFunctions(e) {
+  const card = drag.card.parentElement;
+  card.classList.add('carrying');
+  const hit = document.elementFromPoint(e.clientX, e.clientY)?.closest('.node');
+  drag.target = nodes.get(hit?.querySelector('.card')?.dataset.id);
+  for (const el of $('nodes').children) {
+    const n = nodes.get(el.querySelector('.card').dataset.id);
+    const allowed = n.kind === 'function' && n.id !== drag.n.parent_id;
+    el.classList.toggle('allowed', allowed);
+    el.classList.toggle('receiving', allowed && hit === el);
+    el.classList.toggle('denied', !allowed && hit === el);
+  }
+}
+function moveTask(id, to) {
+  const task = nodes.get(id);
+  if (task?.kind !== 'task') return;
+  const targets = root.children.filter((f) => f.id !== task.parent_id);
+  if (!targets.length) {
+    toast('Сначала добавьте другую функцию');
+    return;
+  }
+  modal(
+    'Перенести задачу',
+    `${field('Сейчас', fullPath(task))}
+ <label>Новая функция<select id="destination">${targets.map((f) => `<option value="${esc(f.id)}" ${f.id === to ? 'selected' : ''}>${esc(f.title)} · ${esc(f.id)}</option>`).join('')}</select></label>
+ <div class="box" id="destinationPath"></div>
+ <h3>Действия и связи сохранятся</h3>
+ ${
+   task.children
+     .map((a) =>
+       field(
+         a.id + ' · ' + a.title,
+         links(a.id)
+           .map((l) => l.id + ' → ' + l.zun_id)
+           .join(', ') || 'Нет связей ЗУН',
+       ),
+     )
+     .join('') || '<p>У задачи пока нет действий</p>'
+ }
+ <div class="row">${btn('confirmMove', 'Перенести', id, 'primary')}${btn('close', 'Отмена')}</div>`,
+  );
+  const preview = () =>
+    ($('destinationPath').textContent = fullPath(nodes.get($('destination').value)) + ' → ' + task.title);
+  $('destination').onchange = preview;
+  preview();
+}
+function confirmMove(id) {
+  if (!$('dialog').open) return;
+  const task = nodes.get(id),
+    target = nodes.get($('destination').value);
+  if (task?.kind !== 'task' || target?.kind !== 'function' || target.id === task.parent_id)
+    throw Error('Выберите другую функцию.');
+  const raw = data.nodes.find((n) => n.id === id);
+  rememberEdit('перенос');
+  edits.at(-1).selected = id;
+  data.nodes.splice(data.nodes.indexOf(raw), 1);
+  raw.parent_id = target.id;
+  data.nodes.push(raw);
+  view.offsets = view.offsets.filter(([key]) => key !== id);
+  markDirty();
+  $('dialog').close();
+  rebuildTree(id);
+  toast('Задача перенесена. Изменения ещё не сохранены.');
+}
+function rebuildTree(id) {
+  const tree = normalize(data);
+  nodes = tree.index;
+  root = tree.top;
+  view.branch = null;
+  select(id, true);
+}
+function undoMove() {
+  const entry = edits.pop();
+  if (!entry) return;
+  Object.assign(data, entry.content);
+  view.offsets = entry.offsets;
+  markDirty(entry.dirty);
+  rebuildTree(entry.selected);
+  toast('Изменение отменено');
+}
 
 const zunNames = { knowledge: 'Знание', ability: 'Умение', skill: 'Навык' };
 const field = (label, value) => (value ? `<span class="sub">${esc(label)}</span><p>${esc(value)}</p>` : '');
@@ -1670,7 +2308,7 @@ const messages = () => arr(data.interview?.messages ?? data.transcript);
 const statusNames = {
   approved: 'Утверждено',
   needs_evidence: 'Нужны источники',
-  rejected: 'Отклонено',
+  rejected: 'Требует исправления',
   needs_review: 'На проверке',
   stale: 'Устарело',
   disputed: 'Спорно',
@@ -1685,7 +2323,7 @@ function nodeStatus(n) {
   const ids = sourceIds(n);
   if (n.evidence_status === 'stale' || n.review_status === 'stale')
     return { cls: 'warn', text: 'Данные устарели' };
-  if (n.review_status === 'rejected') return { cls: 'warn', text: 'Отклонено' };
+  if (n.review_status === 'rejected') return { cls: 'warn', text: 'Требует исправления' };
   if (!ids.length || n.review_status === 'needs_evidence' || !ids.some((id) => resolveSource(id)))
     return { cls: 'warn', text: 'Нужны источники' };
   if (n.review_status === 'approved' && !isExample()) return { cls: 'ok', text: 'Утверждено' };
@@ -1741,7 +2379,7 @@ function linkSource() {
   const sources = arr(data.sources);
   modal(
     'Привязать источник Scout',
-    `<p>${esc(chosen.title)}</p>
+    `<div class="box">${esc(fullPath(chosen))}</div>
  <label>Запись снимка<select id="record">${sources.map((s, i) => `<option value="${i}">${i + 1}. ${esc(s.title || s.name || s.source_id)}</option>`).join('')}</select></label>
  <div class="snippet box" id="original"></div><p class="muted">Скопируйте дословный фрагмент, который подтверждает действие. Проверьте, что источник описывает именно эту работу.</p>
  <label>Точная цитата<textarea id="quote"></textarea></label>
@@ -1779,9 +2417,10 @@ async function verify() {
     { ...ref, quote, origin: 'manual', review_status: 'needs_review' },
   ];
   const update = { evidence, manual_evidence, review_status: 'needs_review' };
+  rememberEdit('привязку');
   Object.assign(raw, update);
   Object.assign(chosen, update);
-  dirty = true;
+  markDirty();
   $('dialog').close();
   draw();
   inspect();
@@ -1838,7 +2477,8 @@ function zunPanel(n) {
    ${field('Почему нужно', l.rationale || 'Обоснование не указано')}
    ${field('Как проверить', z.assessment || l.assessment || 'Способ проверки не указан')}
    <small>${origin} · ${esc(statusNames[l.review_status] || 'На проверке')}</small>
-   <div class="row">${btn('jump', 'К действию', n.id, 'minor')}</div>
+   <div class="row">${btn('jump', 'К действию', n.id, 'minor') + btn('edit', 'Править ЗУН', l.id, 'minor') + btn('decision', 'Решение по связи', l.id, 'minor')}</div>
+   ${reviewHistory(l)}
    ${related.length ? '<span class="sub">Также требуется для</span>' + related.map((r) => btn('select', nodes.get(r.action_id).title, r.action_id, 'item')).join('') : ''}
    </details>`;
    })
@@ -1860,6 +2500,8 @@ function inspect() {
   $('info').innerHTML =
     `<div class="row"><span class="chip">${esc(n.id)} · ${labels[n.depth]}</span><span class="chip ${status.cls}">${status.text}</span></div>
  <h2>${esc(n.title)}</h2>
+ ${n.depth ? `<div class="row">${btn('edit', 'Изменить', '', 'minor')}${n.kind === 'task' ? btn('moveTask', 'Перенести', n.id, 'minor') : ''}${btn('removeNode', 'Удалить', '', 'minor')}</div>` : ''}
+ ${n.evidence_recheck ? '<p class="box warn">Текст изменён. Сохранённые цитаты нужно проверить повторно.</p>' : ''}
  ${unresolved.length ? `<div class="box warn">Нет действия для связей ЗУН: ${esc(unresolved.map((l) => l.id).join(', '))}</div>` : ''}
  ${field('Контекст', n.context || n.situation)}
  ${field('Ожидаемый результат', n.expected_result || n.result)}
@@ -1871,7 +2513,8 @@ function inspect() {
  ${interviewBlock(n)}</section>
  <section><h3>Проверка качества</h3>
  ${field('Оценка эксперта', [typeof expert === 'string' ? expert : expert?.verdict || expert?.status, expert?.reason || n.expert_reason].filter(Boolean).join(' · ') || 'Нет заключения')}
- ${field('Решение методолога', statusNames[n.review_status] || 'Решения пока нет')}
+ ${reviewHistory(n)}
+ ${n.depth ? btn('decision', 'Решение по узлу', '', 'minor') : ''}
  ${notes.map((t) => field('Замечание', t)).join('')}
  ${btn('center', 'К выбранному')}</section>`;
   $('info').scrollTop = 0;
@@ -1893,7 +2536,7 @@ function addZ() {
   if (chosen.kind !== 'action') return;
   modal(
     'Добавить ЗУН',
-    `<p>${esc(chosen.title)}</p>
+    `<div class="box">${esc(fullPath(chosen))} → ЗУН</div>
  <label>Тип<select id="kind">${Object.entries(zunNames)
    .map(([v, t]) => `<option value="${v}">${t}</option>`)
    .join('')}</select></label>
@@ -1905,12 +2548,14 @@ function addZ() {
   );
 }
 function attach() {
+  if (!$('dialog').open) return;
   const [description, rationale, assessment] = ['description', 'rationale', 'assessment'].map((id) =>
     $(id).value.trim(),
   );
   if (!description || !rationale || !assessment)
     throw Error('Заполните формулировку, обоснование и способ проверки.');
   const id = crypto.randomUUID().slice(0, 12);
+  rememberEdit('добавление');
   (data.zun_items ??= []).push({ id: 'Z-' + id, kind: $('kind').value, description, assessment });
   (data.action_zun_links ??= []).push({
     id: 'AZ-' + id,
@@ -1921,7 +2566,7 @@ function attach() {
     origin: 'manual',
     review_status: 'needs_review',
   });
-  dirty = true;
+  markDirty();
   view.expanded.push('AZ-' + id);
   remember();
   inspect();
@@ -1945,6 +2590,7 @@ function markdown() {
       '',
       '#'.repeat(n.depth + 2) + ' ' + n.id + ' · ' + n.title,
       nodeStatus(n).text,
+      ...arr(n.review_history).map(decisionText),
       n.context,
       n.expected_result || n.result,
     );
@@ -1970,12 +2616,206 @@ function markdown() {
         l.rationale,
         z?.assessment,
         statusNames[l.review_status],
+        ...arr(l.review_history).map(decisionText),
       );
     }
     n.children.forEach(visit);
   }
   visit(root);
   return lines.filter(Boolean).join('\n\n').replaceAll('<', '&lt;');
+}
+
+function editSpec(linkId) {
+  if (!linkId) {
+    const n = data.nodes.find((n) => n.id === chosen.id);
+    if (!n?.parent_id) throw Error('Профессия задаётся в исследовании.');
+    return {
+      fields: [
+        [n, 'title', 'Название'],
+        [n, 'context', 'Контекст', true],
+        [n, 'expected_result', 'Ожидаемый результат', true],
+      ],
+      affected: links(n.id),
+    };
+  }
+  const link = links(chosen.id).find((l) => l.id === linkId);
+  const z = arr(data.zun_items).find((z) => z.id === link?.zun_id);
+  if (!z) throw Error('ЗУН не найден');
+  return {
+    fields: [
+      [z, 'description', 'Формулировка'],
+      [z, 'assessment', 'Как проверить'],
+      [link, 'rationale', 'Основание связи с текущим действием'],
+    ],
+    affected: data.action_zun_links.filter((l) => l.zun_id === z.id),
+    link,
+  };
+}
+function edit(id) {
+  const { fields, affected } = editSpec(id);
+  modal(
+    id ? 'Изменить ЗУН' : 'Изменить узел',
+    `${field('Ветка', fullPath(chosen))}
+ ${fields.map(([o, key, label]) => `<label>${label}<textarea id="edit-${key}">${esc(o[key])}</textarea></label>`).join('')}
+ ${id ? field('Где используется ЗУН', affected.map((l) => nodes.get(l.action_id)?.title || l.action_id).join('\n')) : ''}
+ <div id="diff" aria-live="polite"></div><div class="row">${btn('applyEdit', 'Применить', id, 'primary')}${btn('close', 'Отмена')}</div>`,
+  );
+  const preview = () => {
+    const delta = changes(fields);
+    $('diff').innerHTML = delta
+      .map(
+        ([o, key, label, , value]) =>
+          `<div class="diff"><strong>${label}</strong><del>${esc(o[key] || '—')}</del><ins>${esc(value || '—')}</ins></div>`,
+      )
+      .join('');
+    if (delta.length)
+      $('diff').innerHTML +=
+        `<p>Потребуется проверить связей ЗУН · ${id && delta.every(([, k]) => k === 'rationale') ? 1 : affected.length}</p>`;
+    $('body').querySelector('[data-do=applyEdit]').disabled =
+      !delta.length || delta.some(([, , , optional, value]) => !optional && !value);
+  };
+  fields.forEach(([, k]) => ($('edit-' + k).oninput = preview));
+  preview();
+}
+function changes(fields) {
+  return fields
+    .map((f) => [...f.slice(0, 3), !!f[3], $('edit-' + f[1]).value.trim()])
+    .filter(([o, k, , , v]) => v !== (o[k] || ''));
+}
+function applyEdit(id) {
+  if (!$('dialog').open) return;
+  const { fields, affected, link } = editSpec(id),
+    delta = changes(fields);
+  if (!delta.length || delta.some(([, , , optional, v]) => !optional && !v))
+    throw Error('Проверьте обязательные поля.');
+  rememberEdit('правку');
+  for (const [o, key, , , v] of delta) o[key] = v;
+  if (!link) {
+    const n = fields[0][0];
+    n.review_status = 'needs_review';
+    n.evidence_recheck = !!(sourceIds(n).length || messageIds(n).length);
+  }
+  const targets = link && delta.every(([, k]) => k === 'rationale') ? [link] : affected;
+  for (const l of targets) {
+    l.review_status = 'needs_review';
+    if (link && delta.some(([, k]) => k === 'assessment')) l.assessment = fields[0][0].assessment;
+  }
+  markDirty();
+  $('dialog').close();
+  rebuildTree(chosen.id);
+}
+function subtree(n) {
+  return [n, ...n.children.flatMap(subtree)];
+}
+function removeNode() {
+  if (!chosen.depth) return;
+  const rows = subtree(chosen),
+    total = rows.flatMap((n) => links(n.id)).length;
+  modal(
+    rows.length === 1 ? 'Удалить узел?' : 'Удалить ветвь?',
+    `<p>Будут удалены следующие узлы и их связи с ЗУН (${total}).</p>
+ <ul>${rows.map((n) => `<li>${esc(n.id)} · ${esc(n.title)}</li>`).join('')}</ul>
+ <p>Исходные записи Scout и интервью сохранятся. До сохранения можно отменить удаление.</p>
+ <div class="row">${btn('confirmRemove', 'Удалить', chosen.id, 'primary')}${btn('close', 'Отмена')}</div>`,
+  );
+}
+function confirmRemove(id) {
+  if (!$('dialog').open || id !== chosen.id || !chosen.depth) return;
+  const ids = new Set(subtree(chosen).map((n) => n.id));
+  const lost = new Set(
+    arr(data.action_zun_links)
+      .filter((l) => ids.has(l.action_id))
+      .map((l) => l.zun_id),
+  );
+  rememberEdit('удаление');
+  data.nodes = data.nodes.filter((n) => !ids.has(n.id));
+  data.action_zun_links = arr(data.action_zun_links).filter((l) => !ids.has(l.action_id));
+  data.zun_items = arr(data.zun_items).filter(
+    (z) => !lost.has(z.id) || data.action_zun_links.some((l) => l.zun_id === z.id),
+  );
+  view.offsets = view.offsets.filter(([id]) => !ids.has(id));
+  markDirty();
+  $('dialog').close();
+  rebuildTree(chosen.parent_id);
+}
+
+function decisionText(d) {
+  return [
+    statusNames[d.status],
+    d.author,
+    new Date(d.at).toLocaleString('ru-RU'),
+    'v' + d.version,
+    d.comment || 'Без комментария',
+  ].join(' · ');
+}
+function reviewHistory(item) {
+  const rows = arr(item.review_history);
+  const last = rows.at(-1);
+  const current = last && item.review_status === last.status && !item.evidence_recheck;
+  const state = current ? decisionText(last) : last ? 'Нужна повторная проверка' : 'Решения пока нет';
+  return (
+    field('Методолог', state) +
+    (rows.length
+      ? `<details><summary>История решений · ${rows.length}</summary>${rows.map((d) => `<p>${esc(decisionText(d))}</p>`).join('')}</details>`
+      : '')
+  );
+}
+function decisionItem(id) {
+  const item = id ? links(chosen.id).find((l) => l.id === id) : data.nodes.find((n) => n.id === chosen.id);
+  if (!item) throw Error('Элемент не найден.');
+  return item;
+}
+function decision(id) {
+  const target = decisionItem(id);
+  const z = id && arr(data.zun_items).find((z) => z.id === target.zun_id);
+  modal(
+    id ? 'Решение по связи с ЗУН' : 'Решение по узлу',
+    `${field('Ветка', fullPath(chosen))}
+ ${id ? field('ЗУН', z?.description) + field('Обоснование', target.rationale) : ''}
+ ${reviewHistory(target)}
+ <label>Решение<select id="verdict"><option value="needs_review">На проверке</option><option value="approved">Утвердить</option><option value="rejected">Вернуть на доработку</option></select></label>
+ <label>Автор<input id="reviewer" maxlength="120" placeholder="Имя методолога"></label>
+ <label>Комментарий<textarea id="comment" maxlength="2000" placeholder="При возврате укажите, что исправить"></textarea></label>
+ ${target.evidence_recheck ? '<label class="recheck"><input type="checkbox" id="rechecked"> Я сверил новую формулировку с источниками</label>' : ''}
+ <p>Решение войдёт в карту при сохранении. Оценка Expert останется прежней.</p>
+ <div class="row">${btn('applyDecision', 'Применить решение', id, 'primary')}${btn('close', 'Отмена')}</div>`,
+  );
+}
+function applyDecision(id) {
+  if (!$('dialog').open) return;
+  const target = decisionItem(id),
+    status = $('verdict').value,
+    author = $('reviewer').value.trim(),
+    comment = $('comment').value.trim();
+  if (!['approved', 'rejected', 'needs_review'].includes(status)) throw Error('Неизвестный статус решения.');
+  if (!author) throw Error('Введите имя методолога.');
+  if (status === 'rejected' && !comment) throw Error('Укажите, что требуется исправить.');
+  if (status === 'approved') {
+    if (target.evidence_recheck && !$('rechecked')?.checked)
+      throw Error('Сначала проверьте новую формулировку.');
+    if (chosen.evidence_status === 'stale' || target.review_status === 'stale')
+      throw Error('Сначала обновите устаревшие основания.');
+    if (!id && chosen.kind === 'action' && !sourceIds(chosen).some((s) => resolveSource(s)))
+      throw Error('Сначала привяжите источник к действию.');
+  }
+  rememberEdit('решение');
+  const server = !offline && !isExample() && data.research_id && data.snapshot_id;
+  const row = {
+    status,
+    author,
+    comment,
+    at: new Date().toISOString(),
+    version: data.version + (server ? 1 : 0),
+    node_id: chosen.id,
+  };
+  if (id) row.link_id = id;
+  target.review_history = [...arr(target.review_history), row];
+  target.review_status = status;
+  if (status === 'approved' && target.evidence_recheck) target.evidence_recheck = false;
+  markDirty();
+  $('dialog').close();
+  rebuildTree(chosen.id);
+  toast('Решение добавлено. Сохраните изменения карты.');
 }
 
 let work = null,
@@ -2003,7 +2843,13 @@ async function api(url, body) {
   const result = await res.json().catch(() => null);
   if (!res.ok) {
     const msg = result?.detail;
-    if(url.endsWith('/compose'))throw Error('Ошибка сборщика · '+res.status+' · '+JSON.stringify(msg).slice(0,240));
+    if (res.status === 409 && url === '/api/maps')
+      throw Error(
+        'Конфликт версий. На сервере уже версия ' +
+          msg.current_version +
+          '. Ваши правки остались в этой вкладке. Скачайте JSON и откройте последнюю версию.',
+      );
+    if (url.endsWith('/compose')) throw Error('Ошибка сборщика · HTTP ' + res.status);
     throw Error(
       `${url.split('?')[0]} · ${res.status}. ${(typeof msg === 'string' ? msg : JSON.stringify(msg || 'Сервис недоступен')).slice(0, 350)}`,
     );
@@ -2027,9 +2873,27 @@ function openMenu() {
  ${recent.map((r) => btn('remote', r.title + ' · v' + r.version + ' · ' + r.id, r.id, 'item')).join('')}`
  }`,
   );
- if(!offline)api('/api/researches').then(rows=>{
-  if($('library'))$('library').innerHTML='<h3>Сохранённые исследования</h3>'+rows.map(r=>btn('remote',r.profession+' · '+r.level+' · v'+r.version+' · '+r.id,r.map_id,'item')).join('');
- }).catch(()=>{if($('library'))$('library').textContent='Сервер недоступен. Откройте JSON или вернитесь к текущей карте.'});
+  if (!offline)
+    api('/api/researches')
+      .then((rows) => {
+        if ($('library'))
+          $('library').innerHTML =
+            '<h3>Сохранённые исследования</h3>' +
+            rows
+              .map((r) =>
+                btn(
+                  'remote',
+                  r.profession + ' · ' + r.level + ' · v' + r.version + ' · ' + r.id,
+                  r.map_id,
+                  'item',
+                ),
+              )
+              .join('');
+      })
+      .catch(() => {
+        if ($('library'))
+          $('library').textContent = 'Сервер недоступен. Откройте JSON или вернитесь к текущей карте.';
+      });
 }
 function download(format = 'json') {
   const a = document.createElement('a');
@@ -2040,7 +2904,7 @@ function download(format = 'json') {
   );
   a.download = `ModeusAristo-v${data.version}.${format}`;
   a.click();
-  if (format === 'json') dirty = false;
+  if (format === 'json' && (offline || isExample())) markDirty(false);
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   $('dialog').close();
 }
@@ -2076,48 +2940,75 @@ function recent(id) {
     );
   } catch {}
 }
-async function lookup() {
-  const id = $('ref').value.trim();
+async function lookup(id) {
   if (!id) throw Error('Введите идентификатор.');
   if (id.startsWith('map-')) return remote(id);
-  const ticket=++opening;
+  const ticket = ++opening;
   const items = await api(query('/api/maps', { research_id: id }));
-  if(ticket!==opening||!$('versions'))return;
+  if (ticket !== opening || !$('versions')) return;
   $('versions').innerHTML =
     items
       .map((m) => btn('remote', `Версия ${m.version} · ${m.created_at}`, m.id ?? m.map_id, 'item'))
       .join('') || '<p>Сохранённых версий нет</p>';
 }
-let opening=0;
-const drafts=new Map();
-const draftKey=m=>JSON.stringify([m.research_id,m.snapshot_id,m.version]);
-function keepDraft(){
- if(data?.research_id&&work?.rid===data.research_id&&work.ref?.snapshot_id===data.snapshot_id){
-  drafts.set(draftKey(data),structuredClone(work));
- }
+let opening = 0;
+const drafts = new Map();
+const draftKey = (m) => JSON.stringify([m.research_id, m.snapshot_id, m.version]);
+function keepDraft() {
+  if (data?.research_id && work?.rid === data.research_id && work.ref?.snapshot_id === data.snapshot_id) {
+    const draft = structuredClone(work);
+    draft.running = null;
+    draft.pending = null;
+    drafts.set(draftKey(data), draft);
+  }
 }
-function restoreWork(map){
- const saved=drafts.get(draftKey(map));
- if(saved)return structuredClone(saved);
- if(!map.research_id||!map.snapshot_id||!map.scout_snapshot_id||!map.sources?.length)return null;
- const rows=[],msgs=arr(map.interview?.messages);
- for(let i=0;i<msgs.length-1;i++){
-  const q=msgs[i],a=msgs[i+1];
-  if(q.speaker!=='interviewer')continue;
-  const action=map.nodes.find(n=>n.kind==='action'&&messageIds(n).includes(a.id)&&a.text.includes(n.title));
-  rows.push({question:q.text,answer:a.text,mode:a.speaker==='persona'?'synthetic':'manual',
-    proof:{action:action?.title,ids:a.source_ids||[]}});
- }
- return {profession:map.profession,level:map.level||'Junior',rid:map.research_id,
- ref:{research_id:map.research_id,snapshot_id:map.snapshot_id},corpus:{sources:map.sources,snapshot_id:map.scout_snapshot_id,profession:map.profession},
- lastVersion:map.version,rows,question:'',answer:'',mode:'manual',persona:null};
+function restoreWork(map) {
+  const saved = drafts.get(draftKey(map));
+  if (saved) return structuredClone(saved);
+  if (!map.research_id || !map.snapshot_id || !map.scout_snapshot_id || !map.sources?.length) return null;
+  const rows = [],
+    msgs = arr(map.interview?.messages);
+  for (let i = 0; i < msgs.length - 1; i++) {
+    const q = msgs[i],
+      a = msgs[i + 1];
+    if (q.speaker !== 'interviewer') continue;
+    const action = map.nodes.find(
+      (n) => n.kind === 'action' && messageIds(n).includes(a.id) && a.text.includes(n.title),
+    );
+    rows.push({
+      question: q.text,
+      answer: a.text,
+      mode: a.speaker === 'persona' ? 'synthetic' : 'manual',
+      proof: { action: action?.title, ids: a.source_ids || [] },
+    });
+  }
+  return {
+    profession: map.profession,
+    level: map.level || 'Junior',
+    rid: map.research_id,
+    ref: { research_id: map.research_id, snapshot_id: map.snapshot_id },
+    corpus: { sources: map.sources, snapshot_id: map.scout_snapshot_id, profession: map.profession },
+    lastVersion: map.version,
+    rows,
+    question: '',
+    answer: '',
+    mode: 'manual',
+    persona: map.agent_profile || null,
+    resultId: map.id,
+  };
 }
 async function remote(id) {
-  const token=++opening;
+  const token = ++opening;
   let pack;
-  try{pack=await api('/api/maps/'+enc(id))}catch(e){if(token!==opening)return;throw e}
-  if(token!==opening)return;
-  if(pack.id!==id)throw Error('Получена другая карта.');
+  try {
+    pack = await api('/api/maps/' + enc(id));
+  } catch (e) {
+    if (token !== opening) return;
+    throw e;
+  }
+  if (token !== opening) return;
+  if (pack.id !== id || (pack.profession && pack.map?.profession !== pack.profession))
+    throw Error('Получена другая карта.');
   const m = normalize(pack).map;
   if (!m.sources?.length && m.research_id && m.snapshot_id) {
     try {
@@ -2131,11 +3022,13 @@ async function remote(id) {
       toast('Не удалось получить архив источников. Открыта только карта.');
     }
   }
-  if(token!==opening)return;
+  if (token !== opening) return;
   keepDraft();
-  const next=restoreWork(m);
-  load(m,id);
-  work=next;selectedCorpus=null;
+  const next = restoreWork(m);
+  load(m, id);
+  work = next;
+  lastProfile={profession:m.profession,level:m.level||'Junior'};
+  selectedCorpus = null;
   $('content').replaceChildren();
   recent(id);
 }
@@ -2161,11 +3054,23 @@ async function save() {
     data.scout_snapshot_id !== snap.sources.snapshot_id
   )
     throw Error('Снимок Scout не совпадает с сохранённым.');
-  const items = await api(query('/api/maps', { research_id }));
-  const version = Math.max(data.version, ...items.map((m) => m.version + 1));
+  const version = data.version + 1;
   const map = { ...data, version };
-  const saved = await api('/api/maps', { research_id, snapshot_id, version, map });
+  const saved = await api('/api/maps', {
+    research_id,
+    snapshot_id,
+    expected_version: data.version,
+    version,
+    map,
+  });
   const check = await api('/api/maps/' + enc(saved.map_id));
+  if (
+    check.id !== saved.map_id ||
+    check.version !== version ||
+    check.research_id !== research_id ||
+    check.snapshot_id !== snapshot_id
+  )
+    throw Error('Сервер вернул другую версию карты.');
   const sorted = (v) =>
     JSON.stringify(v, (_, o) =>
       o && typeof o === 'object' && !Array.isArray(o)
@@ -2176,9 +3081,10 @@ async function save() {
           )
         : o,
     );
-  if (sorted({...map,quality_review:check.map.quality_review}) !== sorted(check.map))
+  if (sorted({ ...map, quality_review: check.map.quality_review }) !== sorted(check.map))
     throw Error('Записанная версия отличается от исходной. Сохраните локальную копию.');
   keepDraft();
+  if (work?.rid === research_id && work.ref?.snapshot_id === snapshot_id) work.lastVersion = version;
   const oldView = view;
   load(check, saved.map_id);
   view = oldView;
@@ -2189,7 +3095,7 @@ async function save() {
   recent(saved.map_id);
   toast('Сохранена версия ' + version + ' · ' + saved.map_id);
 }
-async function research(reset = false) {
+async function research(reset = false, collect = false) {
   if (offline) {
     modal(
       'Исследование',
@@ -2197,29 +3103,60 @@ async function research(reset = false) {
     );
     return;
   }
-  screenPage("research");
-  $('content').innerHTML='<p>Загружаем список профессий…</p>';
-  const list=await api('/api/professions');
-  const agentInfo=await api('/api/agents');
-  if(document.body.dataset.tab!=='research')return;
-  modeLabel=agentInfo.mode==='extractive'?'Локальный режим · по источникам':'n8n · Ollama';
-  const professions=[...new Set([...list,"Python Developer","Java Developer","Data Analyst"])];
+  screenPage('research');
+  $('content').innerHTML = '<p>Загружаем список профессий…</p>';
+  const list = await api('/api/professions');
+  const agentInfo = await api('/api/agents').catch(() => ({}));
+  modeLabel =
+    agentInfo.mode === 'extractive'
+      ? 'Цитаты из источников'
+      : agentInfo.mode === 'n8n'
+        ? 'n8n'
+        : 'Режим не определён';
+  if (document.body.dataset.tab !== 'research') return;
+  const professions = [...new Set([...list, 'Python Developer', 'Java Developer', 'Data Analyst'])];
   renderScout(professions);
-  await fetchCorpus();
+  fetchCorpus(collect).catch(fail);
 }
 const profile = () => ({ profession: $('profession').value, level: $('level').value });
-async function scout(refresh) {
-  const p = profile();
-  const status = refresh ? await api('/scout/search', {...p,force:true}) : null;
-  if (refresh) {
-    $('progress').textContent =
-      'Обновление запрошено. Проверьте статус, затем загрузите снимок.' +
-      (status.error ? ' ' + status.error : '');
+async function openAgents(useSelection = false) {
+  const fromParser = document.body.dataset.tab === 'research' && $('profession');
+  const fromHome = !!$('homeRole')&&document.body.dataset.tab==='home';
+  const p = fromParser ? profile() : lastProfile;
+  if (!useSelection && work && ((!fromParser&&!fromHome) || (work.profession === p.profession && work.level === p.level))) {
+    interview();
     return;
   }
-  const corpus = selectedCorpus?.profession===p.profession?selectedCorpus:await api(query('/scout/corpus', { profession: p.profession }));
-  if (!corpus.snapshot_id || !corpus.sources?.length)
-    throw Error('Нет сохранённых источников для этой профессии. Запросите обновление через Scout.');
+  screenPage('agents');
+  const epoch = corpusEpoch;
+  function showState(message, retry = false) {
+    $('content').innerHTML = `<div class="pageHead"><h1>Агенты и интервью</h1></div>
+      <section class="surface"><h2>${esc(p.profession)} · ${esc(p.level)}</h2>
+      <p role="status">${esc(message)}</p>
+      <div class="row">${offline ? '<a href="http://127.0.0.1:8000/blueprint">Открыть локальную сборку</a>' : btn('research', 'К источникам', '', 'primary')}
+      ${retry ? btn('snapshot', 'Повторить') : ''}
+      ${work ? btn('resumeInterview', 'Продолжить интервью · '+work.profession+' · '+work.level) : ''}</div></section>`;
+  }
+  if (offline) {
+    showState('Для интервью запустите python run_mvp1.py и откройте серверную версию.');
+    return;
+  }
+  showState('Загружаем источники для интервью…');
+  try {
+    const corpus = fromParser && selectedCorpus?.profession === p.profession
+      ? selectedCorpus
+      : await api(query('/scout/corpus', { profession: p.profession }));
+    if (epoch !== corpusEpoch) return;
+    if (!corpus.snapshot_id || !corpus.sources?.length) {
+      showState('Для интервью пока нет источников. Запустите сбор в разделе «Источники» или выберите другую профессию.', true);
+      return;
+    }
+    startInterview(p, corpus);
+  } catch (error) {
+    if (epoch === corpusEpoch) showState(error.message, true);
+  }
+}
+function validateCorpus(p, corpus) {
   if (
     corpus.profession !== p.profession ||
     corpus.sources.some(
@@ -2233,8 +3170,23 @@ async function scout(refresh) {
     )
   )
     throw Error('В корпусе есть неподтверждённые или чужие записи. Проверьте снимок Scout.');
-  if(work&&work.corpus.snapshot_id===corpus.snapshot_id&&work.level===p.level){interview();return}
-  if(work&&(work.rows.length||work.question||work.answer)&&!confirm('Сменить исследование? Для сохранённых версий черновик останется в этой вкладке. Несобранный диалог будет сброшен.'))return;
+}
+function startInterview(p,corpus){
+  validateCorpus(p,corpus);
+  if (work && work.profession === p.profession && work.corpus.snapshot_id === corpus.snapshot_id && work.level === p.level) {
+    interview();
+    return;
+  }
+  if (
+    work &&
+    (work.rows.length || work.question || work.answer) &&
+    !confirm(
+      'Сменить исследование? Для сохранённых версий черновик останется в этой вкладке. Несобранный диалог будет сброшен.',
+    )
+  ) {
+    interview();
+    return;
+  }
   keepDraft();
   work = { ...p, corpus, rows: [], question: '', answer: '', mode: 'manual', persona: null };
   interview();
@@ -2244,44 +3196,64 @@ function interview() {
     sources = w.corpus.sources;
   const count = sources.filter((s) => s.source_type === 'vacancy').length;
   screenPage('agents');
-  $('content').innerHTML=agentHeader(w)+`<div class="surface"><div class="row between"><h3>${esc(w.profession)} · ${esc(w.level)}</h3>${btn('new', 'Сменить снимок', '', 'minor')}</div>
+  lastProfile = { profession: w.profession, level: w.level };
+  $('content').innerHTML =
+    agentHeader(w) +
+    `<div class="surface"><div class="row between"><h3>${esc(w.profession)} · ${esc(w.level)}</h3>${btn('new', 'Сменить снимок', '', 'minor')}</div>
  <details><summary>Источники Scout · ${count} вакансий, ${sources.length - count} обсуждений</summary>
  ${field('Снимок', w.corpus.snapshot_id)}${field('Получен', w.corpus.captured_at)}
  ${sources.map((s) => sourceCard(s, s.source_id, true)).join('')}</details>
  <h3>Короткое интервью</h3>
  <p class="muted">Запишите ответ специалиста или запросите синтетический ответ. Данные интервью попадут в карту и её экспорт.</p>
- ${w.rows.map((r, i) => `<details><summary>${i + 1}. ${esc(r.question)}</summary><p>${esc(r.answer)}</p><small>${r.mode === 'manual' ? 'Введено вручную' : 'Синтетический ответ'}</small></details>`).join('')}
+ ${pairs(w)}
  <label>Вопрос<textarea id="question" placeholder="Как вы проверяете результат работы?">${esc(w.question)}</textarea></label>
  <label>Ответ<textarea id="answer" placeholder="Запишите слова специалиста">${esc(w.answer)}</textarea></label>
- <small id="origin">${w.mode === 'manual' ? 'Ручной ввод' : 'Синтетический ответ · ' + esc(w.mode)}</small>
+ <small id="origin">${esc(originLabel(w))}</small><div id="proofs">${proofButtons(w.proof?.ids)}</div>
  <div class="row">${btn('suggest', 'Предложить вопрос') + btn('respond', 'Ответить через Expert')}</div>
  <div class="row">${btn('more', 'Добавить реплику') + btn('compose', 'Собрать карту', '', 'primary')}</div>
  <p class="muted">После сборки выберите действие и добавьте ЗУН в инспекторе.</p></div></div>`;
   $('question').oninput = (e) => {
     w.question = e.target.value;
+    w.askedBy = 'Ручной ввод';
+    w.proof = null;
+    $('proofs').replaceChildren();
     if (w.mode !== 'manual') {
       w.answer = '';
       $('answer').value = '';
       w.mode = 'manual';
       $('origin').textContent = 'Ручной ввод';
+      w.edited = false;
     }
+    updateSteps(w);
   };
   $('answer').oninput = (e) => {
     w.answer = e.target.value;
     w.proof = null;
     if (!w.answer.trim()) w.mode = 'manual';
-    $('origin').textContent = w.mode === 'manual' ? 'Ручной ввод' : 'Синтетический ответ · отредактирован';
+    w.edited = w.mode !== 'manual';
+    $('origin').textContent = originLabel(w);
+    $('proofs').replaceChildren();
+    updateSteps(w);
   };
 }
-function addRound() {
+function addRound(render = true) {
   const w = work;
   if (!w.question.trim() || !w.answer.trim()) throw Error('Для сборки нужны вопрос и ответ.');
-  w.rows.push({ question: w.question.trim(), answer: w.answer.trim(), mode: w.mode, proof: w.mode==='manual'?null:w.proof });
-  w.proof=null;
+  w.rows.push({
+    question: w.question.trim(),
+    answer: w.answer.trim(),
+    mode: w.mode,
+    edited: w.edited,
+    askedBy: w.askedBy || 'Ручной ввод',
+    proof: w.mode === 'manual' ? null : w.proof,
+  });
+  w.proof = null;
+  w.edited = false;
+  w.askedBy = null;
   w.question = '';
   w.answer = '';
   w.mode = 'manual';
-  interview();
+  if(render)interview();
 }
 const transcript = (w) =>
   w.rows.flatMap((r, i) => [
@@ -2296,21 +3268,22 @@ const transcript = (w) =>
       speaker: r.mode === 'manual' ? 'specialist' : 'persona',
       id: 'M' + (2 * i + 2),
       text: r.answer,
-      source_ids:r.proof?.ids||[],
+      source_ids: r.proof?.ids || [],
       version: 1,
       is_mock: r.mode === 'mock',
     },
   ]);
-async function agent(answer) {
+async function agent(answer,render=true) {
   const w = work;
-  if (answer===true && !w.question.trim()) throw Error('Введите вопрос эксперту.');
+  if (answer === true && !w.question.trim()) throw Error('Введите вопрос эксперту.');
   const history = transcript(w).map((m) => ({
     id: m.id,
     role: m.speaker === 'interviewer' ? 'user' : 'assistant',
     content: m.text,
   }));
   try {
-    if (!w.persona||answer==='persona') {
+    if (!w.persona || !w.facts || answer === 'persona') {
+      startStage(w, 'Persona');
       const r = await api('/api/ai/persona', {
         profession: w.profession,
         ...(await reference(w)),
@@ -2325,10 +3298,15 @@ async function agent(answer) {
       w.persona = r.persona;
       w.facts = r.facts;
       w.personaMode = r.mode;
-      if(answer==='persona'){interview();return}
+      w.running = null;
+      if (answer === 'persona') {
+        if(render)interview();
+        return;
+      }
     }
     const common = { history, ...w.ref, scout_snapshot_id: w.corpus.snapshot_id };
     if (answer) {
+      startStage(w, 'Expert');
       const r = await api('/api/ai/answer', {
         ...common,
         question: w.question,
@@ -2337,9 +3315,16 @@ async function agent(answer) {
       });
       if (typeof r.answer !== 'string' || !r.answer.trim()) throw Error('Пустой ответ Expert.');
       w.answer = r.answer;
-      w.proof = {ids:r.evidence_ids||[],action:r.action};
-      w.mode = [r.mode, w.personaMode].includes('mock') ? 'mock' : r.mode==='extractive'?'цитата Scout':'synthetic';
+      w.proof = { ids: r.evidence_ids || [], action: r.action };
+      w.mode = [r.mode, w.personaMode].includes('mock')
+        ? 'mock'
+        : r.mode === 'extractive'
+          ? 'extractive'
+          : modeLabel === 'n8n'
+            ? 'n8n'
+            : 'synthetic';
     } else {
+      startStage(w, 'Interviewer');
       const r = await api('/api/ai/question', {
         ...common,
         message:
@@ -2347,14 +3332,33 @@ async function agent(answer) {
         functions: w.persona.functions,
       });
       if (typeof r.question !== 'string' || !r.question.trim()) throw Error('Пустой вопрос Interviewer.');
-      w.proof=null;
+      w.proof = null;
+      w.askedBy =
+        r.mode === 'extractive'
+          ? 'Interviewer · шаблон'
+          : modeLabel === 'n8n'
+            ? 'Interviewer · n8n'
+            : 'Interviewer';
       w.question = r.question;
       w.answer = '';
       w.mode = 'manual';
     }
-    interview();
+    w.running = null;
+    w.edited = false;
+    if(render)interview();
   } catch (e) {
-    throw Error(e.message + ' Можно продолжить вручную.');
+    const code = e.message.match(/· (\d{3})/)?.[1];
+    const reason =
+      code === '422'
+        ? 'Не хватает подтверждённых данных.'
+        : code
+          ? 'Сервис недоступен (HTTP ' + code + ').'
+          : 'Проверьте соединение и формат ответа.';
+    throw failedStage(
+      w,
+      w.running === 'Persona' ? 'persona' : answer ? 'respond' : 'suggest',
+      reason + ' Можно продолжить вручную.',
+    );
   }
 }
 async function reference(w) {
@@ -2370,12 +3374,28 @@ async function reference(w) {
     throw Error('Проверьте идентификаторы снимка исследования.');
   return (w.ref = { research_id: w.rid, snapshot_id: snap.snapshot_id });
 }
-async function compose() {
+async function compose(render = true) {
   const w = work;
-  if (!w.rows.length || w.question.trim() || w.answer.trim()) addRound();
+  if (!w.rows.length || w.question.trim() || w.answer.trim()) addRound(render);
+  startStage(w, 'Synthesizer');
+  try {
+    await composeMap(w);
+    w.running = null;
+    w.resultId = activeMapId;
+  } catch (e) {
+    throw failedStage(w, 'compose', e.message);
+  }
+}
+async function composeMap(w) {
   const ref = await reference(w);
-  const items = await api(query('/api/maps', { research_id: w.rid }));
-  const version = Math.max(0, w.lastVersion || 0, ...items.map((m) => m.version)) + 1;
+  if (w.pending) {
+    if (w.pending.messages !== JSON.stringify(transcript(w)))
+      throw Error(
+        'Предыдущая версия уже записана. Откройте её по ID ' + w.pending.id + ' перед новой сборкой.',
+      );
+    return openComposed(w, ref);
+  }
+  const version = (w.lastVersion || 0) + 1;
   const sources = w.corpus.sources;
   const records = (kind) =>
     sources
@@ -2404,12 +3424,22 @@ async function compose() {
     scout,
     scout_snapshot_id: w.corpus.snapshot_id,
     transcript: list,
-    assertions:w.rows.flatMap((r,i)=>r.proof?.action?[{
-     assertion:r.proof.action,question_id:'M'+(2*i+2),evidence_ids:r.proof.ids,status:'needs_review'
-    }]:[]),
+    assertions: w.rows.flatMap((r, i) =>
+      r.proof?.action
+        ? [
+            {
+              assertion: r.proof.action,
+              question_id: 'M' + (2 * i + 2),
+              evidence_ids: r.proof.ids,
+              status: 'needs_review',
+            },
+          ]
+        : [],
+    ),
     persona: w.persona ?? undefined,
   });
-  if(!result?.nodes?.length&&!result?.map?.nodes?.length)throw Error('Сборка · пустой результат. Текущая карта сохранена.');
+  if (!result?.nodes?.length && !result?.map?.nodes?.length)
+    throw Error('Сборка · пустой результат. Текущая карта сохранена.');
   const map = normalize(result).map;
   if (map.scout_snapshot_id && map.scout_snapshot_id !== w.corpus.snapshot_id)
     throw Error('Ответ относится к другому снимку Scout.');
@@ -2437,6 +3467,11 @@ async function compose() {
       const old = nodes.get(n.id);
       if (n.kind !== 'action' || old?.title !== n.title || old?.parent_id !== n.parent_id) continue;
       retained.add(n.id);
+      if (old.review_history?.length) {
+        n.review_history = old.review_history;
+        n.review_status = 'needs_review';
+        n.evidence_recheck = true;
+      }
       if (old.manual_evidence?.length) {
         n.manual_evidence = old.manual_evidence;
         n.evidence = {
@@ -2466,104 +3501,602 @@ async function compose() {
     messages: list.map((m) => ({ ...returned.find((r) => r.id === m.id), ...m })),
   };
   if (list.some((m) => m.is_mock)) map.data_mode = 'mock';
-  map.agent_profile=w.persona;
-  const saved=await api('/api/maps',{...ref,version,map});
-  if(!saved.map_id)throw Error('Запись версии · отсутствует ID карты.');
-  const check=await api('/api/maps/'+enc(saved.map_id));
-  if(check.id!==saved.map_id||check.version!==version||check.research_id!==ref.research_id||check.snapshot_id!==ref.snapshot_id)
+  map.agent_profile = w.persona;
+  const saved = await api('/api/maps', { ...ref, expected_version: version - 1, version, map });
+  if (!saved.map_id) throw Error('Запись версии · отсутствует ID карты.');
+  w.pending = { id: saved.map_id, version, messages: JSON.stringify(list) };
+  await openComposed(w, ref);
+}
+async function openComposed(w, ref) {
+  const { id, version } = w.pending;
+  const check = await api('/api/maps/' + enc(id));
+  const map = normalize(check).map;
+  if (map.profession !== w.profession || map.scout_snapshot_id !== w.corpus.snapshot_id)
+    throw Error('При чтении версии изменились профессия или снимок Scout.');
+  if (
+    check.id !== id ||
+    check.version !== version ||
+    check.research_id !== ref.research_id ||
+    check.snapshot_id !== ref.snapshot_id
+  )
     throw Error('Открытие версии · неверные идентификаторы.');
-  w.lastVersion=version;
-  load(check,saved.map_id);
-  recent(saved.map_id);
-  toast(
+  keepDraft();
+  load(check, id);
+  w.pending = null;
+  w.lastVersion = version;
+  recent(id);
+  if (!guidedRun) toast(
     map.nodes.some((n) => n.kind === 'action')
       ? 'Карта собрана. Выберите действие для проверки ЗУН.'
       : 'Карта собрана без действий. Уточните интервью и повторите сборку.',
   );
 }
 
-let selectedCorpus,sourceIndex=0,modeLabel='Локальный режим';
-function screenPage(name){
- const map=name==='map';
- $('workspace').hidden=map;
- document.querySelector('main').hidden=!map;
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.do===name));
- document.querySelectorAll('.tools button:not([data-do=open])').forEach(b=>b.hidden=!map);
- $('problem').hidden=true;
- $('workspace').scrollTop=0;
- document.body.dataset.tab=name;
+let selectedCorpus,
+  sourceIndex = 0,
+  modeLabel = 'Режим не определён',
+  lastProfile = { profession: 'Python Developer', level: 'Junior' };
+function screenPage(name) {
+  if (document.body.dataset.tab === 'research' && $('profession')) lastProfile = profile();
+  stopPolling();
+  const map = name === 'map';
+  $('workspace').hidden = map;
+  document.querySelector('main').hidden = !map;
+  document.querySelectorAll('nav button').forEach(b=>{
+    const current=b.dataset.do===(name==='result'?'home':name);
+    b.classList.toggle('active',current);
+    if(current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+  document.querySelectorAll('.tools button:not([data-do=open])').forEach((b) => (b.hidden = !map));
+  $('problem').hidden = true;
+  $('workspace').scrollTop = 0;
+  document.body.dataset.tab = name;
 }
-function renderScout(list){
- const current=work?.profession||selectedCorpus?.profession||'Python Developer';
- $('content').innerHTML=`<div class="pageHead"><div><small>SCOUT &nbsp; / &nbsp; СБОР ДАННЫХ</small><h1>Источники профессии</h1></div>
- <div class="row">${btn('refresh','Запустить сбор')+btn('status','Статус сбора')}</div></div>
- <div class="surface filters"><label>Профессия<select id="profession">${list.map(p=>`<option ${p===current?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
- <label>Уровень<select id="level">${['Junior','Middle','Senior'].map(p=>`<option ${p===work?.level?'selected':''}>${p}</option>`).join('')}</select></label>
- ${btn('reloadSource','Обновить список')+btn('snapshot','Перейти к агентам →','','primary')}</div>
+function renderScout(list) {
+  const current = lastProfile.profession;
+  $('content').innerHTML =
+    `<div class="pageHead"><div><h1>Источники профессии</h1><p>Проверьте материалы или запустите новый сбор для выбранной профессии.</p></div>
+ <div class="row">${btn('refresh', 'Запустить сбор')}</div></div>
+ <div class="surface filters"><label>Профессия<select id="profession">${list.map((p) => `<option ${p === current ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select></label>
+ <label>Уровень<select id="level">${['Junior', 'Middle', 'Senior'].map((p) => `<option ${p === lastProfile.level ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
+ ${btn('reloadSource', 'Обновить список') + btn('snapshot', 'Перейти к интервью →', '', 'primary')}</div>
  <div id="progress" role="status"></div><div id="corpus"></div>`;
- $('profession').onchange=()=>fetchCorpus().catch(fail);
+  $('profession').onchange = () => fetchCorpus().catch(fail);
 }
-let corpusEpoch=0;
-async function fetchCorpus(){
- const epoch=++corpusEpoch,p=profile();
- $('corpus').innerHTML='<p>Читаем снимок Scout…</p>';
- $('progress').textContent='';
- selectedCorpus=null;
- const c=await api(query('/scout/corpus',{profession:p.profession}));
- if(document.body.dataset.tab!=='research'||epoch!==corpusEpoch||!$('corpus')||profile().profession!==p.profession)return;
- selectedCorpus=c;
- const list=arr(c.sources),v=list.filter(s=>s.source_type==='vacancy').length;
- const stats=[['Вакансии',v],['Обсуждения',list.length-v],['Исключено при проверке',c.excluded_count||0]];
- $('corpus').innerHTML=`<div class="metrics">${stats.map(([label,n])=>`<div class="surface"><span>${label}</span><b>${n}</b></div>`).join('')}</div>
- <div class="split"><div class="surface"><div class="row between"><h2>Записи Scout</h2><select id="type" aria-label="Тип источника"><option value="">Все</option><option value="vacancy">Вакансии</option><option value="discussion">Обсуждения</option></select></div>
+let corpusEpoch = 0,
+  pollTimer;
+function stopPolling() {
+  clearTimeout(pollTimer);
+  corpusEpoch++;
+}
+const scoutButton = (name) => document.querySelector('#content [data-do="' + name + '"]');
+const currentScout = (epoch, p) =>
+  epoch === corpusEpoch &&
+  document.body.dataset.tab === 'research' &&
+  $('profession')?.value === p.profession;
+function snapshotDate(c) {
+  const stamp = Date.parse(c?.captured_at);
+  if (!Number.isFinite(stamp)) return 'нет данных';
+  const mins = Math.max(0, Math.floor((Date.now() - stamp) / 60000));
+  return (
+    new Date(stamp).toLocaleString('ru-RU') +
+    ' · ' +
+    (mins < 60
+      ? mins + ' мин'
+      : mins < 1440
+        ? Math.floor(mins / 60) + ' ч'
+        : Math.floor(mins / 1440) + ' дн') +
+    ' назад'
+  );
+}
+function scoutState(r = {}, failed = false) {
+  const c = selectedCorpus,
+    exists = !!c?.snapshot_id,
+    ready = exists && c.sources.length > 0;
+  const state = failed ? 'network' : r.refresh_status || r.status;
+  const running = state === 'running';
+  const messages = {
+    running: 'Идёт сбор. Список обновится автоматически.',
+    failed: 'Ошибка сбора. Проверьте доступность площадок и модели Scout.',
+    partial: 'Собрана часть источников.',
+    network: 'Не удалось получить данные Scout. Проверьте подключение к API.',
+  };
+  let title =
+    messages[state] ||
+    (ready
+      ? 'Снимок готов'
+      : exists
+        ? 'Сбор завершён. Подходящих записей нет.'
+        : 'Для этой профессии ещё нет снимка. Запустите первый сбор.');
+  const old = exists && ['running', 'failed', 'network'].includes(state);
+  const changed = ready && work && work.corpus.snapshot_id !== c.snapshot_id;
+  $('progress').classList.toggle('alert', ['failed', 'network', 'partial'].includes(state));
+  $('progress').innerHTML = `<strong>${esc(title)}</strong>
+ ${exists ? `<div>${old ? 'Доступен предыдущий снимок' : 'Снимок'} · ${esc(snapshotDate(c))} · <code>${esc(c.snapshot_id)}</code></div>` : ''}
+ ${changed ? '<p>У текущего интервью другой снимок. Новый набор источников откроется в отдельном исследовании.</p>' : ''}
+ ${failed ? btn('reloadSource', 'Повторить запрос') : ''}`;
+  scoutButton('refresh').disabled = running;
+  scoutButton('refresh').textContent = running
+    ? 'Сбор запущен'
+    : state === 'failed'
+      ? 'Повторить сбор'
+      : 'Запустить сбор';
+  scoutButton('snapshot').disabled = !ready;
+  scoutButton('snapshot').textContent = changed ? 'Начать новое исследование →' : 'Перейти к интервью →';
+}
+async function fetchCorpus(start = false) {
+  stopPolling();
+  const epoch = corpusEpoch,
+    p = profile();
+  if (selectedCorpus?.profession !== p.profession) {
+    selectedCorpus = null;
+    $('corpus').replaceChildren();
+  }
+  scoutButton('snapshot').disabled = true;
+  scoutButton('refresh').disabled = true;
+  $('progress').textContent = start ? 'Запускаем сбор…' : 'Проверяем снимок Scout…';
+  let cycles = 0;
+  async function check(first) {
+    try {
+      const r =
+        first && start
+          ? await api('/scout/search', { ...p, force: true })
+          : await api('/scout/status/' + enc(p.profession));
+      if (!currentScout(epoch, p)) return;
+      if (r.profession && r.profession !== p.profession) throw Error();
+      const running = (r.refresh_status || r.status) === 'running';
+      if (first || !running) {
+        const c = await api(query('/scout/corpus', { profession: p.profession }));
+        if (!currentScout(epoch, p)) return;
+        if (c.profession !== p.profession || !Array.isArray(c.sources)) throw Error();
+        selectedCorpus = c;
+        renderRecords(c, r);
+      }
+      scoutState(r);
+      if (running) {
+        if (++cycles < 120) pollTimer = setTimeout(() => check(false), 2500);
+        else $('progress').textContent = 'Сбор занимает больше пяти минут. Обновите список для проверки.';
+      }
+    } catch {
+      if (currentScout(epoch, p)) scoutState({}, true);
+    }
+  }
+  await check(true);
+}
+function renderRecords(c, r) {
+  const list = c.sources,
+    v = list.filter((s) => s.source_type === 'vacancy').length;
+  const stats = [
+    ['Вакансии', v],
+    ['Обсуждения', list.filter((s) => s.source_type === 'discussion').length],
+    ['Исключено при проверке', c.excluded_count],
+  ];
+  const states = r.source_statuses || c.source_statuses;
+  const reasons = arr(c.diagnostics)
+    .map((x) => x.reason || x.message)
+    .filter(Boolean);
+  $('corpus').innerHTML =
+    `${c.snapshot_id ? `<div class="metrics">${stats.map(([label, n]) => `<div class="surface"><span>${label}</span><b>${Number.isInteger(n) ? n : 'нет данных'}</b></div>`).join('')}</div>` : ''}
+ <details><summary>Площадки и проверка записей</summary>
+ ${
+   states
+     ? Object.entries(states)
+         .map(([name, value]) => field(name, value?.status || value || 'нет данных'))
+         .join('')
+     : '<p>Статус отдельных площадок · нет данных</p>'
+ }
+ ${field('Причины исключения', reasons.join('\n') || 'нет данных')}</details>`;
+  if (!c.snapshot_id || !list.length) return;
+  $('corpus').insertAdjacentHTML(
+    'beforeend',
+    `<div class="split"><div class="surface"><div class="row between"><h2>Материалы</h2><select id="type" aria-label="Тип источника"><option value="">Все</option><option value="vacancy">Вакансии</option><option value="discussion">Обсуждения</option></select></div>
  <input id="filter" placeholder="Поиск по тексту и названию"><div id="records"></div></div><div class="surface" id="detail"></div></div>
- <details><summary>База знаний · ${esc(c.profession)}</summary><pre>${esc(JSON.stringify(c.knowledge_base||'База ещё не сформирована',null,2))}</pre></details>`;
- $('type').onchange=corpusPage;$('filter').oninput=corpusPage;corpusPage();
+ <details><summary>База знаний · ${esc(c.profession)}</summary><pre>${esc(JSON.stringify(c.knowledge_base || 'База ещё не сформирована', null, 2))}</pre></details>`,
+  );
+  $('type').onchange = corpusPage;
+  $('filter').oninput = corpusPage;
+  corpusPage();
 }
-function corpusPage(){
- const q=$('filter').value.toLowerCase(),t=$('type').value;
- const ids=selectedCorpus.sources.map((s,i)=>i).filter(i=>{
-  const s=selectedCorpus.sources[i];return (!t||s.source_type===t)&&[s.title,s.name,s.text,s.source_id].join(' ').toLowerCase().includes(q);
- });
- $('records').innerHTML=ids.map(i=>{const s=selectedCorpus.sources[i];return `<button data-do="record" data-id="${i}" class="item"><small>${esc(s.source)} · ${esc(s.source_type==='vacancy'?'Вакансия':'Обсуждение')}</small>${esc(s.name||s.title||s.text.slice(0,95))}</button>`}).join('')||'<p>Подходящих записей нет.</p>';
- showRecord(ids[0]);
+function corpusPage() {
+  const q = $('filter').value.toLowerCase(),
+    t = $('type').value;
+  const ids = selectedCorpus.sources
+    .map((s, i) => i)
+    .filter((i) => {
+      const s = selectedCorpus.sources[i];
+      return (
+        (!t || s.source_type === t) &&
+        [s.title, s.name, s.text, s.source_id].join(' ').toLowerCase().includes(q)
+      );
+    });
+  $('records').innerHTML =
+    ids
+      .map((i) => {
+        const s = selectedCorpus.sources[i];
+        return `<button data-do="record" data-id="${i}" class="item"><small>${esc(s.source)} · ${esc(s.source_type === 'vacancy' ? 'Вакансия' : 'Обсуждение')}</small>${esc(s.name || s.title || s.text.slice(0, 95))}</button>`;
+      })
+      .join('') || '<p>Подходящих записей нет.</p>';
+  showRecord(ids[0]);
 }
-function showRecord(i){
- sourceIndex=Number(i);
- const s=selectedCorpus.sources[sourceIndex];
- document.querySelectorAll('#records button').forEach(b=>b.classList.toggle('active',Number(b.dataset.id)===sourceIndex));
- $('detail').innerHTML=s?`<div class="row between"><h2>Исходная запись</h2><span class="chip ok">В снимке</span></div>${sourceCard(s,s.source_id)}${field('Снимок',s.snapshot_id)}${field('Получено',selectedCorpus.captured_at)}<details><summary>JSON записи</summary><pre>${esc(JSON.stringify(s,null,2))}</pre></details>`:'<p>Выберите другую профессию или запустите сбор, затем обновите список.</p>';
+function showRecord(i) {
+  sourceIndex = Number(i);
+  const s = selectedCorpus.sources[sourceIndex];
+  document
+    .querySelectorAll('#records button')
+    .forEach((b) => b.classList.toggle('active', Number(b.dataset.id) === sourceIndex));
+  $('detail').innerHTML = s
+    ? `<div class="row between"><h2>Исходная запись</h2><span class="chip ok">В снимке</span></div>${sourceCard(s, s.source_id)}${field('Снимок', s.snapshot_id)}${field('Получено', selectedCorpus.captured_at)}<details><summary>JSON записи</summary><pre>${esc(JSON.stringify(s, null, 2))}</pre></details>`
+    : '<p>Измените фильтр или поисковый запрос.</p>';
 }
-function agentHeader(w){
- return `<div class="pageHead"><div><small>ИССЛЕДОВАНИЕ &nbsp; / &nbsp; ${esc(modeLabel)}</small><h1>Агенты и интервью</h1></div>${btn('research','К источникам')}</div>
- <div class="split"><div class="surface"><div class="row between"><h2>Persona</h2>${btn('persona',w.persona?'Пересобрать профиль':'Создать профиль')}</div>
- ${field('Снимок Scout',w.corpus.snapshot_id)}${field('Исследование',w.rid)}
- ${w.persona?field('Роль',w.persona.role_boundaries?.join(', '))+field('Функции',w.persona.functions.join('\n'))+field('Что уточнить',w.persona.gaps?.join('\n'))+`<details><summary>Факты и источники · ${w.facts.length}</summary>${w.facts.map(f=>field(f.fact_id,f.fragment)).join('')}</details>`:'<p>Соберите профиль из выбранных записей или введите реплики специалиста вручную.</p>'}
- <div class="box"><h3>Interviewer → Expert</h3><p>Запросите вопрос, проверьте формулировку и получите ответ. В локальном режиме Expert выбирает фрагмент вакансии.</p></div>
- <div class="box"><h3>Synthesizer</h3><p>Соберите карту после первого ответа. Реплик в интервью — ${w.rows.length*2}.</p></div>
- ${w.proof?field('Источники ответа',w.proof.ids.join(', ')):''}
- <details><summary>Пакет интервью</summary><pre>${esc(JSON.stringify(transcript(w),null,2))}</pre></details></div>`;
+function proofButtons(ids) {
+  return arr(ids)
+    .map((id) => btn('evidence', 'Открыть источник · ' + id, id, 'minor'))
+    .join('');
 }
-function addNode(){
- const parent=chosen.depth<3?chosen:nodes.get(chosen.parent_id);
- const options=[...nodes.values()].filter(n=>n.depth<3);
- modal('Добавить узел',`<label>Родитель<select id="parent">${options.map(n=>`<option value="${esc(n.id)}" ${parent===n?'selected':''}>${labels[n.depth]} · ${esc(n.title)}</option>`).join('')}</select></label><label id="newType"></label><label>Название<input id="nodeName"></label><label>Контекст<textarea id="context"></textarea></label><label>Ожидаемый результат<input id="result"></label>${btn('createNode','Добавить','','primary')}`);
- $('parent').onchange=()=>$('newType').textContent='Тип узла · '+labels[nodes.get($('parent').value).depth+1];$('parent').onchange();
+function evidence(id) {
+  const c = work.corpus;
+  const s = c.sources.find(
+    (x) => x.source_id === id && x.snapshot_id === c.snapshot_id && x.profession === c.profession,
+  );
+  if (!s) throw Error('Источник отсутствует в этом снимке.');
+  modal(
+    'Основание ответа',
+    field('Снимок Scout', c.snapshot_id) + field('Версия записи', s.source_version) + sourceCard(s, id),
+  );
 }
-function createNode(){
- const parent=nodes.get($('parent').value),title=$('nodeName').value.trim();
- if(!parent||parent.depth===3||!title)throw Error('Выберите родителя и заполните название.');
- const n={id:'u-'+crypto.randomUUID().slice(0,8),parent_id:parent.id,title,kind:kinds[parent.depth+1],context:$('context').value.trim(),expected_result:$('result').value.trim(),operationality:'uncertain',review_status:'needs_evidence',origin:'manual'};
- data.nodes.push(n);nodes.set(n.id,{...n,depth:parent.depth+1,children:[]});parent.children.push(nodes.get(n.id));
- dirty=true;view.branch=null;$('dialog').close();select(n.id);fit();if(view.z<.64){view.z=.86;center()}
- $('subtitle').querySelector('#scope').textContent='Узлов '+nodes.size;
+function originLabel(r) {
+  if (r.edited) return 'Ответ изменён вручную · нужна повторная проверка';
+  return (
+    { manual: 'Ручной ввод', extractive: 'Цитата Scout', mock: 'Учебный ответ', n8n: 'Ответ n8n' }[r.mode] ||
+    'Синтетический ответ'
+  );
+}
+function pairs(w) {
+  return w.rows
+    .map(
+      (
+        r,
+        i,
+      ) => `<article class="turn"><small>M${2 * i + 1} · ${esc(r.askedBy || 'Вопрос')}</small><p>${esc(r.question)}</p>
+ <small>M${2 * i + 2} · ${esc(originLabel(r))}</small><p>${esc(r.answer)}</p>${proofButtons(r.proof?.ids)}</article>`,
+    )
+    .join('');
+}
+function progressSteps(w) {
+  const last = w.rows.at(-1),
+    q = w.question || last?.question,
+    a = w.question ? w.answer : last?.answer;
+  const steps = [
+    [
+      'Факты',
+      w.corpus.sources.length + ' записей Scout',
+      w.facts?.length ? 'Фактов в профиле · ' + w.facts.length : '',
+      arr(w.facts)
+        .map((f) => field(f.fact_id, f.fragment) + proofButtons(f.evidence_ids))
+        .join(''),
+    ],
+    [
+      'Persona',
+      w.profession + ' · ' + w.level,
+      w.persona?.functions?.join('\n'),
+      field('Что уточнить', w.persona?.gaps?.join('\n')) + proofButtons(w.persona?.evidence_ids),
+    ],
+    [
+      'Interviewer',
+      w.persona?.functions?.join('\n') || 'Ручной ввод',
+      q,
+      field('Автор вопроса', w.question ? w.askedBy : last?.askedBy),
+    ],
+    [
+      'Expert',
+      q,
+      a,
+      a
+        ? field('Режим', originLabel(w.question ? w : last)) +
+          proofButtons((w.question ? w : last)?.proof?.ids)
+        : '',
+    ],
+    [
+      'Synthesizer',
+      'Пар в интервью · ' + w.rows.length,
+      w.lastVersion ? 'Сохранена версия ' + w.lastVersion : '',
+      field('Карта', w.resultId),
+    ],
+  ];
+  return steps
+    .map(([name, input, out, extra], i) => {
+      const failed = w.failure?.name === name,
+        running = w.running === name;
+      const text = running ? 'В работе' : failed ? 'Ошибка' : out ? 'Готово' : 'Ожидает';
+      return `<details class="step" ${failed ? 'open' : ''}><summary><span>${i + 1}</span> ${name} <small class="${failed ? 'fault' : out ? 'done' : ''}">${text}</small></summary>
+ ${field('Вход', input || 'Нет данных')}${field('Результат', out || 'Пока нет')}${extra}
+ ${failed ? field('Причина', w.failure.message) + btn(w.failure.action, 'Повторить шаг') : ''}</details>`;
+    })
+    .join('');
+}
+function updateSteps(w) {
+  if ($('steps') && work === w) $('steps').innerHTML = progressSteps(w);
+}
+function startStage(w, name) {
+  w.running = name;
+  w.failure = null;
+  updateSteps(w);
+}
+function failedStage(w, action, message) {
+  const name = w.running;
+  w.running = null;
+  w.failure = { name, action, message };
+  updateSteps(w);
+  return Error(name + ' · ' + message);
+}
+function agentHeader(w) {
+  return `<div class="pageHead"><div><h1>Интервью</h1><p>Запишите ответ специалиста или запросите ответ по источникам.</p></div>${btn('research', 'К источникам')}</div>
+ <div class="split"><div class="surface"><div class="row between"><h2>Этапы</h2>${btn('persona', w.persona ? 'Пересобрать профиль' : 'Создать профиль')}</div>
+ <div id="steps">${progressSteps(w)}</div>
+ <p class="muted">${modeLabel === 'Цитаты из источников' ? 'Interviewer задаёт вопрос по шаблону. Expert выбирает цитату из снимка по совпадению слов.' : 'Вопрос и ответ запрашиваются отдельно.'} Быстрый запуск на главной собирает одну пару «вопрос — ответ».</p>
+ <details><summary>Данные исследования</summary>${field('Снимок Scout', w.corpus.snapshot_id)}${field('Исследование', w.rid || 'Создаётся при первом запросе')}<pre>${esc(JSON.stringify(transcript(w), null, 2))}</pre></details></div>`;
+}
+function addLabel(n) {
+  return ['Добавить функцию', 'Добавить задачу', 'Добавить действие', 'Добавить ЗУН'][n.depth];
+}
+const fullPath = (n) =>
+  ancestors(n)
+    .map((x) => x.title)
+    .join(' → ');
+function addNode(id) {
+  const parent = nodes.get(id) || chosen;
+  if (parent !== chosen) select(parent.id, true);
+  if (parent.depth === 3) return addZ();
+  const options = [...nodes.values()].filter((n) => n.depth === parent.depth);
+  const examples = [
+    ['Разрабатывать сервисы', 'Сервис заказов', 'Сервис принимает заказы'],
+    ['Создать заказ', 'Поступил запрос клиента', 'Заказ сохранён и присвоен номер'],
+    [
+      'Сверить HTTP-статус с OpenAPI',
+      'Получен ответ на POST /orders',
+      'Статус соответствует контракту или расхождение зафиксировано',
+    ],
+  ][parent.depth];
+  modal(
+    addLabel(parent),
+    `<div class="box"><span class="sub">Место в карте</span><p id="nodePath"></p>
+ ${options.length > 1 ? '<details><summary>Изменить родителя</summary>' : ''}
+ <select aria-label="Родитель" id="parent" ${options.length === 1 ? 'hidden' : ''}>${options.map((n) => `<option value="${esc(n.id)}" ${parent === n ? 'selected' : ''}>${esc(fullPath(n))} · ${esc(n.id)}</option>`).join('')}</select>
+ ${options.length > 1 ? '</details>' : ''}</div>
+ <label>Название<input id="nodeName" required placeholder="${examples[0]}"></label>
+ <label>Контекст<textarea id="context" placeholder="${examples[1]}"></textarea></label>
+ <label>Ожидаемый результат<input id="result" placeholder="${examples[2]}"></label>
+ <p class="muted">Узел появится со статусом «Нужны источники». Сохраните карту, чтобы записать изменения.</p>
+ <div class="row">${btn('createNode', addLabel(parent), '', 'primary')}${btn('close', 'Отмена')}</div>`,
+  );
+  const preview = () => {
+    $('nodePath').textContent =
+      fullPath(nodes.get($('parent').value)) +
+      ' → ' +
+      labels[parent.depth + 1] +
+      ' · ' +
+      ($('nodeName').value.trim() || '…');
+    document.querySelector('[data-do=createNode]').disabled = !$('nodeName').value.trim();
+  };
+  $('parent').onchange = preview;
+  $('nodeName').oninput = preview;
+  preview();
+  $('nodeName').focus();
+}
+function createNode() {
+  if (!$('dialog').open) return;
+  const parent = nodes.get($('parent').value),
+    title = $('nodeName').value.trim();
+  if (!parent || parent.depth !== chosen.depth || parent.depth === 3 || !title)
+    throw Error('Выберите родителя и заполните название.');
+  const n = {
+    id: 'u-' + crypto.randomUUID().slice(0, 8),
+    parent_id: parent.id,
+    title,
+    kind: kinds[parent.depth + 1],
+    context: $('context').value.trim(),
+    expected_result: $('result').value.trim(),
+    operationality: 'uncertain',
+    review_status: 'needs_evidence',
+    origin: 'manual',
+  };
+  rememberEdit('добавление');
+  data.nodes.push(n);
+  nodes.set(n.id, { ...n, depth: parent.depth + 1, children: [] });
+  parent.children.push(nodes.get(n.id));
+  markDirty();
+  view.branch = null;
+  $('dialog').close();
+  select(n.id, true);
+  toast(labels[parent.depth + 1] + ' · Нужны источники');
+}
+
+// Guided research shares the same interview, snapshot and map as manual mode.
+let guidedRun=false;
+function exampleGraph(){
+ const card=(x,y,w,label,title,glyph,tint,color)=>`<g transform="translate(${x} ${y})">
+ <rect class="paper" width="${w}" height="76" rx="14" fill="white" stroke="#cbd5fa"/>
+ <rect x="14" y="16" width="44" height="44" rx="12" fill="${tint}"/>
+ <g transform="translate(24 26)" stroke="${color}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[glyph]}"/></g>
+ <text x="70" y="30" fill="#62739a" font-size="13">${label}</text>
+ <text x="70" y="52" fill="#293558" font-size="16" font-weight="600">${title}</text></g>`;
+ return `<button type="button" class="sample" data-do="demo" aria-label="Открыть пример карты Python-разработчика">
+ <svg viewBox="0 0 510 290" aria-hidden="true">
+ <g stroke-width="2.4" fill="none"><path stroke="#8088ee" d="M248 141C285 141 264 60 308 60"/><path stroke="#929ff4" d="M248 141C285 141 266 220 308 220"/></g>
+ ${card(5,103,243,'Профессия','Python-разработчик','code','#e8ebff','#5059d7')}
+ ${card(308,22,196,'Функция','Разработка API','layers','#e5f6f1','#188775')}
+ ${card(308,182,196,'Функция','Тестирование','check','#fff0e2','#c57633')}
+ <g stroke="#7985ed" fill="white" stroke-width="2.4"><circle cx="248" cy="141" r="5"/><circle cx="308" cy="60" r="5"/><circle cx="308" cy="220" r="5"/></g>
+ </svg><span>Открыть пример карты ${icon('arrow')}</span></button>`;
+}
+const studyRole=()=>({profession:$('homeRole').value,level:$('homeLevel').value});
+function home(){
+ if(offline){actions.map();return}
+ screenPage('home');
+ const roles=[...new Set(['Python Developer','Java Developer','Data Analyst',lastProfile.profession])];
+ const options=(list,value)=>list.map(v=>`<option ${v===value?'selected':''}>${esc(v)}</option>`).join('');
+ $('content').innerHTML=`<section class="studyHero">
+ <div class="studyForm">
+ <h1>Новое исследование</h1>
+ <p>Получите карту профессии с рабочими задачами, действиями и ссылками на источники.</p>
+ <div class="studyFields">
+ <label>Профессия<select id="homeRole">${options(roles,lastProfile.profession)}</select></label>
+ <label>Уровень<select id="homeLevel">${options(['Junior','Middle','Senior'],lastProfile.level)}</select></label>
+ </div>
+ <div class="studyLaunch"><button class="primary" data-do="launch" id="launch" disabled>Начать исследование ${icon('arrow')}</button>
+ <button data-do="agents" class="plain">Провести вручную</button></div>
+ <div role="status" id="homeHint">Проверяем источники…</div>
+ </div>${exampleGraph()}</section>
+ ${dirty?`<div class="resume">В карте «${esc(data.profession)}» есть несохранённые правки. ${btn('map','Вернуться к карте')}</div>`:''}
+ ${work&&!work.lastVersion&&(work.rows.length||work.question||work.answer)?`<div class="resume">Интервью · ${esc(work.profession)} ${btn('resumeInterview','Продолжить интервью')}</div>`:''}
+ <section class="studyHistory"><div class="historyTop"><h2>История исследований</h2>
+ <div class="studySearch">${icon('search')}<input type="search" id="historyFilter" aria-label="Поиск по исследованиям" placeholder="Найти исследование"></div></div>
+ <div id="history" aria-live="polite">Загружаем исследования…</div></section>`;
+ const select=$('homeRole');
+ select.onchange=homeSources;
+ $('homeLevel').onchange=()=>{lastProfile=studyRole()};
+ api('/api/professions').then(list=>{
+   if(select.isConnected)for(const role of list)if(!roles.includes(role))select.add(new Option(role,role));
+ }).catch(()=>{});
+ api('/api/agents').then(r=>{modeLabel=r.mode==='extractive'?'Цитаты из источников':r.mode==='n8n'?'n8n':'Режим не определён'}).catch(()=>{});
+ homeSources();
+ historyList();
+}
+async function homeSources(){
+ const trigger=$('launch'),hint=$('homeHint');
+ const ticket=++corpusEpoch;
+ lastProfile=studyRole();
+ const {profession}=lastProfile;
+ trigger.disabled=true;
+ hint.textContent='Проверяем источники…';
+ try{
+  const c=await api(query('/scout/corpus',{profession}));
+  if(ticket!==corpusEpoch||!trigger.isConnected)return;
+  if(c.profession!==profession||!Array.isArray(c.sources))throw Error();
+  selectedCorpus=c;
+  const ready=c.snapshot_id&&c.sources.length;
+  trigger.dataset.do=ready?'launch':'collect';
+  trigger.innerHTML=(ready?'Начать исследование':'Собрать источники')+' '+icon('arrow');
+  hint.textContent=ready?'Источников в подборке — '+c.sources.length+'. Система задаст один вопрос и соберёт черновик карты.':'Для этой профессии пока нет источников. Сначала запустите сбор.';
+ }catch{
+  if(ticket!==corpusEpoch||!trigger.isConnected)return;
+  selectedCorpus=null;
+  trigger.dataset.do='retrySources';
+  trigger.textContent='Повторить запрос';
+  hint.textContent='Не удалось загрузить источники. Проверьте подключение к серверу.';
+ }
+ trigger.disabled=false;
+}
+async function historyList(){
+ const host=$('history'),search=$('historyFilter');
+ try{
+  const list=await api('/api/researches');
+  if(!host.isConnected)return;
+  const seen=new Set(),latest=[];
+  for(const item of list)if(!seen.has(item.id)){seen.add(item.id);latest.push(item)}
+  function show(){
+    const filter=search.value.toLowerCase().trim();
+    const matches=latest.filter(r=>(r.profession+' '+r.level).toLowerCase().includes(filter));
+    host.innerHTML=matches.map(r=>{
+      const date=new Date(r.created_at.replace(' ','T')+'Z');
+      return `<button class="studyEntry" data-do="summary" data-id="${esc(r.map_id)}">
+      <span class="entryIcon">${icon('branch')}</span><strong>${esc(r.profession)}</strong>
+      <span class="grade">${esc(r.level)}</span>
+      <span class="version">Версия ${esc(r.version)}</span>
+      <time>${isNaN(date)?'':date.toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</time>${icon('next')}</button>`;
+    }).join('')||`<div class="vacant">${filter?'Ничего не найдено. Измените запрос.':'Здесь появятся сохранённые карты. Начните исследование или откройте пример.'}</div>`;
+  }
+  search.oninput=show;show();
+ }catch{if(host.isConnected)host.innerHTML=`<div class="vacant">История недоступна. ${btn('retryHistory','Повторить')}</div>`}
+}
+
+function studyProgress(index){
+ const labels=['Проверяем источники','Готовим профиль специалиста','Задаём вопрос и получаем ответ','Собираем карту деятельности'];
+ $('content').innerHTML=`<section class="studyProgress surface" role="status"><h1>${esc(lastProfile.profession)} · ${esc(lastProfile.level)}</h1>
+ <p>Шаг ${index+1} из 4</p>
+ ${labels.map((text,i)=>`<div class="phase ${i<index?'done':i===index?'now':''}"><span>${i<index?icon('check'):i+1}</span>${text}</div>`).join('')}</section>`;
+}
+async function launchStudy(){
+ const p=lastProfile;
+ const previous=work;
+ if(previous&&!previous.lastVersion&&(previous.rows.length||previous.question||previous.answer)&&
+   !confirm('Начать новое исследование? Незавершённое интервью будет заменено.'))return;
+ keepDraft();
+ guidedRun=true;
+ screenPage('home');
+ let step=0;
+ try{
+  studyProgress(step);
+  const c=selectedCorpus;
+  if(!c||!c.snapshot_id||!c.sources?.length||c.profession!==p.profession)throw Error('Выберите профессию с источниками.');
+  validateCorpus(p,c);
+  work={...p,corpus:c,rows:[],question:'',answer:'',mode:'manual',persona:null};
+  studyProgress(++step);
+  await agent('persona',false);
+  studyProgress(++step);
+  await agent(false,false);
+  await agent(true,false);
+  studyProgress(++step);
+  await compose(false);
+  resultView();
+ }catch(error){
+  if(step===0){work=previous;home();throw error}
+  const failed=work;
+  $('content').innerHTML=`<section class="surface studyProgress" role="alert">
+    <h1>Исследование приостановлено</h1>
+    <p>${esc(p.profession)} · шаг ${step+1} из 4</p>
+    <p>${esc(error.message)}</p>
+    <div class="row">${btn('resumeInterview',failed.rows.length?'Проверить ответы и повторить сборку':'Продолжить интервью', '', 'primary')}${btn('home','На главную')}</div></section>`;
+ }finally{guidedRun=false}
+}
+function resultView(){
+ screenPage('result');
+ const acts=[...nodes.values()].filter(n=>n.kind==='action');
+ const first=acts.find(n=>sourceIds(n).some(id=>resolveSource(id)))||acts[0];
+ const synthetic=data.interview?.mode==='synthetic';
+ $('content').innerHTML=`<section id="resultView">
+ <button class="plain" data-do="home">← Все исследования</button>
+ <div class="resultTop"><div><h1>${esc(data.profession)}${data.level?' · '+esc(data.level):''}</h1>
+ <p>Версия ${esc(data.version)} · Источников — ${arr(data.sources).length} · Действий — ${acts.length}</p></div>
+ <button class="primary" data-do="map">Открыть карту ${icon('arrow')}</button></div>
+ <div class="resultGrid"><section class="surface"><h2>Что делает специалист</h2>
+ ${first?`<div id="actionList">${acts.map(a=>`<button data-do="readAction" data-id="${esc(a.id)}">${esc(a.title)}${icon('next')}</button>`).join('')}</div>`:'<p>Конкретных действий пока нет. Уточните у специалиста, что он делает и как проверяет результат.</p>'}
+ ${work?btn('agents','Продолжить интервью'):''}</section>
+ <section class="surface" id="actionDetails"></section></div>
+ <p>${isExample()?'Учебные данные.':synthetic?'Ответы сформированы по источникам. Проверьте их у специалиста перед утверждением карты.':'Сверьте описание с ответами специалиста и материалами исследования.'}</p>
+ </section>`;
+ if(first)readAction(first.id);
+ else $('actionDetails').innerHTML='<h2>Интервью</h2>'+messages().map(m=>field(m.speaker==='interviewer'?'Вопрос':'Ответ',m.text)).join('');
+}
+function readAction(id){
+ const n=nodes.get(id);
+ $('actionList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===id)));
+ const proof=sourceIds(n).filter(key=>resolveSource(key));
+ const items=links(id).map(l=>arr(data.zun_items).find(z=>z.id===l.zun_id)).filter(Boolean);
+ const result=n.expected_result||n.result;
+ $('actionDetails').innerHTML=`<span class="chip">${esc(nodeStatus(n).text)}</span>
+ <h2>${esc(n.title)}</h2>
+ ${field('Задача',nodes.get(n.parent_id)?.title)}
+ ${field('Условия',n.context||n.situation)}
+ ${field('Инструменты',n.tool||n.tools)}
+ ${field('Ожидаемый результат',result)}
+ ${!result?'<p class="missing">Уточните, как специалист проверяет результат этой работы.</p>':''}
+ <h3>На чём основан вывод</h3>${interviewBlock(n)}
+ ${proof.map(key=>nodeSource(n,key,true)).join('')||'<p>Источник не привязан.</p>'}
+ <h3>Знания, умения и навыки</h3>
+ ${items.map(z=>field(zunNames[z.kind],z.description)).join('')||'<p>Пока не указаны. Что должен освоить студент для этого действия?</p>'}
+ <div class="row">${btn('showAction','Показать на карте',id,'primary')}${btn('newOutcome','Добавить ЗУН',id)}</div>`;
+}
+function showAction(id){
+ screenPage('map');
+ select(id,true);
 }
 
 function help() {
   modal(
     'Навигация по карте',
-    `<p>Потяните свободное поле, чтобы переместить карту. Колесо меняет масштаб. За карточку можно перетащить узел, сохранив родительскую связь.</p>
- <p>Плюс или минус на карточке раскрывает и сворачивает ветвь. Поиск по названию или ID открывает даже скрытый узел. Путь под картой ведёт к родителям.</p>
+    `<p>Потяните свободное поле, чтобы переместить карту. Колесо меняет масштаб. Перетащите карточку на свободное место для изменения раскладки. Чтобы перенести задачу, бросьте её на другую функцию и подтвердите новый путь.</p>
+ <p>Стрелка сворачивает и раскрывает ветвь. Кнопка «+» на карточке или клавиша Insert добавляет дочерний узел либо ЗУН. Поиск по названию или ID открывает даже скрытый узел. Путь под картой ведёт к родителям.</p>
  <p>Нажмите / для поиска, Enter для перехода, + или − для масштаба, 0 для обзора. Стрелки перемещают холст.</p>
  <p>В инспекторе действия можно раскрыть обоснования и добавить знания, умения и навыки. Сохраните изменения перед сменой карты. Раскладка хранится в браузере отдельно для каждой версии.</p>
  ${btn('arrange', 'Восстановить раскладку')}`,
@@ -2578,8 +4111,13 @@ async function fromFile(file) {
   } catch {
     throw Error('Не удалось прочитать JSON. Проверьте формат файла.');
   }
-  if (!canReplace()) return;
-  ++opening;keepDraft();load(input);work=null;selectedCorpus=null;
+  normalize(input);
+  if (!(await canReplace())) return;
+  ++opening;
+  keepDraft();
+  load(input);
+  work = null;
+  selectedCorpus = null;
   toast('Карта открыта из файла');
 }
 $('file').onchange = (e) => {
@@ -2598,8 +4136,35 @@ window.ondrop = (e) => {
   document.body.classList.remove('drop');
   if (!$('dialog').open) fromFile(e.dataTransfer.files[0]).catch(fail);
 };
-function canReplace() {
-  return !dirty || confirm('В карте есть несохранённые изменения. Продолжить без сохранения?');
+async function canReplace() {
+  if (!dirty) return true;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'leave';
+  dialog.innerHTML = `<form method="dialog"><h2>Сохранить изменения карты?</h2>
+  <p>Если перейти без сохранения, правки текущей карты будут потеряны. Черновики интервью доступны только в этой вкладке.</p>
+  <div class="row"><button class="primary" value="save">Сохранить</button>
+  <button class="secondary" value="cancel" autofocus>Отменить переход</button>
+  <button value="discard">Перейти без сохранения</button></div></form>`;
+  document.body.append(dialog);
+  const choice = await new Promise((resolve) => {
+    dialog.onclose = () => resolve(dialog.returnValue);
+    dialog.showModal();
+  });
+  dialog.remove();
+  if (choice !== 'save') return choice === 'discard';
+  busy = true;
+  try {
+    if (offline || isExample() || !data.research_id || !data.snapshot_id) {
+      download();
+      markDirty(false);
+    } else await save();
+    return !dirty;
+  } catch (err) {
+    fail(err);
+    return false;
+  } finally {
+    busy = false;
+  }
 }
 window.addEventListener('beforeunload', (e) => {
   if (dirty) {
@@ -2608,14 +4173,45 @@ window.addEventListener('beforeunload', (e) => {
   }
 });
 const actions = {
-  map:()=>{screenPage('map');if(view.w!==stage.clientWidth||view.h!==stage.clientHeight)fit()},agents:()=>work?interview():research(true),
-  persona:()=>agent("persona"),addNode,createNode,corpusPage,record:showRecord,
-  reloadSource:()=>fetchCorpus(),preview:()=>showRecord(0),
+  home,
+  launch:launchStudy,
+  collect:async()=>{await research(true,true)},
+  retrySources:()=>{homeSources()},
+  retryHistory:()=>{historyList()},
+  summary:async id=>{await remote(id);if(activeMapId===id)resultView()},
+  readAction,showAction,
+  newOutcome:id=>{showAction(id);addZ()},
+  map: () => {
+    screenPage('map');
+    keepInFrame();
+  },
+  agents: () => { openAgents().catch(fail); },
+  resumeInterview: () => interview(),
+  persona: () => agent('persona'),
+  addNode,
+  child: addNode,
+  createNode,
+  corpusPage,
+  record: showRecord,
+  reloadSource: () => {
+    fetchCorpus().catch(fail);
+  },
+  preview: () => showRecord(0),
+  decision,
+  applyDecision,
+  edit,
+  applyEdit,
+  removeNode,
+  confirmRemove,
+  moveTask,
+  confirmMove,
+  undoMove,
+  evidence,
   linkSource,
   verify,
   panel: () => {
     document.body.classList.toggle('hide');
-    if (!small.matches) fit();
+    keepInFrame();
   },
   select: (id) => select(id),
   jump: (id) => select(id, true),
@@ -2635,7 +4231,12 @@ const actions = {
   },
   open: openMenu,
   file: () => $('file').click(),
-  demo: () => {keepDraft();load(demo());work=null;selectedCorpus=null},
+  demo: () => {
+    keepDraft();
+    load(demo());
+    work = null;
+    selectedCorpus = null;
+  },
   close: () => $('dialog').close(),
   export: () =>
     modal(
@@ -2656,23 +4257,14 @@ const actions = {
   attach,
   research: () => research(true),
   new: () => research(true),
-  snapshot: () => scout(false),
-  refresh: () => scout(true),
-  status: async () => {
-    const r = await api('/scout/status/' + enc(profile().profession));
-    $('progress').textContent =
-      {
-        running: 'Идёт сбор данных',
-        completed: 'Сбор завершён. Загрузите источники.',
-        idle: 'Сбор не запущен',
-        failed: 'Ошибка сбора',
-      }[r.status] || r.status;
-    if (r.error) $('progress').textContent += ' · ' + r.error;
+  snapshot: () => { openAgents(true).catch(fail); },
+  refresh: () => {
+    fetchCorpus(true).catch(fail);
   },
   suggest: () => agent(false),
   respond: () => agent(true),
-  more: addRound,
-  compose,
+  more: ()=>addRound(),
+  compose: ()=>compose(),
 };
 $('dialog').oncancel = (e) => {
   ++opening;
@@ -2682,30 +4274,39 @@ document.addEventListener('click', async (e) => {
   if (!e.target.closest('.find')) $('matches').hidden = true;
   const target = e.target.closest('button[data-do]');
   if (!target) return;
-  if(busy){
-    if(target.dataset.do==='map'){screenPage('map');fit()}
+  if (busy) {
     return;
   }
-  if (['remote', 'demo', 'compose', 'lookup'].includes(target.dataset.do) && !canReplace()) return;
-  $('problem').hidden=true;
-  if(target.dataset.do==='remote'){
-    const token=opening+1;
-    target.setAttribute('aria-busy','true');
-    try{await remote(target.dataset.id)}catch(err){if(token===opening)fail(err)}
-    finally{target.removeAttribute('aria-busy')}
+  const lookupId = target.dataset.do === 'lookup' ? $('ref').value.trim() : '';
+  if (dirty && (['remote', 'demo', 'compose','launch','summary'].includes(target.dataset.do) || lookupId.startsWith('map-'))) {
+    if (!(await canReplace())) return;
+    if (target.dataset.do === 'compose') interview();
+  }
+  $('problem').hidden = true;
+  if (target.dataset.do === 'remote') {
+    const token = opening + 1;
+    target.setAttribute('aria-busy', 'true');
+    try {
+      await remote(target.dataset.id);
+    } catch (err) {
+      if (token === opening) fail(err);
+    } finally {
+      target.removeAttribute('aria-busy');
+    }
     return;
   }
   ++opening;
   const html = target.innerHTML;
   try {
-    const result = actions[target.dataset.do](target.dataset.id);
+    const result = actions[target.dataset.do](lookupId || target.dataset.id);
     if (result?.then) {
       busy = true;
       if (target.isConnected) {
         target.disabled = true;
         target.textContent = 'Подождите…';
       }
-      $('body').inert = true;$('content').inert=true;
+      $('body').inert = true;
+      $('content').inert = true;
       await result;
     }
   } catch (err) {
@@ -2713,7 +4314,8 @@ document.addEventListener('click', async (e) => {
   } finally {
     if (busy) {
       busy = false;
-      $('body').inert = false;$('content').inert=false;
+      $('body').inert = false;
+      $('content').inert = false;
       if (target.isConnected) {
         target.innerHTML = html;
         target.disabled = false;
@@ -2724,7 +4326,8 @@ document.addEventListener('click', async (e) => {
 load(demo());
 if (!offline) {
   const id = new URLSearchParams(location.search).get('map');
-  if (id) remote(id).catch(fail);else research(true).catch(fail);
+  if (id) remote(id).catch(fail);
+  else home();
 }
 
 </script></body></html>

@@ -4,14 +4,15 @@
 <link rel="icon" href="data:,"><title>ModeusAristo · Карта деятельности</title><style>/*STYLE*/</style>
 </head><body>
 <header>
- <div class="brand"><b>M</b>ModeusAristo</div>
- <nav>
- <button data-do="research"><i data-icon="layers"></i>Парсер</button>
- <button data-do="agents"><i data-icon="chat"></i>Агенты</button>
+ <button class="brand" data-do="home" aria-label="ModeusAristo — на главную"><b><svg width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round"><path d="M5 21V7l9 9 9-9v14"/><circle cx="5" cy="7" r="2" fill="white"/><circle cx="23" cy="7" r="2" fill="white"/><circle cx="14" cy="16" r="2" fill="white"/></svg></b>ModeusAristo</button>
+ <nav aria-label="Основные разделы">
+ <button data-do="home"><i data-icon="home"></i>Исследования</button>
+ <button data-do="research"><i data-icon="layers"></i>Источники</button>
+ <button data-do="agents"><i data-icon="chat"></i>Интервью</button>
  <button data-do="map"><i data-icon="branch"></i>Карта</button>
  </nav>
  <div class="tools">
- <button data-do="open" title="Открыть карту"><i data-icon="folder"></i><span>Открыть</span></button>
+ <button data-do="open" title="Открыть карту"><i data-icon="folder"></i><span>Открыть карту</span></button>
  <button data-do="export" title="Экспорт"><i data-icon="down"></i><span>Экспорт</span></button>
  <button data-do="save" class="primary" title="Сохранить карту"><i data-icon="save"></i><span>Сохранить</span></button>
  </div>
@@ -35,6 +36,7 @@
      <button data-do="plus" title="Увеличить">+</button><button data-do="overview" title="Вся карта"><i data-icon="fit"></i></button>
      <button data-do="center" title="К выбранному"><i data-icon="target"></i></button>
     </div>
+    <button id="undoMove" data-do="undoMove" class="secondary" hidden>Отменить перенос</button>
     <div class="legend"><span>На проверке</span><span>Нужны источники</span></div>
     <button class="help" data-do="help" title="Как пользоваться картой">?</button>
    </div>

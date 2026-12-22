@@ -642,8 +642,12 @@ def get_snapshot(research_id: str, snapshot_id: str, test_mode=False):
     return result
 
 
+class VersionConflict(Exception):
+    """The editor is based on a superseded activity map."""
+
+
 def save_activity_map(research_id: str, snapshot_id: str, version: int,
-                      map_data: dict, test_mode=False):
+                      map_data: dict, test_mode=False, *, expected_version=None):
     """Сохраняет карту как новую версию исследования (AGENTS-09)."""
 
     import uuid as _uuid
@@ -652,6 +656,14 @@ def save_activity_map(research_id: str, snapshot_id: str, version: int,
     connection = get_connection(test_mode)
 
     try:
+        if expected_version is not None:
+            connection.execute("BEGIN IMMEDIATE")
+            latest = connection.execute(
+                "SELECT COALESCE(MAX(version),0) FROM activity_maps WHERE research_id=?",
+                (research_id,),
+            ).fetchone()[0]
+            if latest != expected_version or version != latest + 1:
+                raise VersionConflict(latest)
         connection.execute(
             """
             INSERT INTO activity_maps

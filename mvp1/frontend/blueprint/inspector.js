@@ -4,7 +4,7 @@ const messages = () => arr(data.interview?.messages ?? data.transcript);
 const statusNames = {
   approved: 'Утверждено',
   needs_evidence: 'Нужны источники',
-  rejected: 'Отклонено',
+  rejected: 'Требует исправления',
   needs_review: 'На проверке',
   stale: 'Устарело',
   disputed: 'Спорно',
@@ -19,7 +19,7 @@ function nodeStatus(n) {
   const ids = sourceIds(n);
   if (n.evidence_status === 'stale' || n.review_status === 'stale')
     return { cls: 'warn', text: 'Данные устарели' };
-  if (n.review_status === 'rejected') return { cls: 'warn', text: 'Отклонено' };
+  if (n.review_status === 'rejected') return { cls: 'warn', text: 'Требует исправления' };
   if (!ids.length || n.review_status === 'needs_evidence' || !ids.some((id) => resolveSource(id)))
     return { cls: 'warn', text: 'Нужны источники' };
   if (n.review_status === 'approved' && !isExample()) return { cls: 'ok', text: 'Утверждено' };
@@ -75,7 +75,7 @@ function linkSource() {
   const sources = arr(data.sources);
   modal(
     'Привязать источник Scout',
-    `<p>${esc(chosen.title)}</p>
+    `<div class="box">${esc(fullPath(chosen))}</div>
  <label>Запись снимка<select id="record">${sources.map((s, i) => `<option value="${i}">${i + 1}. ${esc(s.title || s.name || s.source_id)}</option>`).join('')}</select></label>
  <div class="snippet box" id="original"></div><p class="muted">Скопируйте дословный фрагмент, который подтверждает действие. Проверьте, что источник описывает именно эту работу.</p>
  <label>Точная цитата<textarea id="quote"></textarea></label>
@@ -113,9 +113,10 @@ async function verify() {
     { ...ref, quote, origin: 'manual', review_status: 'needs_review' },
   ];
   const update = { evidence, manual_evidence, review_status: 'needs_review' };
+  rememberEdit('привязку');
   Object.assign(raw, update);
   Object.assign(chosen, update);
-  dirty = true;
+  markDirty();
   $('dialog').close();
   draw();
   inspect();
@@ -172,7 +173,8 @@ function zunPanel(n) {
    ${field('Почему нужно', l.rationale || 'Обоснование не указано')}
    ${field('Как проверить', z.assessment || l.assessment || 'Способ проверки не указан')}
    <small>${origin} · ${esc(statusNames[l.review_status] || 'На проверке')}</small>
-   <div class="row">${btn('jump', 'К действию', n.id, 'minor')}</div>
+   <div class="row">${btn('jump', 'К действию', n.id, 'minor') + btn('edit', 'Править ЗУН', l.id, 'minor') + btn('decision', 'Решение по связи', l.id, 'minor')}</div>
+   ${reviewHistory(l)}
    ${related.length ? '<span class="sub">Также требуется для</span>' + related.map((r) => btn('select', nodes.get(r.action_id).title, r.action_id, 'item')).join('') : ''}
    </details>`;
    })
@@ -194,6 +196,8 @@ function inspect() {
   $('info').innerHTML =
     `<div class="row"><span class="chip">${esc(n.id)} · ${labels[n.depth]}</span><span class="chip ${status.cls}">${status.text}</span></div>
  <h2>${esc(n.title)}</h2>
+ ${n.depth ? `<div class="row">${btn('edit', 'Изменить', '', 'minor')}${n.kind === 'task' ? btn('moveTask', 'Перенести', n.id, 'minor') : ''}${btn('removeNode', 'Удалить', '', 'minor')}</div>` : ''}
+ ${n.evidence_recheck ? '<p class="box warn">Текст изменён. Сохранённые цитаты нужно проверить повторно.</p>' : ''}
  ${unresolved.length ? `<div class="box warn">Нет действия для связей ЗУН: ${esc(unresolved.map((l) => l.id).join(', '))}</div>` : ''}
  ${field('Контекст', n.context || n.situation)}
  ${field('Ожидаемый результат', n.expected_result || n.result)}
@@ -205,7 +209,8 @@ function inspect() {
  ${interviewBlock(n)}</section>
  <section><h3>Проверка качества</h3>
  ${field('Оценка эксперта', [typeof expert === 'string' ? expert : expert?.verdict || expert?.status, expert?.reason || n.expert_reason].filter(Boolean).join(' · ') || 'Нет заключения')}
- ${field('Решение методолога', statusNames[n.review_status] || 'Решения пока нет')}
+ ${reviewHistory(n)}
+ ${n.depth ? btn('decision', 'Решение по узлу', '', 'minor') : ''}
  ${notes.map((t) => field('Замечание', t)).join('')}
  ${btn('center', 'К выбранному')}</section>`;
   $('info').scrollTop = 0;
@@ -227,7 +232,7 @@ function addZ() {
   if (chosen.kind !== 'action') return;
   modal(
     'Добавить ЗУН',
-    `<p>${esc(chosen.title)}</p>
+    `<div class="box">${esc(fullPath(chosen))} → ЗУН</div>
  <label>Тип<select id="kind">${Object.entries(zunNames)
    .map(([v, t]) => `<option value="${v}">${t}</option>`)
    .join('')}</select></label>
@@ -239,12 +244,14 @@ function addZ() {
   );
 }
 function attach() {
+  if (!$('dialog').open) return;
   const [description, rationale, assessment] = ['description', 'rationale', 'assessment'].map((id) =>
     $(id).value.trim(),
   );
   if (!description || !rationale || !assessment)
     throw Error('Заполните формулировку, обоснование и способ проверки.');
   const id = crypto.randomUUID().slice(0, 12);
+  rememberEdit('добавление');
   (data.zun_items ??= []).push({ id: 'Z-' + id, kind: $('kind').value, description, assessment });
   (data.action_zun_links ??= []).push({
     id: 'AZ-' + id,
@@ -255,7 +262,7 @@ function attach() {
     origin: 'manual',
     review_status: 'needs_review',
   });
-  dirty = true;
+  markDirty();
   view.expanded.push('AZ-' + id);
   remember();
   inspect();
@@ -279,6 +286,7 @@ function markdown() {
       '',
       '#'.repeat(n.depth + 2) + ' ' + n.id + ' · ' + n.title,
       nodeStatus(n).text,
+      ...arr(n.review_history).map(decisionText),
       n.context,
       n.expected_result || n.result,
     );
@@ -304,10 +312,204 @@ function markdown() {
         l.rationale,
         z?.assessment,
         statusNames[l.review_status],
+        ...arr(l.review_history).map(decisionText),
       );
     }
     n.children.forEach(visit);
   }
   visit(root);
   return lines.filter(Boolean).join('\n\n').replaceAll('<', '&lt;');
+}
+
+function editSpec(linkId) {
+  if (!linkId) {
+    const n = data.nodes.find((n) => n.id === chosen.id);
+    if (!n?.parent_id) throw Error('Профессия задаётся в исследовании.');
+    return {
+      fields: [
+        [n, 'title', 'Название'],
+        [n, 'context', 'Контекст', true],
+        [n, 'expected_result', 'Ожидаемый результат', true],
+      ],
+      affected: links(n.id),
+    };
+  }
+  const link = links(chosen.id).find((l) => l.id === linkId);
+  const z = arr(data.zun_items).find((z) => z.id === link?.zun_id);
+  if (!z) throw Error('ЗУН не найден');
+  return {
+    fields: [
+      [z, 'description', 'Формулировка'],
+      [z, 'assessment', 'Как проверить'],
+      [link, 'rationale', 'Основание связи с текущим действием'],
+    ],
+    affected: data.action_zun_links.filter((l) => l.zun_id === z.id),
+    link,
+  };
+}
+function edit(id) {
+  const { fields, affected } = editSpec(id);
+  modal(
+    id ? 'Изменить ЗУН' : 'Изменить узел',
+    `${field('Ветка', fullPath(chosen))}
+ ${fields.map(([o, key, label]) => `<label>${label}<textarea id="edit-${key}">${esc(o[key])}</textarea></label>`).join('')}
+ ${id ? field('Где используется ЗУН', affected.map((l) => nodes.get(l.action_id)?.title || l.action_id).join('\n')) : ''}
+ <div id="diff" aria-live="polite"></div><div class="row">${btn('applyEdit', 'Применить', id, 'primary')}${btn('close', 'Отмена')}</div>`,
+  );
+  const preview = () => {
+    const delta = changes(fields);
+    $('diff').innerHTML = delta
+      .map(
+        ([o, key, label, , value]) =>
+          `<div class="diff"><strong>${label}</strong><del>${esc(o[key] || '—')}</del><ins>${esc(value || '—')}</ins></div>`,
+      )
+      .join('');
+    if (delta.length)
+      $('diff').innerHTML +=
+        `<p>Потребуется проверить связей ЗУН · ${id && delta.every(([, k]) => k === 'rationale') ? 1 : affected.length}</p>`;
+    $('body').querySelector('[data-do=applyEdit]').disabled =
+      !delta.length || delta.some(([, , , optional, value]) => !optional && !value);
+  };
+  fields.forEach(([, k]) => ($('edit-' + k).oninput = preview));
+  preview();
+}
+function changes(fields) {
+  return fields
+    .map((f) => [...f.slice(0, 3), !!f[3], $('edit-' + f[1]).value.trim()])
+    .filter(([o, k, , , v]) => v !== (o[k] || ''));
+}
+function applyEdit(id) {
+  if (!$('dialog').open) return;
+  const { fields, affected, link } = editSpec(id),
+    delta = changes(fields);
+  if (!delta.length || delta.some(([, , , optional, v]) => !optional && !v))
+    throw Error('Проверьте обязательные поля.');
+  rememberEdit('правку');
+  for (const [o, key, , , v] of delta) o[key] = v;
+  if (!link) {
+    const n = fields[0][0];
+    n.review_status = 'needs_review';
+    n.evidence_recheck = !!(sourceIds(n).length || messageIds(n).length);
+  }
+  const targets = link && delta.every(([, k]) => k === 'rationale') ? [link] : affected;
+  for (const l of targets) {
+    l.review_status = 'needs_review';
+    if (link && delta.some(([, k]) => k === 'assessment')) l.assessment = fields[0][0].assessment;
+  }
+  markDirty();
+  $('dialog').close();
+  rebuildTree(chosen.id);
+}
+function subtree(n) {
+  return [n, ...n.children.flatMap(subtree)];
+}
+function removeNode() {
+  if (!chosen.depth) return;
+  const rows = subtree(chosen),
+    total = rows.flatMap((n) => links(n.id)).length;
+  modal(
+    rows.length === 1 ? 'Удалить узел?' : 'Удалить ветвь?',
+    `<p>Будут удалены следующие узлы и их связи с ЗУН (${total}).</p>
+ <ul>${rows.map((n) => `<li>${esc(n.id)} · ${esc(n.title)}</li>`).join('')}</ul>
+ <p>Исходные записи Scout и интервью сохранятся. До сохранения можно отменить удаление.</p>
+ <div class="row">${btn('confirmRemove', 'Удалить', chosen.id, 'primary')}${btn('close', 'Отмена')}</div>`,
+  );
+}
+function confirmRemove(id) {
+  if (!$('dialog').open || id !== chosen.id || !chosen.depth) return;
+  const ids = new Set(subtree(chosen).map((n) => n.id));
+  const lost = new Set(
+    arr(data.action_zun_links)
+      .filter((l) => ids.has(l.action_id))
+      .map((l) => l.zun_id),
+  );
+  rememberEdit('удаление');
+  data.nodes = data.nodes.filter((n) => !ids.has(n.id));
+  data.action_zun_links = arr(data.action_zun_links).filter((l) => !ids.has(l.action_id));
+  data.zun_items = arr(data.zun_items).filter(
+    (z) => !lost.has(z.id) || data.action_zun_links.some((l) => l.zun_id === z.id),
+  );
+  view.offsets = view.offsets.filter(([id]) => !ids.has(id));
+  markDirty();
+  $('dialog').close();
+  rebuildTree(chosen.parent_id);
+}
+
+function decisionText(d) {
+  return [
+    statusNames[d.status],
+    d.author,
+    new Date(d.at).toLocaleString('ru-RU'),
+    'v' + d.version,
+    d.comment || 'Без комментария',
+  ].join(' · ');
+}
+function reviewHistory(item) {
+  const rows = arr(item.review_history);
+  const last = rows.at(-1);
+  const current = last && item.review_status === last.status && !item.evidence_recheck;
+  const state = current ? decisionText(last) : last ? 'Нужна повторная проверка' : 'Решения пока нет';
+  return (
+    field('Методолог', state) +
+    (rows.length
+      ? `<details><summary>История решений · ${rows.length}</summary>${rows.map((d) => `<p>${esc(decisionText(d))}</p>`).join('')}</details>`
+      : '')
+  );
+}
+function decisionItem(id) {
+  const item = id ? links(chosen.id).find((l) => l.id === id) : data.nodes.find((n) => n.id === chosen.id);
+  if (!item) throw Error('Элемент не найден.');
+  return item;
+}
+function decision(id) {
+  const target = decisionItem(id);
+  const z = id && arr(data.zun_items).find((z) => z.id === target.zun_id);
+  modal(
+    id ? 'Решение по связи с ЗУН' : 'Решение по узлу',
+    `${field('Ветка', fullPath(chosen))}
+ ${id ? field('ЗУН', z?.description) + field('Обоснование', target.rationale) : ''}
+ ${reviewHistory(target)}
+ <label>Решение<select id="verdict"><option value="needs_review">На проверке</option><option value="approved">Утвердить</option><option value="rejected">Вернуть на доработку</option></select></label>
+ <label>Автор<input id="reviewer" maxlength="120" placeholder="Имя методолога"></label>
+ <label>Комментарий<textarea id="comment" maxlength="2000" placeholder="При возврате укажите, что исправить"></textarea></label>
+ ${target.evidence_recheck ? '<label class="recheck"><input type="checkbox" id="rechecked"> Я сверил новую формулировку с источниками</label>' : ''}
+ <p>Решение войдёт в карту при сохранении. Оценка Expert останется прежней.</p>
+ <div class="row">${btn('applyDecision', 'Применить решение', id, 'primary')}${btn('close', 'Отмена')}</div>`,
+  );
+}
+function applyDecision(id) {
+  if (!$('dialog').open) return;
+  const target = decisionItem(id),
+    status = $('verdict').value,
+    author = $('reviewer').value.trim(),
+    comment = $('comment').value.trim();
+  if (!['approved', 'rejected', 'needs_review'].includes(status)) throw Error('Неизвестный статус решения.');
+  if (!author) throw Error('Введите имя методолога.');
+  if (status === 'rejected' && !comment) throw Error('Укажите, что требуется исправить.');
+  if (status === 'approved') {
+    if (target.evidence_recheck && !$('rechecked')?.checked)
+      throw Error('Сначала проверьте новую формулировку.');
+    if (chosen.evidence_status === 'stale' || target.review_status === 'stale')
+      throw Error('Сначала обновите устаревшие основания.');
+    if (!id && chosen.kind === 'action' && !sourceIds(chosen).some((s) => resolveSource(s)))
+      throw Error('Сначала привяжите источник к действию.');
+  }
+  rememberEdit('решение');
+  const server = !offline && !isExample() && data.research_id && data.snapshot_id;
+  const row = {
+    status,
+    author,
+    comment,
+    at: new Date().toISOString(),
+    version: data.version + (server ? 1 : 0),
+    node_id: chosen.id,
+  };
+  if (id) row.link_id = id;
+  target.review_history = [...arr(target.review_history), row];
+  target.review_status = status;
+  if (status === 'approved' && target.evidence_recheck) target.evidence_recheck = false;
+  markDirty();
+  $('dialog').close();
+  rebuildTree(chosen.id);
+  toast('Решение добавлено. Сохраните изменения карты.');
 }
